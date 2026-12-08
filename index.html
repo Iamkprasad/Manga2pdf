@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Manga Downloader</title>
+  <link rel="stylesheet" href="/style.css">
+</head><body>
+  <main class="wrap">
+    <h1>Manga Downloader</h1>
+    <p class="muted">Paste a manga series URL. The app finds chapters, downloads images, and saves PDFs locally.</p>
+
+    <div class="row">
+      <input id="url" placeholder="https://greatest-estate-developer.online/">
+      <button id="go">Download</button>
+    </div>
+
+    <section class="card">
+      <div class="row-head"><b>Live status</b><span id="badge" class="badge idle">idle</span></div>
+      <div id="statusText" class="muted">Waiting for a URL.</div>
+      <div class="bar-bg"><div id="bar" class="bar"></div></div>
+      <div id="progress" class="muted">0 / 0 chapters (0%)</div>
+      <pre id="log"></pre>
+    </section>
+
+    <section class="card">
+      <div class="row-head"><b>Downloaded PDFs</b><button id="refresh" class="small">Refresh</button></div>
+      <ul id="pdfs"></ul>
+    </section>
+
+    <section class="card">
+      <b>Sample compatible sites (same template)</b>
+      <p class="muted">Confirmed: works on the same WordPress comic template as the sample below. For other sites, paste the series URL — if the app finds chapter links, it will work; if not, selectors need a small tweak.</p>
+      <ul id="samples">
+        <li><button class="link" data-url="https://greatest-estate-developer.online/">The Greatest Estate Developer</button> <span class="muted">(confirmed)</span></li>
+      </ul>
+      <p class="muted">Tip: the series page should contain links like <code>/comic/...-chapter-1/</code>.</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body></html>
