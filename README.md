@@ -97,8 +97,9 @@ The scraper currently looks for chapter links containing `chapter-` (prefering `
 | Title | Type | URL | Status |
 |---|---|---|---|
 | The Greatest Estate Developer | Manhwa | https://greatest-estate-developer.online/ | Confirmed (full download tested) |
-| Solo Leveling | Manhwa | https://solo-leveling-manhwa.com/ | Compatible structure (discovery/images tested) |
-| Berserk | Manga | https://berserk-manga.com/ | Compatible structure (discovery/images tested) |
+| Solo Leveling | Manhwa | https://solo-leveling-manhwa.com/ | Compatible (discovery/images tested) |
+| Berserk | Manga | https://berserk-manga.com/ | Compatible (discovery/images tested) |
+| Demon Slayer | Manga | https://demonslayermanga.com/ | Compatible (discovery/images tested; hash-style chapter URLs) |
 
 Other sites may work if they use a similar structure. If a site uses a different layout, JavaScript rendering, or anti-bot protection, the scraper selectors may need adjustment.
 

@@ -16,7 +16,7 @@ def log(msg):
     print(msg, flush=True)
 
 def get(url, session):
-    r = session.get(requote_uri(url), headers=HEADERS, timeout=60)
+    r = session.get(requote_uri(url.split('#')[0]), headers=HEADERS, timeout=60)
     r.raise_for_status()
     return r
 
@@ -38,15 +38,23 @@ def list_chapters(series_url, session):
     html = get(series_url, session).text
     base = re.match(r'https?://[^/]+', series_url).group(0)
     # prefer /comic/ or /manga/ chapter links
-    links = re.findall(r'href="((?:https?://[^"]+)?/(?:comic|manga)/[^"]*chapter[^"]*)"', html, re.I)
-    if not links:
-        # fallback: any link containing chapter-
-        links = re.findall(r'href="((?:https?://[^"]+)?/[^"]*chapter-[^"]*)"', html, re.I)
+    pairs = re.findall(r'<a[^>]+href="((?:https?://[^"]+)?/(?:comic|manga)/[^"]*chapter[^"]*)"[^>]*>(.*?)</a>', html, re.I|re.S)
+    if not pairs:
+        # fallback: any link containing chapter
+        pairs = re.findall(r'<a[^>]+href="((?:https?://[^"]+)?/[^"]*chapter[^"]*)"[^>]*>(.*?)</a>', html, re.I|re.S)
     norm=[]
-    for l in links:
+    for href, text in pairs:
+        l = href
         if l.startswith('/'): l = base + l
         l = l.split('#')[0]
         if not l.endswith('/'): l = l + '/'
+        label = re.sub(r'<[^>]+>', ' ', text)
+        label = re.sub(r'\s+', ' ', label).strip()
+        # if URL has no chapter number, derive from anchor text
+        if not re.search(r'chapter-([0-9]+(?:[.\-][0-9]+)?)', l, re.I):
+            mnum = re.search(r'chapter\s*([0-9]+(?:[.\-][0-9]+)?)', label, re.I)
+            if mnum:
+                l = l + '#chapter-' + mnum.group(1).replace('.', '-')
         norm.append(l)
     seen=set(); out=[]
     for l in norm:
