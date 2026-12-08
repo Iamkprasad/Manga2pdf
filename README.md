@@ -90,16 +90,17 @@ A merged book PDF is also created in the same folder.
 
 ## Compatibility
 
-This currently works best with sites that use a structure similar to:
+The scraper currently looks for chapter links containing `chapter-` (prefering `/comic/` or `/manga/` URLs) and extracts chapter images from `<img src="...">` tags.
 
-- Series page contains chapter links like `/comic/<name>-chapter-1/`
-- Chapter pages contain image URLs in `<img src="...">`
+### Tested compatible sites (chapter discovery + image extraction)
 
-### Confirmed sample
+| Title | Type | URL | Status |
+|---|---|---|---|
+| The Greatest Estate Developer | Manhwa | https://greatest-estate-developer.online/ | Confirmed (full download tested) |
+| Solo Leveling | Manhwa | https://solo-leveling-manhwa.com/ | Compatible structure (discovery/images tested) |
+| Berserk | Manga | https://berserk-manga.com/ | Compatible structure (discovery/images tested) |
 
-- https://greatest-estate-developer.online/
-
-Other manga/manhwa sites may work if they use the same template. If a site uses a different layout, JavaScript rendering, or anti-bot protection, the scraper selectors may need adjustment.
+Other sites may work if they use a similar structure. If a site uses a different layout, JavaScript rendering, or anti-bot protection, the scraper selectors may need adjustment.
 
 ## Notes / limits
 

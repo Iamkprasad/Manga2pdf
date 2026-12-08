@@ -36,17 +36,23 @@ def chapter_name(url):
 
 def list_chapters(series_url, session):
     html = get(series_url, session).text
-    # find chapter links on same host/path family
     base = re.match(r'https?://[^/]+', series_url).group(0)
-    links = re.findall(r'href="(' + re.escape(base) + r'/comic/[^"]*chapter-[^"]+/)"', html, re.I)
-    if not links: # fallback: any chapter link
-        links = re.findall(r'href="(https?://[^"]+/comic/[^"]*chapter-[^"]+/)"', html, re.I)
-    seen=set(); out=[]
+    # prefer /comic/ or /manga/ chapter links
+    links = re.findall(r'href="((?:https?://[^"]+)?/(?:comic|manga)/[^"]*chapter[^"]*)"', html, re.I)
+    if not links:
+        # fallback: any link containing chapter-
+        links = re.findall(r'href="((?:https?://[^"]+)?/[^"]*chapter-[^"]*)"', html, re.I)
+    norm=[]
     for l in links:
+        if l.startswith('/'): l = base + l
+        l = l.split('#')[0]
+        if not l.endswith('/'): l = l + '/'
+        norm.append(l)
+    seen=set(); out=[]
+    for l in norm:
         if l not in seen:
             seen.add(l); out.append(l)
     out.sort(key=chapter_key)
-    # title
     m = re.search(r'<h1[^>]*>([^<]+)</h1>', html, re.I)
     title = re.sub(r'\s+', ' ', m.group(1)).strip() if m else urlparse(series_url).path.strip('/').split('/')[-1]
     return title, out
