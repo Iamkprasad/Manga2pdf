@@ -1,45 +1,159 @@
 <!doctype html>
-<html><head>
+<html lang="en">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Manga Downloader</title>
+  <title>Manga2PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
-</head><body>
+</head>
+<body>
+  <div class="bg-lines"></div>
   <main class="wrap">
-    <h1>Manga Downloader</h1>
-    <p class="muted">Paste a manga series URL. The app finds chapters, downloads images, and saves PDFs locally.</p>
+    <header class="hero">
+      <div class="floaties" aria-hidden="true">
+        <span class="floaty f1">✦</span>
+        <span class="floaty f2">★</span>
+        <span class="floaty f3">✧</span>
+        <span class="floaty f4">❤</span>
+        <span class="floaty f5">✦</span>
+        <span class="floaty f6">⚡</span>
+      </div>
+      <div class="eyebrow">⚡ MANGA / MANHWA → PDF ⚡</div>
+      <div class="hero-row">
+        <div class="mascot mascot-left" aria-hidden="true">
+          <svg viewBox="0 0 180 180" class="chibi bob">
+            <defs>
+              <linearGradient id="hair1" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#7c5cff"/><stop offset="100%" stop-color="#4b2fb8"/>
+              </linearGradient>
+            </defs>
+            <g class="blink">
+              <ellipse cx="90" cy="98" rx="52" ry="50" fill="#ffe2c8"/>
+              <path d="M40 88 C40 40 60 28 90 28 C120 28 140 40 140 88 C135 70 120 60 90 58 C60 60 45 70 40 88Z" fill="url(#hair1)"/>
+              <path d="M38 92 C30 70 45 35 90 30 C135 35 150 70 142 95 L132 82 C125 65 110 58 90 58 C70 58 55 65 48 82Z" fill="url(#hair1)"/>
+              <circle cx="52" cy="90" r="10" fill="url(#hair1)"/>
+              <circle cx="128" cy="90" r="10" fill="url(#hair1)"/>
+              <circle cx="72" cy="98" r="6" fill="#2b2340"/><circle cx="108" cy="98" r="6" fill="#2b2340"/>
+              <circle cx="74" cy="96" r="2.2" fill="#fff"/><circle cx="110" cy="96" r="2.2" fill="#fff"/>
+              <path d="M64 90 Q72 84 80 90" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M100 90 Q108 84 116 90" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <circle cx="62" cy="112" r="6" fill="#ffb3c7" opacity=".7"/>
+              <circle cx="118" cy="112" r="6" fill="#ffb3c7" opacity=".7"/>
+              <path d="M82 118 Q90 126 98 118" stroke="#d45b7a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+              <path d="M58 145 L90 158 L122 145 L130 180 L50 180 Z" fill="#ff4d8d"/>
+              <path d="M82 145 L90 160 L98 145" fill="#ffd166"/>
+            </g>
+          </svg>
+          <div class="speech">let's download!</div>
+        </div>
 
-    <div class="row">
-      <input id="url" placeholder="https://greatest-estate-developer.online/">
-      <button id="go">Download</button>
-    </div>
+        <div class="hero-title">
+          <h1><span class="title-top">MANGA</span><span class="title-accent">2PDF</span></h1>
+          <p class="sub">Drop a series link. Grab the chapters. Build your offline stash.</p>
+        </div>
 
-    <section class="card">
-      <div class="row-head"><b>Live status</b><span id="badge" class="badge idle">idle</span></div>
-      <div id="statusText" class="muted">Waiting for a URL.</div>
-      <div class="bar-bg"><div id="bar" class="bar"></div></div>
-      <div id="progress" class="muted">0 / 0 chapters (0%)</div>
-      <pre id="log"></pre>
+        <div class="mascot mascot-right" aria-hidden="true">
+          <svg viewBox="0 0 180 180" class="chibi float">
+            <g>
+              <ellipse cx="90" cy="98" rx="52" ry="50" fill="#ffe7d1"/>
+              <path d="M40 90 C38 42 60 28 90 28 C122 28 145 45 140 92 C132 72 118 62 90 60 C62 62 48 74 40 90Z" fill="#2b2340"/>
+              <path d="M38 95 L50 78 L62 95 L74 75 L90 98 L106 75 L118 95 L130 78 L142 95 C140 55 120 35 90 35 C60 35 40 55 38 95Z" fill="#2b2340"/>
+              <path d="M74 102 Q82 108 90 102 Q98 108 106 102 Q106 114 98 118 Q90 122 82 118 Q74 114 74 102Z" fill="#fff" stroke="#2b2340" stroke-width="2"/>
+              <line x1="90" y1="102" x2="90" y2="120" stroke="#2b2340" stroke-width="2"/>
+              <circle cx="73" cy="98" r="3" fill="#2b2340"/><circle cx="107" cy="98" r="3" fill="#2b2340"/>
+              <circle cx="75" cy="96" r="1.2" fill="#fff"/><circle cx="109" cy="96" r="1.2" fill="#fff"/>
+              <path d="M84 126 Q90 130 96 126" stroke="#d45b7a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <circle cx="62" cy="114" r="6" fill="#ffb3c7" opacity=".7"/>
+              <circle cx="118" cy="114" r="6" fill="#ffb3c7" opacity=".7"/>
+              <path d="M58 145 L90 158 L122 145 L130 180 L50 180 Z" fill="#7c5cff"/>
+              <rect x="70" y="150" width="40" height="24" rx="4" fill="#fff" opacity=".9"/>
+              <line x1="90" y1="150" x2="90" y2="174" stroke="#c9c5df" stroke-width="2"/>
+            </g>
+          </svg>
+          <div class="speech right">PDF time~</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel search-panel">
+      <label class="label" for="url">SERIES URL</label>
+      <div class="row">
+        <input id="url" placeholder="https://solo-leveling-manhwa.com/">
+        <button id="go" class="btn-main">
+          <span class="btn-icon">⬇</span> DOWNLOAD
+        </button>
+      </div>
+      <p class="hint">Paste a manga/manhwa series page. The scraper auto-detects the site structure.</p>
     </section>
 
-    <section class="card">
-      <div class="row-head"><b>Downloaded PDFs</b><button id="refresh" class="small">Refresh</button></div>
-      <ul id="pdfs"></ul>
+    <section class="grid">
+      <section class="panel status-panel">
+        <div class="panel-head">
+          <h2>LIVE STATUS</h2>
+          <span id="badge" class="badge idle">IDLE</span>
+        </div>
+        <div id="statusText" class="status-text">Waiting for a mission...</div>
+        <div class="bar-bg">
+          <div id="bar" class="bar"></div>
+          <div class="bar-glow"></div>
+        </div>
+        <div class="progress-row">
+          <span id="progress" class="progress-text">0 / 0 chapters</span>
+          <span id="percent" class="percent">0%</span>
+        </div>
+        <div class="log-wrap">
+          <div class="log-label">BATTLE LOG</div>
+          <pre id="log">No activity yet.</pre>
+        </div>
+      </section>
+
+      <section class="panel pdf-panel">
+        <div class="panel-head">
+          <h2>YOUR PDF STASH</h2>
+          <button id="refresh" class="btn-small">↻ REFRESH</button>
+        </div>
+        <ul id="pdfs" class="pdf-list"></ul>
+      </section>
     </section>
 
-    <section class="card">
-      <b>Sample compatible sites (same template)</b>
-      <p class="muted">Confirmed: works on the same WordPress comic template as the sample below. For other sites, paste the series URL — if the app finds chapter links, it will work; if not, selectors need a small tweak.</p>
-      <ul id="samples">
-        <li><button class="link" data-url="https://greatest-estate-developer.online/">The Greatest Estate Developer</button> <span class="muted">(manhwa, confirmed)</span></li>
-        <li><button class="link" data-url="https://solo-leveling-manhwa.com/">Solo Leveling</button> <span class="muted">(manhwa)</span></li>
-        <li><button class="link" data-url="https://berserk-manga.com/">Berserk</button> <span class="muted">(manga)</span></li>
-        <li><button class="link" data-url="https://demonslayermanga.com/">Demon Slayer</button> <span class="muted">(manga)</span></li>
-        <li><button class="link" data-url="https://ww7.readopm.com/">One-Punch Man</button> <span class="muted">(manga)</span></li>
-        <li><button class="link" data-url="https://ww13.readonepiece.com/">One Piece</button> <span class="muted">(manga, recent chapters page)</span></li>
-      </ul>
-      <p class="muted">Tip: the series page should contain links like <code>/comic/...-chapter-1/</code>.</p>
+    <section class="panel samples-panel">
+      <div class="panel-head">
+        <h2>QUICK START</h2>
+        <span class="muted">click to load</span>
+      </div>
+      <div class="samples">
+        <button class="sample-card" data-url="https://greatest-estate-developer.online/">
+          <span class="sample-tag manhwa">MANHWA</span>
+          <span class="sample-name">Greatest Estate Developer</span>
+        </button>
+        <button class="sample-card" data-url="https://solo-leveling-manhwa.com/">
+          <span class="sample-tag manhwa">MANHWA</span>
+          <span class="sample-name">Solo Leveling</span>
+        </button>
+        <button class="sample-card" data-url="https://berserk-manga.com/">
+          <span class="sample-tag manga">MANGA</span>
+          <span class="sample-name">Berserk</span>
+        </button>
+        <button class="sample-card" data-url="https://demonslayermanga.com/">
+          <span class="sample-tag manga">MANGA</span>
+          <span class="sample-name">Demon Slayer</span>
+        </button>
+        <button class="sample-card" data-url="https://ww7.readopm.com/">
+          <span class="sample-tag manga">MANGA</span>
+          <span class="sample-name">One-Punch Man</span>
+        </button>
+        <button class="sample-card" data-url="https://ww13.readonepiece.com/">
+          <span class="sample-tag manga">MANGA</span>
+          <span class="sample-name">One Piece</span>
+        </button>
+      </div>
     </section>
+
+    <footer class="footer">Manga2PDF • local tool • download only what you have rights to access</footer>
   </main>
   <script src="/app.js"></script>
-</body></html>
+</body>
+</html>
