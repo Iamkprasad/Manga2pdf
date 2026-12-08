@@ -8,15 +8,18 @@ from pypdf import PdfWriter
 from requests.utils import requote_uri
 
 OUT = os.environ.get('MANGA_OUT', os.path.join(os.path.dirname(__file__), 'manga_downloads'))
-HEADERS = {"User-Agent": "Mozilla/5.0"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
 state = {"running": False, "log": [], "done": 0, "total": 0, "title": "", "error": ""}
 
 def log(msg):
     state["log"] = (state["log"] + [msg])[-200]
     print(msg, flush=True)
 
-def get(url, session):
-    r = session.get(requote_uri(url.split('#')[0]), headers=HEADERS, timeout=60)
+def get(url, session, referer=None):
+    h = dict(HEADERS)
+    if referer:
+        h["Referer"] = referer
+    r = session.get(requote_uri(url.split('#')[0]), headers=h, timeout=60)
     r.raise_for_status()
     return r
 
@@ -56,10 +59,13 @@ def list_chapters(series_url, session):
             if mnum:
                 l = l + '#chapter-' + mnum.group(1).replace('.', '-')
         norm.append(l)
-    seen=set(); out=[]
+    # dedupe by URL path (collapses cross-subdomain duplicates), prefer same host
+    by_path={}
     for l in norm:
-        if l not in seen:
-            seen.add(l); out.append(l)
+        path = re.sub(r'^https?://[^/]+', '', l)
+        if path not in by_path or (base in l and base not in by_path[path]):
+            by_path[path] = l
+    out = list(by_path.values())
     out.sort(key=chapter_key)
     m = re.search(r'<h1[^>]*>([^<]+)</h1>', html, re.I)
     title = re.sub(r'\s+', ' ', m.group(1)).strip() if m else urlparse(series_url).path.strip('/').split('/')[-1]
@@ -67,23 +73,34 @@ def list_chapters(series_url, session):
 
 def chapter_images(url, session):
     html = get(url, session).text
-    imgs = re.findall(r"""<img[^>]+src=['"]([^'"]+)['"]""", html, re.I)
+    tags = re.findall(r'<img[^>]+>', html, re.I)
+    imgs = []
+    for tag in tags:
+        # prefer lazy-load attributes when src is placeholder
+        src = ''
+        m = re.search(r"""\bsrc=['"]([^'"]+)['"]""", tag, re.I)
+        if m: src = m.group(1).strip()
+        for attr in ('data-src', 'data-lazy-src', 'data-original', 'data-url'):
+            m2 = re.search(rf"""\b{attr}=['"]([^'"]+)['"]""", tag, re.I)
+            if m2 and (not src or src.startswith('data:') or 'placeholder' in src.lower() or '1x1' in src.lower()):
+                src = m2.group(1).strip()
+                break
+        if src: imgs.append(src)
     out = []
     for src in imgs:
         s = src.lower()
-        if any(x in s for x in ['ko-fi', 'logo', 'icon', 'avatar', 'gravatar', 'cup-border']):
+        if s.startswith('data:'):
             continue
-        if any(x in s for x in ['laiond.com', 'cdn', '/images/', 'wp-content/uploads']) and not s.endswith(('.svg',)):
-            # prefer likely content images
-            if 'wp-content/uploads' in s and 'chapter' not in html.lower():
-                pass
+        if any(x in s for x in ['ko-fi', 'logo', 'icon', 'avatar', 'gravatar', 'cup-border', 'favicon', 'spinner', 'loading']):
+            continue
+        if s.endswith('.svg'):
+            continue
+        if any(x in s for x in ['laiond.com', 'cdn', '/images/', 'wp-content/uploads', 'mangap', 'mangaread', '/chapter', '/upload']):
             out.append(src)
-    # fallback: any non-icon jpg/png/webp
-    if not out:
-        for src in imgs:
-            s = src.lower()
-            if s.endswith(('.jpg','.jpeg','.png','.webp')) and not any(x in s for x in ['ko-fi','logo','icon','avatar','gravatar']):
-                out.append(src)
+            continue
+        # fallback: image extension
+        if s.split('?')[0].endswith(('.jpg','.jpeg','.png','.webp')):
+            out.append(src)
     # dedupe keep order
     seen=set(); res=[]
     for u in out:
@@ -96,7 +113,7 @@ def download_pdf(url, out_path, session):
         raise RuntimeError('no images found')
     writer = PdfWriter(); tmps=[]
     for i, img_url in enumerate(img_urls):
-        r = get(img_url, session)
+        r = get(img_url, session, referer=url)
         img = Image.open(io.BytesIO(r.content))
         if img.mode != 'RGB': img = img.convert('RGB')
         tmp_page = out_path[:-4] + f'.{i}.tmp.pdf'

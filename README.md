@@ -99,7 +99,9 @@ The scraper currently looks for chapter links containing `chapter-` (prefering `
 | The Greatest Estate Developer | Manhwa | https://greatest-estate-developer.online/ | Confirmed (full download tested) |
 | Solo Leveling | Manhwa | https://solo-leveling-manhwa.com/ | Compatible (discovery/images tested) |
 | Berserk | Manga | https://berserk-manga.com/ | Compatible (discovery/images tested) |
-| Demon Slayer | Manga | https://demonslayermanga.com/ | Compatible (discovery/images tested; hash-style chapter URLs) |
+| Demon Slayer | Manga | https://demonslayermanga.com/ | Compatible (discovery/images tested) |
+| One-Punch Man | Manga | https://ww7.readopm.com/ | Compatible (discovery/images tested) |
+| One Piece | Manga | https://ww13.readonepiece.com/ | Compatible (image/PDF tested; homepage lists recent chapters) |
 
 Other sites may work if they use a similar structure. If a site uses a different layout, JavaScript rendering, or anti-bot protection, the scraper selectors may need adjustment.
 
