@@ -6,11 +6,11 @@
   <title>Manga2PDF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="bg-lines"></div>
+  <div class="bg-lines" aria-hidden="true"></div>
   <main class="wrap">
     <header class="hero">
       <div class="floaties" aria-hidden="true">
@@ -27,7 +27,7 @@
           <svg viewBox="0 0 180 180" class="chibi bob">
             <defs>
               <linearGradient id="hair1" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="#7c5cff"/><stop offset="100%" stop-color="#4b2fb8"/>
+                <stop offset="0%" stop-color="#8b5cff"/><stop offset="100%" stop-color="#4b2fb8"/>
               </linearGradient>
             </defs>
             <g class="blink">
@@ -43,16 +43,21 @@
               <circle cx="62" cy="112" r="6" fill="#ffb3c7" opacity=".7"/>
               <circle cx="118" cy="112" r="6" fill="#ffb3c7" opacity=".7"/>
               <path d="M82 118 Q90 126 98 118" stroke="#d45b7a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-              <path d="M58 145 L90 158 L122 145 L130 180 L50 180 Z" fill="#ff4d8d"/>
-              <path d="M82 145 L90 160 L98 145" fill="#ffd166"/>
+              <path d="M58 145 L90 158 L122 145 L130 180 L50 180 Z" fill="#ff3d8b"/>
+              <path d="M82 145 L90 160 L98 145" fill="#ffd23f"/>
             </g>
           </svg>
-          <div class="speech">let's download!</div>
+          <div class="speech">let's go!</div>
         </div>
 
         <div class="hero-title">
           <h1><span class="title-top">MANGA</span><span class="title-accent">2PDF</span></h1>
-          <p class="sub">Drop a series link. Grab the chapters. Build your offline stash.</p>
+          <p class="sub">Drop a series link. Pick your chapters. Build your offline stash.</p>
+          <div class="hero-stickers" aria-hidden="true">
+            <span class="sticker s-pink">PICK PAGES!</span>
+            <span class="sticker s-yellow">NO BLOAT!</span>
+            <span class="sticker s-cyan">PDF POWER!</span>
+          </div>
         </div>
 
         <div class="mascot mascot-right" aria-hidden="true">
@@ -68,7 +73,7 @@
               <path d="M84 126 Q90 130 96 126" stroke="#d45b7a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
               <circle cx="62" cy="114" r="6" fill="#ffb3c7" opacity=".7"/>
               <circle cx="118" cy="114" r="6" fill="#ffb3c7" opacity=".7"/>
-              <path d="M58 145 L90 158 L122 145 L130 180 L50 180 Z" fill="#7c5cff"/>
+              <path d="M58 145 L90 158 L122 145 L130 180 L50 180 Z" fill="#8b5cff"/>
               <rect x="70" y="150" width="40" height="24" rx="4" fill="#fff" opacity=".9"/>
               <line x1="90" y1="150" x2="90" y2="174" stroke="#c9c5df" stroke-width="2"/>
             </g>
@@ -79,14 +84,88 @@
     </header>
 
     <section class="panel search-panel">
+      <div class="panel-head">
+        <h2>MISSION BRIEF</h2>
+        <span class="panel-note">paste a series page</span>
+      </div>
       <label class="label" for="url">SERIES URL</label>
       <div class="row">
-        <input id="url" placeholder="https://solo-leveling-manhwa.com/">
-        <button id="go" class="btn-main">
-          <span class="btn-icon">⬇</span> DOWNLOAD
+        <input id="url" placeholder="https://vortexscans.org/series/absolute-regression" autocomplete="off">
+        <button id="go" class="btn-main" type="button">
+          <span class="btn-icon">🔍</span> LOAD SERIES
         </button>
       </div>
-      <p class="hint">Paste a manga/manhwa series page. The scraper auto-detects the site structure.</p>
+      <p class="hint">Paste a manga/manhwa series page. The scraper auto-detects the site structure. Verified sources: Vortex Scans, Hive Toons, Toonily, Demonicscans, ManhuaPlus, MangaRead, Manhwaz.</p>
+    </section>
+
+    <section id="preview" class="panel preview-panel hidden" aria-live="polite">
+      <div class="panel-head">
+        <h2>SERIES PREVIEW</h2>
+        <span id="previewBadge" class="badge idle">LOADING</span>
+      </div>
+      <div class="preview-body">
+        <div class="poster-col">
+          <div class="poster-wrap" id="posterWrap">
+            <img id="posterImg" class="poster-img hidden" alt="Series cover">
+            <div id="posterFallback" class="poster-fallback"><span id="posterInitials">M</span></div>
+            <span class="poster-sticker">POSTER</span>
+          </div>
+          <div id="sourcePill" class="poster-caption">—</div>
+        </div>
+        <div class="preview-info">
+          <h3 id="seriesTitle">Loading series…</h3>
+          <div class="meta-pills">
+            <span id="chapterCountPill" class="pill">0 chapters</span>
+            <span id="selectedCount" class="pill pink">0 selected</span>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-block">
+              <div class="control-label">CHAPTERS</div>
+              <div class="picker-tools">
+                <button id="selAll" class="btn-mini" type="button">ALL</button>
+                <button id="selNone" class="btn-mini" type="button">NONE</button>
+                <button id="selInvert" class="btn-mini" type="button">INVERT</button>
+                <input id="chapterFilter" class="mini-input" placeholder="Filter or range 1-20" autocomplete="off">
+                <button id="pickShown" class="btn-mini accent" type="button">PICK SHOWN</button>
+              </div>
+              <div id="chapterList" class="chapter-list"></div>
+              <p class="control-hint">Type a chapter range like <b>1-20</b> or filter text, then hit <b>PICK SHOWN</b>.</p>
+            </div>
+
+            <div class="option-cards">
+              <div class="option-card">
+                <div class="control-label">PAGES PER CHAPTER</div>
+                <div class="page-range">
+                  <input id="pageFrom" type="number" min="1" inputmode="numeric" placeholder="From">
+                  <span class="range-sep">–</span>
+                  <input id="pageTo" type="number" min="1" inputmode="numeric" placeholder="To">
+                </div>
+                <p class="control-hint">Leave blank for all pages.</p>
+              </div>
+              <div class="option-card">
+                <div class="control-label">PDF SIZE</div>
+                <select id="quality" class="select">
+                  <option value="balanced" selected>Balanced · ≤1000px · JPEG 72</option>
+                  <option value="original">Original · full quality</option>
+                  <option value="compact">Compact · ≤700px · JPEG 62</option>
+                </select>
+              </div>
+              <label class="option-card toggle-row" for="makeBook">
+                <input id="makeBook" type="checkbox">
+                <span><b>Also build merged book PDF</b><span class="control-hint">Off by default — book PDF duplicates disk space.</span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="startDownload" class="btn-main big" type="button" disabled>
+              <span class="btn-icon">⬇</span> START DOWNLOAD
+            </button>
+            <button id="stopDownload" class="btn-stop" type="button" disabled>■ STOP</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="grid">
@@ -112,42 +191,114 @@
 
       <section class="panel pdf-panel">
         <div class="panel-head">
-          <h2>YOUR PDF STASH</h2>
-          <button id="refresh" class="btn-small">↻ REFRESH</button>
+          <h2>PDF STASH</h2>
+          <button id="refresh" class="btn-small" type="button">↻ REFRESH</button>
         </div>
-        <ul id="pdfs" class="pdf-list"></ul>
+        <div id="pdfs" class="pdf-grid"></div>
       </section>
     </section>
 
     <section class="panel samples-panel">
       <div class="panel-head">
         <h2>QUICK START</h2>
-        <span class="muted">click to load</span>
+        <span class="panel-note">click a cover to load series</span>
       </div>
       <div class="samples">
-        <button class="sample-card" data-url="https://greatest-estate-developer.online/">
-          <span class="sample-tag manhwa">MANHWA</span>
-          <span class="sample-name">Greatest Estate Developer</span>
+        <button class="sample-card" data-url="https://greatest-estate-developer.online/" data-theme="pink" type="button">
+          <span class="sample-cover" aria-hidden="true">🏰</span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Greatest Estate Developer</span>
+            <span class="sample-site">greatest-estate-developer.online</span>
+          </span>
         </button>
-        <button class="sample-card" data-url="https://solo-leveling-manhwa.com/">
-          <span class="sample-tag manhwa">MANHWA</span>
-          <span class="sample-name">Solo Leveling</span>
+        <button class="sample-card" data-url="https://solo-leveling-manhwa.com/" data-theme="violet" type="button">
+          <span class="sample-cover" aria-hidden="true">⚔</span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Solo Leveling</span>
+            <span class="sample-site">solo-leveling-manhwa.com</span>
+          </span>
         </button>
-        <button class="sample-card" data-url="https://berserk-manga.com/">
-          <span class="sample-tag manga">MANGA</span>
-          <span class="sample-name">Berserk</span>
+        <button class="sample-card" data-url="https://berserk-manga.com/" data-theme="cyan" type="button">
+          <span class="sample-cover" aria-hidden="true">🗡</span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANGA</span>
+            <span class="sample-name">Berserk</span>
+            <span class="sample-site">berserk-manga.com</span>
+          </span>
         </button>
-        <button class="sample-card" data-url="https://demonslayermanga.com/">
-          <span class="sample-tag manga">MANGA</span>
-          <span class="sample-name">Demon Slayer</span>
+        <button class="sample-card" data-url="https://demonslayermanga.com/" data-theme="gold" type="button">
+          <span class="sample-cover" aria-hidden="true">🔥</span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANGA</span>
+            <span class="sample-name">Demon Slayer</span>
+            <span class="sample-site">demonslayermanga.com</span>
+          </span>
         </button>
-        <button class="sample-card" data-url="https://ww7.readopm.com/">
-          <span class="sample-tag manga">MANGA</span>
-          <span class="sample-name">One-Punch Man</span>
+        <button class="sample-card" data-url="https://ww7.readopm.com/" data-theme="mint" type="button">
+          <span class="sample-cover" aria-hidden="true">👊</span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANGA</span>
+            <span class="sample-name">One-Punch Man</span>
+            <span class="sample-site">ww7.readopm.com</span>
+          </span>
         </button>
-        <button class="sample-card" data-url="https://ww13.readonepiece.com/">
-          <span class="sample-tag manga">MANGA</span>
-          <span class="sample-name">One Piece</span>
+        <button class="sample-card" data-url="https://ww13.readonepiece.com/" data-theme="orange" type="button">
+          <span class="sample-cover" aria-hidden="true">🏴‍☠️</span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANGA</span>
+            <span class="sample-name">One Piece</span>
+            <span class="sample-site">ww13.readonepiece.com</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-regression" data-theme="pink" type="button">
+          <span class="sample-cover" aria-hidden="true">✨</span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Absolute Regression</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://hivetoons.org/series/red-shirt" data-theme="violet" type="button">
+          <span class="sample-cover" aria-hidden="true">🧣</span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Red Shirt</span>
+            <span class="sample-site">Hive Toons</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://toonily.com/serie/arcane-sniper-05eaf495/" data-theme="cyan" type="button">
+          <span class="sample-cover" aria-hidden="true">🎯</span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Arcane Sniper</span>
+            <span class="sample-site">Toonily</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://demonicscans.org/manga/Absolute-Regression" data-theme="gold" type="button">
+          <span class="sample-cover" aria-hidden="true">🌠</span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Absolute Regression</span>
+            <span class="sample-site">Demonicscans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://manhuaplus.com/manga/apotheosis/" data-theme="mint" type="button">
+          <span class="sample-cover" aria-hidden="true">🐉</span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANHUA</span>
+            <span class="sample-name">Apotheosis</span>
+            <span class="sample-site">ManhuaPlus</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://www.mangaread.org/manga/the-senior-disciple/" data-theme="orange" type="button">
+          <span class="sample-cover" aria-hidden="true">🥋</span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">The Senior Disciple</span>
+            <span class="sample-site">MangaRead</span>
+          </span>
         </button>
       </div>
     </section>

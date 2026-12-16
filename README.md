@@ -6,12 +6,13 @@ A small local web app that downloads manga/manhwa chapters from a series URL and
 
 ## Features
 
-- Simple localhost web UI (HTML/CSS/JS)
-- Paste a series URL and start download
-- Live status, progress bar, and log
-- Saves one PDF per chapter
-- Creates a merged book PDF after download
-- Lists downloaded PDFs in the UI
+- Colorful manga/comic-themed localhost web UI (HTML/CSS/JS)
+- Paste a series URL, preview the cover and chapter list before downloading
+- Pick chapters (all/none/invert, text filter, ranges like `1-20`, "pick shown")
+- Per-chapter page range (From/To) and PDF size presets (Original, Balanced, Compact)
+- One PDF per chapter by default; merged book PDF is opt-in
+- Stop button, live status, progress bar, page progress, and log
+- PDF stash with size badges, open, and delete
 - Resumable: skips chapters already downloaded
 - Linux/Termux launcher (`.sh`) and Windows launcher (`.bat`)
 
@@ -67,10 +68,10 @@ http://127.0.0.1:8787
 ## How it works
 
 1. Open the web app in your browser.
-2. Paste a manga series URL.
-3. Click **Download**.
-4. The app finds chapter links, downloads chapter images, and converts them into PDFs.
-5. Downloaded files appear in the **Downloaded PDFs** list.
+2. Paste a series URL and click **Load Series** (or click a Quick Start card).
+3. Preview the poster/title, pick chapters, optionally set a page range and PDF size. Leave "Also build merged book PDF" unchecked to keep disk usage low.
+4. Click **Start Download**; use **Stop** to cancel after the current page.
+5. Downloaded files appear in the **PDF Stash**, where you can open or delete them.
 
 Output folder (default):
 
@@ -86,11 +87,11 @@ Chapter-002.pdf
 ...
 ```
 
-A merged book PDF is also created in the same folder.
+A merged book PDF is only created if **Also build merged book PDF** is checked.
 
 ## Compatibility
 
-The scraper currently looks for chapter links containing `chapter-` (prefering `/comic/` or `/manga/` URLs) and extracts chapter images from `<img src="...">` tags.
+The scraper looks for chapter links in `<a>` tags and in embedded page data (`slug:"chapter-..."`), prefers links under the series URL path when a page also lists other series, and extracts chapter images from reader-marked `<img>` tags (or lazy-load attributes when `src` is a placeholder).
 
 ### Tested compatible sites (chapter discovery + image extraction)
 
@@ -102,15 +103,31 @@ The scraper currently looks for chapter links containing `chapter-` (prefering `
 | Demon Slayer | Manga | https://demonslayermanga.com/ | Compatible (discovery/images tested) |
 | One-Punch Man | Manga | https://ww7.readopm.com/ | Compatible (discovery/images tested) |
 | One Piece | Manga | https://ww13.readonepiece.com/ | Compatible (image/PDF tested; homepage lists recent chapters) |
+| Absolute Regression | Manhwa | https://vortexscans.org/series/absolute-regression | Confirmed (127 chapters discovered, PDF tested; mirror: `vortexcomics.org`; note: `vortexscan.org` is a parked domain) |
+| Red Shirt | Manhwa | https://hivetoons.org/series/red-shirt | Compatible (78 chapters discovered, image list verified; image CDN was very slow during testing, full PDF timed out; mirrors: `hivetoon.com`, `void-scans.com`) |
+| Arcane Sniper | Manhwa | https://toonily.com/serie/arcane-sniper-05eaf495/ | Confirmed (186 chapters discovered, PDF tested) |
+| Absolute Regression | Manhwa | https://demonicscans.org/manga/Absolute-Regression | Confirmed (132+ chapters discovered, PDF tested) |
+| Apotheosis | Manhua | https://manhuaplus.com/manga/apotheosis/ | Confirmed (chapter discovery + PDF tested; site lists chapters 500–1301) |
+| The Senior Disciple | Manhwa | https://www.mangaread.org/manga/the-senior-disciple/ | Confirmed (49 chapters discovered, PDF tested) |
+| The Senior Disciple | Manhwa | https://manhwaz.com/manga/the-senior-disciple/ | Compatible (same layout/catalog as `mangaread.org`; discovery/images tested) |
 
-Other sites may work if they use a similar structure. If a site uses a different layout, JavaScript rendering, or anti-bot protection, the scraper selectors may need adjustment.
+Other sites may work if they use a similar structure. If a site uses a different layout, JavaScript rendering, or anti-bot protection, the scraper selectors may need adjustment. Some sites (e.g. manhwatop.com) load their chapter list via JavaScript/AJAX and are not supported by this static scraper.
+
+### Mirrors / backup domains
+
+Some of these sites rotate domains. Verified redirects / aliases:
+
+- `vortexcomics.org` → `vortexscans.org`
+- `hivetoon.com` and `void-scans.com` → `hivetoons.org`
+- `manhwaz.com` mirrors the same catalog as `mangaread.org`
 
 ## Notes / limits
 
 - One download job at a time
-- No login/CAPTCHA/JavaScript-rendered site support
+- No login/CAPTCHA/paywall/JavaScript-rendered site support
+- Existing chapter PDFs are skipped, even if a different page range or size preset is chosen (delete the old PDF first to rebuild it)
 - Site HTML changes can break scraping
-- Large series can take time and disk space
+- Large series can take time and disk space; Balanced/Compact presets reduce PDF size
 
 ## Disclaimer
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 import io, json, os, re, threading, time
+from html import unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 import requests
 from PIL import Image
 from pypdf import PdfWriter
@@ -9,10 +10,16 @@ from requests.utils import requote_uri
 
 OUT = os.environ.get('MANGA_OUT', os.path.join(os.path.dirname(__file__), 'manga_downloads'))
 HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
-state = {"running": False, "log": [], "done": 0, "total": 0, "title": "", "error": ""}
+QUALITY = {'original': (None, None), 'balanced': (1000, 72), 'compact': (700, 62)}
+state = {"running": False, "stopping": False, "stopped": False, "log": [], "done": 0, "total": 0,
+         "title": "", "current": "", "page_done": 0, "page_total": 0, "error": ""}
+stop_event = threading.Event()
+
+class Cancelled(Exception):
+    pass
 
 def log(msg):
-    state["log"] = (state["log"] + [msg])[-200]
+    state["log"] = (state["log"] + [msg])[-200:]
     print(msg, flush=True)
 
 def get(url, session, referer=None):
@@ -23,22 +30,38 @@ def get(url, session, referer=None):
     r.raise_for_status()
     return r
 
+def chapter_num(url):
+    m = re.search(r'chapter[-=/]([0-9]+(?:[.\-][0-9]+)?)', url, re.I)
+    return m.group(1) if m else None
+
 def chapter_key(url):
-    m = re.search(r'chapter-([0-9]+(?:[.\-][0-9]+)?)', url, re.I)
-    if not m: return (10**9,)
-    parts = re.split(r'[.\-]', m.group(1))
+    num = chapter_num(url)
+    if not num: return (10**9,)
+    parts = re.split(r'[.\-]', num)
     return tuple(int(p) for p in parts)
 
 def chapter_name(url):
-    m = re.search(r'chapter-([0-9]+(?:[.\-][0-9]+)?)', url, re.I)
-    if not m: return 'chapter-unknown'
-    parts = re.split(r'[.\-]', m.group(1))
+    num = chapter_num(url)
+    if not num: return 'chapter-unknown'
+    parts = re.split(r'[.\-]', num)
     if len(parts) == 2:
         return f"Chapter-{int(parts[0]):03d}.{parts[1]}"
     return f"Chapter-{int(parts[0]):03d}"
 
-def list_chapters(series_url, session):
-    html = get(series_url, session).text
+def page_cover(html, page_url):
+    for tag in re.findall(r'<meta[^>]+>', html, re.I):
+        if re.search(r'(?:property|name)=["\'](?:og:image|twitter:image)["\']', tag, re.I):
+            m = re.search(r'content=["\']([^"\']+)["\']', tag, re.I)
+            if m:
+                return urljoin(page_url, unescape(m.group(1).strip()))
+    for tag in re.findall(r'<img[^>]+>', html, re.I):
+        if re.search(r'(?:cover|poster|featured|thumb)', tag, re.I):
+            m = re.search(r"""\bsrc=['"]([^'"]+)['"]""", tag, re.I)
+            if m:
+                return urljoin(page_url, unescape(m.group(1).strip()))
+    return ''
+
+def parse_series(series_url, html):
     base = re.match(r'https?://[^/]+', series_url).group(0)
     # prefer /comic/ or /manga/ chapter links
     pairs = re.findall(r'<a[^>]+href="((?:https?://[^"]+)?/(?:comic|manga)/[^"]*chapter[^"]*)"[^>]*>(.*?)</a>', html, re.I|re.S)
@@ -46,6 +69,10 @@ def list_chapters(series_url, session):
         # fallback: any link containing chapter
         pairs = re.findall(r'<a[^>]+href="((?:https?://[^"]+)?/[^"]*chapter[^"]*)"[^>]*>(.*?)</a>', html, re.I|re.S)
     norm=[]
+    # some sites embed the full chapter list as page data instead of <a> tags
+    series_base = series_url.split('#')[0].split('?')[0].rstrip('/')
+    for slug in re.findall(r'slug:"(chapter-[^"]+)"', html):
+        norm.append(series_base + '/' + slug + '/')
     for href, text in pairs:
         l = href
         if l.startswith('/'): l = base + l
@@ -54,35 +81,66 @@ def list_chapters(series_url, session):
         label = re.sub(r'<[^>]+>', ' ', text)
         label = re.sub(r'\s+', ' ', label).strip()
         # if URL has no chapter number, derive from anchor text
-        if not re.search(r'chapter-([0-9]+(?:[.\-][0-9]+)?)', l, re.I):
+        if not chapter_num(l):
             mnum = re.search(r'chapter\s*([0-9]+(?:[.\-][0-9]+)?)', label, re.I)
             if mnum:
                 l = l + '#chapter-' + mnum.group(1).replace('.', '-')
         norm.append(l)
-    # dedupe by URL path (collapses cross-subdomain duplicates), prefer same host
+    # keep links under the series path when the page also lists other series
+    sp = urlparse(series_url).path.rstrip('/') + '/'
+    same = [l for l in norm if urlparse(l).path.startswith(sp)]
+    if sp != '/' and same:
+        norm = same
+    # dedupe by path + chapter number (collapses cross-subdomain/redundant links), prefer same host
     by_path={}
     for l in norm:
+        num = chapter_num(l)
         path = re.sub(r'^https?://[^/]+', '', l)
-        if path not in by_path or (base in l and base not in by_path[path]):
-            by_path[path] = l
+        key = (path.split('#')[0].rstrip('/'), num) if num else path
+        if key not in by_path or (base in l and base not in by_path[key]):
+            by_path[key] = l
     out = list(by_path.values())
     out.sort(key=chapter_key)
-    m = re.search(r'<h1[^>]*>([^<]+)</h1>', html, re.I)
-    title = re.sub(r'\s+', ' ', m.group(1)).strip() if m else urlparse(series_url).path.strip('/').split('/')[-1]
+    m = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.I|re.S)
+    title = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', m.group(1))).strip() if m else urlparse(series_url).path.strip('/').split('/')[-1]
+    return title, out, page_cover(html, series_url)
+
+def list_chapters(series_url, session):
+    html = get(series_url, session).text
+    title, out, _ = parse_series(series_url, html)
     return title, out
+
+def get_series_info(series_url, session):
+    html = get(series_url, session).text
+    title, out, cover = parse_series(series_url, html)
+    return {
+        'title': title,
+        'cover': cover,
+        'chapters': [{'url': u, 'name': chapter_name(u), 'number': chapter_num(u) or ''} for u in out],
+    }
 
 def chapter_images(url, session):
     html = get(url, session).text
     tags = re.findall(r'<img[^>]+>', html, re.I)
+    # trust explicit reader-page markers so site chrome images are ignored
+    for marker in (r'\bdata-reader-page-image\b', r'\bclass=["\'][^"\']*\bimgholder\b', r'\bclass=["\'][^"\']*\bwp-manga-chapter-img\b'):
+        marked = [t for t in tags if re.search(marker, t, re.I)]
+        if marked:
+            tags = marked
+            break
     imgs = []
     for tag in tags:
+        if re.search(r'\b(?:class|id)=["\'][^"\']*(?:logo|avatar|icon)', tag, re.I):
+            continue
         # prefer lazy-load attributes when src is placeholder
         src = ''
         m = re.search(r"""\bsrc=['"]([^'"]+)['"]""", tag, re.I)
         if m: src = m.group(1).strip()
+        low = src.lower()
+        placeholder = (not src or low.startswith('data:') or any(x in low for x in ('placeholder', '1x1', 'loading', 'blank', 'spacer')) or low.split('?')[0].endswith('.svg'))
         for attr in ('data-src', 'data-lazy-src', 'data-original', 'data-url'):
             m2 = re.search(rf"""\b{attr}=['"]([^'"]+)['"]""", tag, re.I)
-            if m2 and (not src or src.startswith('data:') or 'placeholder' in src.lower() or '1x1' in src.lower()):
+            if m2 and placeholder:
                 src = m2.group(1).strip()
                 break
         if src: imgs.append(src)
@@ -91,7 +149,7 @@ def chapter_images(url, session):
         s = src.lower()
         if s.startswith('data:'):
             continue
-        if any(x in s for x in ['ko-fi', 'logo', 'icon', 'avatar', 'gravatar', 'cup-border', 'favicon', 'spinner', 'loading']):
+        if any(x in s for x in ['ko-fi', 'logo', 'icon', 'avatar', 'gravatar', 'cup-border', 'favicon', 'spinner', 'loading', '/theme/', '/featured/']):
             continue
         if s.endswith('.svg'):
             continue
@@ -107,19 +165,44 @@ def chapter_images(url, session):
         if u not in seen: seen.add(u); res.append(u)
     return res
 
-def download_pdf(url, out_path, session):
+def download_pdf(url, out_path, session, page_from=None, page_to=None, quality='balanced', progress=None):
     img_urls = chapter_images(url, session)
     if not img_urls:
         raise RuntimeError('no images found')
+    total = len(img_urls)
+    if page_from or page_to:
+        start = max(1, page_from or 1)
+        end = min(total, page_to or total)
+        if start > end or start > total:
+            raise RuntimeError(f'page range {page_from or 1}-{page_to or total} out of bounds (chapter has {total} pages)')
+        img_urls = img_urls[start - 1:end]
+    max_w, jq = QUALITY.get(quality, QUALITY['balanced'])
     writer = PdfWriter(); tmps=[]
-    for i, img_url in enumerate(img_urls):
-        r = get(img_url, session, referer=url)
-        img = Image.open(io.BytesIO(r.content))
-        if img.mode != 'RGB': img = img.convert('RGB')
-        tmp_page = out_path[:-4] + f'.{i}.tmp.pdf'
-        img.save(tmp_page); img.close(); writer.append(tmp_page); tmps.append(tmp_page)
     tmp = out_path[:-4] + '.tmp.pdf'
-    writer.write(tmp); writer.close(); os.replace(tmp, out_path)
+    try:
+        for i, img_url in enumerate(img_urls):
+            if stop_event.is_set():
+                raise Cancelled()
+            r = get(img_url, session, referer=url)
+            img = Image.open(io.BytesIO(r.content))
+            if img.mode != 'RGB': img = img.convert('RGB')
+            if max_w and img.width > max_w:
+                img = img.resize((max_w, max(1, round(img.height * max_w / img.width))), Image.LANCZOS)
+            tmp_page = out_path[:-4] + f'.{i}.tmp.pdf'
+            if jq:
+                img.save(tmp_page, quality=jq)
+            else:
+                img.save(tmp_page)
+            img.close(); writer.append(tmp_page); tmps.append(tmp_page)
+            if progress: progress(i + 1, len(img_urls))
+        writer.write(tmp); writer.close(); os.replace(tmp, out_path)
+    except BaseException:
+        try: writer.close()
+        except Exception: pass
+        for p in tmps + [tmp]:
+            try: os.remove(p)
+            except OSError: pass
+        raise
     for p in tmps:
         try: os.remove(p)
         except OSError: pass
@@ -137,41 +220,65 @@ def merge_book(out_dir, chapters, title):
     writer.write(tmp); writer.close(); os.replace(tmp, book)
     return added, book
 
-def run_job(series_url):
-    state.update({"running": True, "error": "", "done": 0, "total": 0, "log": [], "title": ""})
+def run_job(series_url, selected=None, page_from=None, page_to=None, quality='balanced', make_book=False):
+    state.update({"running": True, "stopping": False, "stopped": False, "error": "", "done": 0, "total": 0,
+                  "log": [], "title": "", "current": "", "page_done": 0, "page_total": 0})
+    stop_event.clear()
     try:
         with requests.Session() as s:
             title, chapters = list_chapters(series_url, s)
+        if selected:
+            picked = set(selected)
+            chapters = [u for u in chapters if u in picked]
         state["title"] = title
         state["total"] = len(chapters)
         if not chapters:
-            raise RuntimeError('no chapters found (site structure may differ)')
+            raise RuntimeError('no chapters selected or found')
         series_dir = os.path.join(OUT, re.sub(r'[^A-Za-z0-9._-]+', '-', title).strip('-') or 'series')
         os.makedirs(series_dir, exist_ok=True)
         log(f'Found {len(chapters)} chapters: {title}')
         with requests.Session() as s:
             for i, url in enumerate(chapters, 1):
+                if stop_event.is_set():
+                    raise Cancelled()
                 name = chapter_name(url)
                 out_path = os.path.join(series_dir, f"{name}.pdf")
                 if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
                     state["done"] = i
                     log(f'[{i}/{len(chapters)}] {name} - exists, skip')
                     continue
+                state["current"] = name
+                state["page_done"] = 0
+                state["page_total"] = 0
+                def progress(done, total):
+                    state["page_done"] = done
+                    state["page_total"] = total
                 try:
-                    n = download_pdf(url, out_path, s)
+                    n = download_pdf(url, out_path, s, page_from, page_to, quality, progress)
                     state["done"] = i
                     log(f'[{i}/{len(chapters)}] {name} - {n} pages')
+                except Cancelled:
+                    raise
                 except Exception as e:
                     state["done"] = i
                     log(f'[{i}/{len(chapters)}] {name} - ERROR: {e}')
+                state["current"] = ""
                 time.sleep(0.3)
-        added, book = merge_book(series_dir, chapters, title)
-        log(f'Book PDF: {book} ({added} chapters)')
+        if make_book and not stop_event.is_set():
+            added, book = merge_book(series_dir, chapters, title)
+            log(f'Book PDF: {book} ({added} chapters)')
+        elif not make_book:
+            log('Merged book PDF skipped (one PDF per chapter).')
+    except Cancelled:
+        state["stopped"] = True
+        log('Stopped by user.')
     except Exception as e:
         state["error"] = str(e)
         log(f'ERROR: {e}')
     finally:
         state["running"] = False
+        state["stopping"] = False
+        state["current"] = ""
 
 def list_pdfs():
     items = []
@@ -203,6 +310,13 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+    def _body(self):
+        n = int(self.headers.get('Content-Length', 0) or 0)
+        try:
+            return json.loads(self.rfile.read(n) or b'{}')
+        except Exception:
+            return {}
+
     def do_GET(self):
         p = urlparse(self.path)
         if p.path == '/':
@@ -217,6 +331,24 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(state))
         if p.path == '/api/pdfs':
             return self._send(200, json.dumps(list_pdfs()))
+        if p.path == '/api/cover':
+            qs = parse_qs(p.query)
+            url = (qs.get('url') or [''])[0]
+            ref = (qs.get('ref') or [''])[0]
+            if not url.startswith(('http://', 'https://')):
+                return self._send(400, 'invalid url', 'text/plain')
+            try:
+                h = dict(HEADERS)
+                if ref.startswith(('http://', 'https://')):
+                    h['Referer'] = ref
+                r = requests.get(requote_uri(url), headers=h, timeout=30)
+                r.raise_for_status()
+                ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0].strip()
+                if not ctype.startswith('image/') or len(r.content) > 15 * 1024 * 1024:
+                    return self._send(404, 'not an image', 'text/plain')
+                return self._send(200, r.content, ctype)
+            except Exception:
+                return self._send(404, 'not found', 'text/plain')
         if p.path.startswith('/pdfs/'):
             rel = p.path[len('/pdfs/'):]
             # prevent traversal
@@ -229,17 +361,62 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         p = urlparse(self.path)
-        if p.path == '/api/start':
-            n = int(self.headers.get('Content-Length', 0))
-            body = json.loads(self.rfile.read(n) or b'{}')
+        if p.path == '/api/preview':
+            body = self._body()
             url = (body.get('url') or '').strip()
-            if not url.startswith('http'):
+            if not url.startswith(('http://', 'https://')):
+                return self._send(400, json.dumps({'error': 'invalid url'}))
+            try:
+                with requests.Session() as s:
+                    info = get_series_info(url, s)
+                return self._send(200, json.dumps(info))
+            except Exception as e:
+                return self._send(502, json.dumps({'error': str(e)}))
+        if p.path == '/api/start':
+            body = self._body()
+            url = (body.get('url') or '').strip()
+            if not url.startswith(('http://', 'https://')):
                 return self._send(400, json.dumps({'error':'invalid url'}))
             if state["running"]:
                 return self._send(409, json.dumps({'error':'already running'}))
-            t = threading.Thread(target=run_job, args=(url,), daemon=True)
+            selected = body.get('chapters') if isinstance(body.get('chapters'), list) else None
+            if selected is not None:
+                selected = [u for u in selected if isinstance(u, str) and u.startswith(('http://', 'https://'))]
+                if not selected:
+                    return self._send(400, json.dumps({'error':'no chapters selected'}))
+            def to_int(v):
+                try:
+                    n = int(v)
+                    return n if n > 0 else None
+                except (TypeError, ValueError):
+                    return None
+            page_from = to_int(body.get('page_from'))
+            page_to = to_int(body.get('page_to'))
+            if page_from and page_to and page_from > page_to:
+                return self._send(400, json.dumps({'error':'page range is invalid'}))
+            quality = body.get('quality') if body.get('quality') in QUALITY else 'balanced'
+            make_book = bool(body.get('make_book'))
+            t = threading.Thread(target=run_job, args=(url, selected, page_from, page_to, quality, make_book), daemon=True)
             t.start()
             return self._send(200, json.dumps({'ok': True}))
+        if p.path == '/api/stop':
+            if state["running"]:
+                stop_event.set()
+                state["stopping"] = True
+                return self._send(200, json.dumps({'ok': True}))
+            return self._send(200, json.dumps({'ok': False, 'error': 'not running'}))
+        if p.path == '/api/delete':
+            body = self._body()
+            rel = (body.get('name') or '').strip()
+            root = os.path.normpath(OUT) + os.sep
+            full = os.path.normpath(os.path.join(OUT, rel))
+            if not rel or not full.startswith(root) or not full.lower().endswith('.pdf') or not os.path.isfile(full):
+                return self._send(404, json.dumps({'error': 'not found'}))
+            try:
+                os.remove(full)
+                return self._send(200, json.dumps({'ok': True}))
+            except OSError as e:
+                return self._send(500, json.dumps({'error': str(e)}))
         return self._send(404, 'not found', 'text/plain')
 
     def log_message(self, fmt, *args):
