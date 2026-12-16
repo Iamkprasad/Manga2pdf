@@ -189,12 +189,15 @@
         </div>
       </section>
 
-      <section class="panel pdf-panel">
+      <section class="panel library-panel">
         <div class="panel-head">
-          <h2>PDF STASH</h2>
-          <button id="refresh" class="btn-small" type="button">↻ REFRESH</button>
+          <h2>LIBRARY</h2>
+          <div class="library-tools">
+            <input id="librarySearch" class="mini-input" placeholder="Search series" autocomplete="off">
+            <button id="refresh" class="btn-small" type="button">↻ REFRESH</button>
+          </div>
         </div>
-        <div id="pdfs" class="pdf-grid"></div>
+        <div id="library" class="library-grid"></div>
       </section>
     </section>
 
@@ -305,6 +308,59 @@
 
     <footer class="footer">Manga2PDF • local tool • download only what you have rights to access</footer>
   </main>
+
+  <div id="seriesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="seriesModalTitle">
+    <div class="modal-backdrop" data-close-series></div>
+    <div class="modal-card series-modal-card">
+      <button id="seriesClose" class="modal-close" type="button" aria-label="Close series">✕</button>
+      <div class="series-detail-head">
+        <div class="detail-poster" id="seriesCover"></div>
+        <div class="series-detail-info">
+          <h2 id="seriesModalTitle">Series</h2>
+          <div class="meta-pills">
+            <span id="seriesMeta" class="pill">0 chapters</span>
+            <span id="seriesProgressPill" class="pill pink">0% read</span>
+          </div>
+          <div class="bar-bg small">
+            <div id="seriesBar" class="bar"></div>
+          </div>
+          <div class="detail-actions">
+            <button id="seriesContinue" class="btn-main" type="button">▶ CONTINUE</button>
+            <button id="seriesDelete" class="btn-mini danger" type="button">DELETE SERIES</button>
+          </div>
+        </div>
+      </div>
+      <div class="chapter-toolbar">
+        <span id="chapterListCount">0 chapters</span>
+        <span class="chapter-toolbar-note">click a chapter to read</span>
+      </div>
+      <div id="seriesChapters" class="series-chapters"></div>
+    </div>
+  </div>
+
+  <div id="reader" class="reader hidden" role="dialog" aria-modal="true" aria-label="Manga reader">
+    <header class="reader-bar">
+      <button id="readerBack" class="reader-icon" type="button" aria-label="Back to series">←</button>
+      <div class="reader-title">
+        <span id="readerSeries">Series</span>
+        <span id="readerChapter">Chapter</span>
+      </div>
+      <div class="reader-actions">
+        <button id="readerPrev" class="reader-icon" type="button" aria-label="Previous chapter">‹</button>
+        <span id="readerPage" class="reader-pageno">0 / 0</span>
+        <button id="readerNext" class="reader-icon" type="button" aria-label="Next chapter">›</button>
+        <button id="readerZoomOut" class="reader-icon" type="button" aria-label="Zoom out">−</button>
+        <button id="readerZoomIn" class="reader-icon" type="button" aria-label="Zoom in">+</button>
+        <button id="readerClose" class="reader-icon" type="button" aria-label="Close reader">✕</button>
+      </div>
+    </header>
+    <div id="readerScroll" class="reader-scroll">
+      <div id="readerPages" class="reader-pages"></div>
+    </div>
+    <div class="reader-progress"><div id="readerBar" class="reader-progress-fill"></div></div>
+  </div>
+
+  <script src="/vendor/pdfjs/pdf.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

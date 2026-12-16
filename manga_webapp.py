@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-import io, json, os, re, threading, time
+import io, json, mimetypes, os, re, threading, time
 from html import unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
 import requests
 from PIL import Image
 from pypdf import PdfWriter
@@ -119,6 +119,91 @@ def get_series_info(series_url, session):
         'chapters': [{'url': u, 'name': chapter_name(u), 'number': chapter_num(u) or ''} for u in out],
     }
 
+def save_series_meta(series_dir, title, cover_url, session):
+    meta = {'title': title, 'cover': ''}
+    if cover_url:
+        try:
+            r = session.get(requote_uri(cover_url), headers=HEADERS, timeout=30)
+            r.raise_for_status()
+            ctype = r.headers.get('Content-Type', '').split(';')[0].strip().lower()
+            ext = {'image/webp': '.webp', 'image/png': '.png', 'image/gif': '.gif'}.get(ctype, '.jpg')
+            fn = '_cover' + ext
+            try:
+                img = Image.open(io.BytesIO(r.content))
+                img = img.convert('RGB')
+                if img.width > 480:
+                    img = img.resize((480, max(1, round(img.height * 480 / img.width))), Image.LANCZOS)
+                fn = '_cover.jpg'
+                img.save(os.path.join(series_dir, fn), quality=85)
+            except Exception:
+                with open(os.path.join(series_dir, fn), 'wb') as f:
+                    f.write(r.content)
+            meta['cover'] = fn
+        except Exception as e:
+            log(f'Cover skipped: {e}')
+    if not meta['cover']:
+        for ext in ('.jpg', '.webp', '.png', '.gif'):
+            if os.path.isfile(os.path.join(series_dir, '_cover' + ext)):
+                meta['cover'] = '_cover' + ext
+                break
+    try:
+        with open(os.path.join(series_dir, '_meta.json'), 'w') as f:
+            json.dump(meta, f)
+    except OSError:
+        pass
+
+def build_library():
+    items = []
+    if not os.path.isdir(OUT):
+        return items
+    for d in sorted(os.listdir(OUT)):
+        full_dir = os.path.join(OUT, d)
+        if d.startswith('.') or not os.path.isdir(full_dir):
+            continue
+        meta = {}
+        try:
+            with open(os.path.join(full_dir, '_meta.json')) as f:
+                meta = json.load(f)
+        except (OSError, ValueError):
+            pass
+        chapters = []
+        total = 0
+        newest = 0
+        for fn in sorted(os.listdir(full_dir)):
+            if not fn.lower().endswith('.pdf'):
+                continue
+            p = os.path.join(full_dir, fn)
+            if not os.path.isfile(p):
+                continue
+            name = fn[:-4]
+            if name == d:  # merged book PDF is not a chapter
+                continue
+            try:
+                size = os.path.getsize(p)
+                mtime = int(os.path.getmtime(p))
+            except OSError:
+                continue
+            chapters.append({'name': fn, 'title': name, 'number': chapter_num(name) or '', 'size': size, 'mtime': mtime})
+            total += size
+            newest = max(newest, mtime)
+        if not chapters:
+            continue
+        chapters.sort(key=lambda c: chapter_key(c['name']))
+        cover = meta.get('cover') if isinstance(meta.get('cover'), str) else ''
+        if cover and not os.path.isfile(os.path.join(full_dir, os.path.basename(cover))):
+            cover = ''
+        title = meta.get('title') if isinstance(meta.get('title'), str) and meta.get('title') else d.replace('-', ' ')
+        items.append({
+            'key': d,
+            'title': title,
+            'cover': ('/files/' + quote(d) + '/' + quote(os.path.basename(cover))) if cover else '',
+            'chapters': chapters,
+            'size': total,
+            'mtime': newest,
+        })
+    items.sort(key=lambda x: x['mtime'], reverse=True)
+    return items
+
 def chapter_images(url, session):
     html = get(url, session).text
     tags = re.findall(r'<img[^>]+>', html, re.I)
@@ -226,16 +311,19 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
     stop_event.clear()
     try:
         with requests.Session() as s:
-            title, chapters = list_chapters(series_url, s)
-        if selected:
-            picked = set(selected)
-            chapters = [u for u in chapters if u in picked]
-        state["title"] = title
-        state["total"] = len(chapters)
-        if not chapters:
-            raise RuntimeError('no chapters selected or found')
-        series_dir = os.path.join(OUT, re.sub(r'[^A-Za-z0-9._-]+', '-', title).strip('-') or 'series')
-        os.makedirs(series_dir, exist_ok=True)
+            info = get_series_info(series_url, s)
+            title = info['title']
+            chapters = [c['url'] for c in info['chapters']]
+            if selected:
+                picked = set(selected)
+                chapters = [u for u in chapters if u in picked]
+            state["title"] = title
+            state["total"] = len(chapters)
+            if not chapters:
+                raise RuntimeError('no chapters selected or found')
+            series_dir = os.path.join(OUT, re.sub(r'[^A-Za-z0-9._-]+', '-', title).strip('-') or 'series')
+            os.makedirs(series_dir, exist_ok=True)
+            save_series_meta(series_dir, title, info['cover'], s)
         log(f'Found {len(chapters)} chapters: {title}')
         with requests.Session() as s:
             for i, url in enumerate(chapters, 1):
@@ -307,6 +395,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(b)))
+        self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(b)
 
@@ -331,6 +420,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(state))
         if p.path == '/api/pdfs':
             return self._send(200, json.dumps(list_pdfs()))
+        if p.path == '/api/library':
+            return self._send(200, json.dumps(build_library()))
         if p.path == '/api/cover':
             qs = parse_qs(p.query)
             url = (qs.get('url') or [''])[0]
@@ -350,13 +441,30 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 return self._send(404, 'not found', 'text/plain')
         if p.path.startswith('/pdfs/'):
-            rel = p.path[len('/pdfs/'):]
+            rel = unquote(p.path[len('/pdfs/'):])
             # prevent traversal
             full = os.path.normpath(os.path.join(OUT, rel))
-            if not full.startswith(os.path.normpath(OUT) + os.sep) or not os.path.isfile(full):
+            if (not full.startswith(os.path.normpath(OUT) + os.sep) or not os.path.isfile(full)
+                    or not full.lower().endswith('.pdf')):
                 return self._send(404, 'not found', 'text/plain')
             data = open(full, 'rb').read()
             return self._send(200, data, 'application/pdf')
+        if p.path.startswith('/files/'):
+            rel = unquote(p.path[len('/files/'):])
+            full = os.path.normpath(os.path.join(OUT, rel))
+            ctype = mimetypes.guess_type(full)[0] or ''
+            if (not full.startswith(os.path.normpath(OUT) + os.sep) or not os.path.isfile(full)
+                    or not ctype.startswith('image/')):
+                return self._send(404, 'not found', 'text/plain')
+            return self._send(200, open(full, 'rb').read(), ctype)
+        if p.path.startswith('/vendor/'):
+            rel = unquote(p.path[len('/vendor/'):])
+            root = os.path.normpath(os.path.join(ROOT, 'vendor'))
+            full = os.path.normpath(os.path.join(root, rel))
+            if not full.startswith(root + os.sep) or not os.path.isfile(full):
+                return self._send(404, 'not found', 'text/plain')
+            ctype = mimetypes.guess_type(full)[0] or 'application/octet-stream'
+            return self._send(200, open(full, 'rb').read(), ctype)
         return self._send(404, 'not found', 'text/plain')
 
     def do_POST(self):
@@ -407,10 +515,48 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps({'ok': False, 'error': 'not running'}))
         if p.path == '/api/delete':
             body = self._body()
-            rel = (body.get('name') or '').strip()
             root = os.path.normpath(OUT) + os.sep
-            full = os.path.normpath(os.path.join(OUT, rel))
-            if not rel or not full.startswith(root) or not full.lower().endswith('.pdf') or not os.path.isfile(full):
+
+            def inside(rel):
+                full = os.path.normpath(os.path.join(OUT, rel))
+                return full if full.startswith(root) else None
+
+            series = (body.get('series') or '').strip()
+            chapter = (body.get('chapter') or '').strip()
+            if series:
+                if os.path.basename(series) != series or series in ('.', '..'):
+                    return self._send(404, json.dumps({'error': 'not found'}))
+                sdir = inside(series)
+                if not sdir or not os.path.isdir(sdir):
+                    return self._send(404, json.dumps({'error': 'not found'}))
+                if chapter:
+                    if os.path.basename(chapter) != chapter or not chapter.lower().endswith('.pdf'):
+                        return self._send(404, json.dumps({'error': 'not found'}))
+                    full = inside(os.path.join(series, chapter))
+                    if not full or not os.path.isfile(full):
+                        return self._send(404, json.dumps({'error': 'not found'}))
+                    try:
+                        os.remove(full)
+                        return self._send(200, json.dumps({'ok': True}))
+                    except OSError as e:
+                        return self._send(500, json.dumps({'error': str(e)}))
+                for fn in os.listdir(sdir):
+                    full = inside(os.path.join(series, fn))
+                    if not full or not os.path.isfile(full):
+                        continue
+                    if fn.lower().endswith('.pdf') or fn.startswith('_cover') or fn == '_meta.json':
+                        try:
+                            os.remove(full)
+                        except OSError:
+                            pass
+                try:
+                    os.rmdir(sdir)
+                except OSError:
+                    pass
+                return self._send(200, json.dumps({'ok': True}))
+            rel = (body.get('name') or '').strip()
+            full = inside(rel) if rel else None
+            if not full or not full.lower().endswith('.pdf') or not os.path.isfile(full):
                 return self._send(404, json.dumps({'error': 'not found'}))
             try:
                 os.remove(full)

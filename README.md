@@ -12,8 +12,12 @@ A small local web app that downloads manga/manhwa chapters from a series URL and
 - Per-chapter page range (From/To) and PDF size presets (Original, Balanced, Compact)
 - One PDF per chapter by default; merged book PDF is opt-in
 - Stop button, live status, progress bar, page progress, and log
-- PDF stash with size badges, open, and delete
-- Resumable: skips chapters already downloaded
+- **Library** of downloaded series with numbered cards, covers, sizes, and read progress
+- Click a series to see its downloaded chapters, then open one in the built-in **manga reader**
+- Reader: vertical scroll, lazy page rendering, fit-width/zoom, page counter, progress bar, next/previous chapter, and keyboard shortcuts
+- Per-chapter reading progress and read/unread badges stored in the browser (`localStorage`)
+- Delete individual chapters or whole series from the library
+- Resumable downloads: skips chapters already downloaded
 - Linux/Termux launcher (`.sh`) and Windows launcher (`.bat`)
 
 ## Project files
@@ -21,7 +25,8 @@ A small local web app that downloads manga/manhwa chapters from a series URL and
 - `manga_webapp.py` — local server + download/PDF API
 - `index.html` — UI markup
 - `style.css` — UI styles
-- `app.js` — UI logic
+- `app.js` — UI logic + library + manga reader
+- `vendor/pdfjs/` — bundled PDF.js 3.11.174 (Apache-2.0) for offline reading
 - `run_manga_webapp.sh` — Linux/Termux launcher
 - `run_manga_webapp.bat` — Windows launcher
 - `requirements.txt` — Python dependencies
@@ -71,7 +76,8 @@ http://127.0.0.1:8787
 2. Paste a series URL and click **Load Series** (or click a Quick Start card).
 3. Preview the poster/title, pick chapters, optionally set a page range and PDF size. Leave "Also build merged book PDF" unchecked to keep disk usage low.
 4. Click **Start Download**; use **Stop** to cancel after the current page.
-5. Downloaded files appear in the **PDF Stash**, where you can open or delete them.
+5. Downloaded series appear in the **Library**. Click a series card to choose a chapter, or hit **Continue** to resume.
+6. The reader scrolls continuously, saves your place per chapter, and marks a chapter read near the end. Use `←`/`→` for previous/next chapter, `+`/`-` to zoom, and `Esc` to exit.
 
 Output folder (default):
 
@@ -128,6 +134,10 @@ Some of these sites rotate domains. Verified redirects / aliases:
 - Existing chapter PDFs are skipped, even if a different page range or size preset is chosen (delete the old PDF first to rebuild it)
 - Site HTML changes can break scraping
 - Large series can take time and disk space; Balanced/Compact presets reduce PDF size
+- After updating the app code, **restart the server** (Ctrl+C, then run it again) and refresh the browser so new backend routes like `/api/library` load
+- Reading progress is stored in the browser's `localStorage` (clearing browser data resets it)
+- Merged book PDFs stay on disk but are hidden from the chapter list
+- Covers are saved when a download starts; old downloads without a saved cover use generated initial posters
 
 ## Disclaimer
 
