@@ -26,9 +26,13 @@ function setPreviewBadge(kind, text) {
   b.textContent = text;
 }
 
+function setStopDisabled(v) {
+  ['stopDownload', 'stopDownloadStatus'].forEach(id => { const el = $(id); if (el) el.disabled = v; });
+}
+
 function updateButtons() {
   $('startDownload').disabled = previewLoading || jobState.running || !preview || selected.size === 0;
-  $('stopDownload').disabled = !jobState.running || jobState.stopping;
+  setStopDisabled(!jobState.running || jobState.stopping);
 }
 
 function updateCounts() {
@@ -254,7 +258,7 @@ async function startDownload() {
 }
 
 async function stopDownload() {
-  $('stopDownload').disabled = true;
+  setStopDisabled(true);
   try {
     await fetch('/api/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     $('statusText').textContent = 'Stopping after current page…';
@@ -845,6 +849,8 @@ $('refresh').addEventListener('click', loadLibrary);
 $('librarySearch').addEventListener('input', e => { librarySearch = e.target.value; renderLibrary(); });
 $('startDownload').addEventListener('click', startDownload);
 $('stopDownload').addEventListener('click', stopDownload);
+const stopStatus = $('stopDownloadStatus');
+if (stopStatus) stopStatus.addEventListener('click', stopDownload);
 $('selAll').addEventListener('click', () => setSelectionFor(() => true));
 $('selNone').addEventListener('click', () => setSelectionFor(() => false));
 $('selInvert').addEventListener('click', () => setSelectionFor(label => {

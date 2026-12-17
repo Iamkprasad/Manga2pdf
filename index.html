@@ -172,7 +172,10 @@
       <section class="panel status-panel">
         <div class="panel-head">
           <h2>LIVE STATUS</h2>
-          <span id="badge" class="badge idle">IDLE</span>
+          <div class="status-head-right">
+            <span id="badge" class="badge idle">IDLE</span>
+            <button id="stopDownloadStatus" class="btn-stop btn-stop-small" type="button" disabled>■ STOP</button>
+          </div>
         </div>
         <div id="statusText" class="status-text">Waiting for a mission...</div>
         <div class="bar-bg">
@@ -203,104 +206,355 @@
 
     <section class="panel samples-panel">
       <div class="panel-head">
-        <h2>QUICK START</h2>
-        <span class="panel-note">click a cover to load series</span>
+        <h2>TOP PICKS</h2>
+        <span class="panel-note">top picks from Vortex Scans &amp; other compatible sites · click to load</span>
       </div>
       <div class="samples">
-        <button class="sample-card" data-url="https://greatest-estate-developer.online/" data-theme="pink" type="button">
-          <span class="sample-cover" aria-hidden="true">🏰</span>
+        <button class="sample-card" data-url="https://vortexscans.org/series/return-of-the-mount-hua-sect" data-theme="pink" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://vortexscans.org/api/og-image/series/return-of-the-mount-hua-sect/pDD-ME9NTKvMTEch.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">⛰️</span>
+          </span>
           <span class="sample-body">
             <span class="sample-tag manhwa">MANHWA</span>
-            <span class="sample-name">Greatest Estate Developer</span>
-            <span class="sample-site">greatest-estate-developer.online</span>
-          </span>
-        </button>
-        <button class="sample-card" data-url="https://solo-leveling-manhwa.com/" data-theme="violet" type="button">
-          <span class="sample-cover" aria-hidden="true">⚔</span>
-          <span class="sample-body">
-            <span class="sample-tag manhwa">MANHWA</span>
-            <span class="sample-name">Solo Leveling</span>
-            <span class="sample-site">solo-leveling-manhwa.com</span>
-          </span>
-        </button>
-        <button class="sample-card" data-url="https://berserk-manga.com/" data-theme="cyan" type="button">
-          <span class="sample-cover" aria-hidden="true">🗡</span>
-          <span class="sample-body">
-            <span class="sample-tag manga">MANGA</span>
-            <span class="sample-name">Berserk</span>
-            <span class="sample-site">berserk-manga.com</span>
-          </span>
-        </button>
-        <button class="sample-card" data-url="https://demonslayermanga.com/" data-theme="gold" type="button">
-          <span class="sample-cover" aria-hidden="true">🔥</span>
-          <span class="sample-body">
-            <span class="sample-tag manga">MANGA</span>
-            <span class="sample-name">Demon Slayer</span>
-            <span class="sample-site">demonslayermanga.com</span>
-          </span>
-        </button>
-        <button class="sample-card" data-url="https://ww7.readopm.com/" data-theme="mint" type="button">
-          <span class="sample-cover" aria-hidden="true">👊</span>
-          <span class="sample-body">
-            <span class="sample-tag manga">MANGA</span>
-            <span class="sample-name">One-Punch Man</span>
-            <span class="sample-site">ww7.readopm.com</span>
-          </span>
-        </button>
-        <button class="sample-card" data-url="https://ww13.readonepiece.com/" data-theme="orange" type="button">
-          <span class="sample-cover" aria-hidden="true">🏴‍☠️</span>
-          <span class="sample-body">
-            <span class="sample-tag manga">MANGA</span>
-            <span class="sample-name">One Piece</span>
-            <span class="sample-site">ww13.readonepiece.com</span>
-          </span>
-        </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-regression" data-theme="pink" type="button">
-          <span class="sample-cover" aria-hidden="true">✨</span>
-          <span class="sample-body">
-            <span class="sample-tag manhwa">MANHWA</span>
-            <span class="sample-name">Absolute Regression</span>
+            <span class="sample-name">Return of the Mount Hua Sect</span>
+            <span class="sample-desc">When Cheongmyeong of the Mount Hua Sect awakens a hundred years in the future, his last memories are of a…</span>
             <span class="sample-site">Vortex Scans</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://hivetoons.org/series/red-shirt" data-theme="violet" type="button">
-          <span class="sample-cover" aria-hidden="true">🧣</span>
+        <button class="sample-card" data-url="https://vortexscans.org/series/omniscient-reader" data-theme="violet" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://vortexscans.org/api/og-image/series/omniscient-reader/wEakjROAS-w7H9_8.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">📖</span>
+          </span>
           <span class="sample-body">
             <span class="sample-tag manhwa">MANHWA</span>
-            <span class="sample-name">Red Shirt</span>
-            <span class="sample-site">Hive Toons</span>
+            <span class="sample-name">Omniscient Reader</span>
+            <span class="sample-desc">Dokja was an average office worker whose sole interest was reading his favorite web novel &#x27;Three Ways to…</span>
+            <span class="sample-site">Vortex Scans</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://toonily.com/serie/arcane-sniper-05eaf495/" data-theme="cyan" type="button">
-          <span class="sample-cover" aria-hidden="true">🎯</span>
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-greatest-estate-developer" data-theme="cyan" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://storage.vortexscans.org/upload/series/featured/4/9adb9b1f-eecd-46ce-aae5-30db865b928e.png" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🏰</span>
+          </span>
           <span class="sample-body">
             <span class="sample-tag manhwa">MANHWA</span>
-            <span class="sample-name">Arcane Sniper</span>
-            <span class="sample-site">Toonily</span>
+            <span class="sample-name">The Greatest Estate Developer</span>
+            <span class="sample-desc">When civil engineering student Su-Ho Kim falls asleep reading a fantasy novel, he wakes up as a character…</span>
+            <span class="sample-site">Vortex Scans</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://demonicscans.org/manga/Absolute-Regression" data-theme="gold" type="button">
-          <span class="sample-cover" aria-hidden="true">🌠</span>
+        <button class="sample-card" data-url="https://vortexscans.org/series/reality-quest-2" data-theme="gold" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/c60adec2-cde4-45a8-b3f4-74df82fd8104.jpg" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🎮</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Reality Quest</span>
+            <span class="sample-desc">Due to the school bully&#x27;s threat to get him game items, Ha Do-wan, the unlucky game shuttle, died after…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-regression" data-theme="mint" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://vortexscans.org/api/og-image/series/absolute-regression/da7KFJ2xiGI6Z2dq.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">✨</span>
+          </span>
           <span class="sample-body">
             <span class="sample-tag manhwa">MANHWA</span>
             <span class="sample-name">Absolute Regression</span>
+            <span class="sample-desc">The past has changed, but like a fiery comet, he still comes. Mugi Hwa, the one without equal, slashed…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-hero%27s-ballad" data-theme="orange" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/08a8b9ee-5281-4272-996b-1b9dd5a4cfc0.png" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">📕</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">The Hero’s Ballad</span>
+            <span class="sample-desc">By Redice Studio that brought you &lt;Myst, Might, Mayhem&gt; and &lt;Nano Machine&gt;, &lt;The Wandering Knight’s…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/pick-me-up-infinite-gacha" data-theme="pink" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://vortexscans.org/api/og-image/series/pick-me-up-infinite-gacha/ro6EzV8fME9JIQE9.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🎲</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Pick Me Up, Infinite Gacha</span>
+            <span class="sample-desc">1-Star heroes are just fodder for learning a boss&#x27; attack patterns. That was Seojin Han&#x27;s philosophy when…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/eternally-regressing-knight" data-theme="violet" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://vortexscans.org/api/og-image/series/eternally-regressing-knight/n0WRvYLRgqqCwccA.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🛡️</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Eternally Regressing Knight</span>
+            <span class="sample-desc">Is dying repeatedly a blessing? Enkrid&#x27;s life-long dream of becoming a knight looked to be forever out of…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-regressed-mercenary-has-a-plan" data-theme="cyan" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://vortexscans.org/api/og-image/series/the-regressed-mercenarys-machinations/o1WWKIfpx68fRkD0.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">⚔️</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">The Regressed Mercenary&#x27;s Machinations</span>
+            <span class="sample-desc">Cecil Perdium, the Mercenary King, was killed in battle before he could avenge his family. As he faces…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-player-hides-his-past" data-theme="gold" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://vortexscans.org/api/og-image/series/the-player-hides-his-past/iOUPmAJA6YSXJ25q.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🕶️</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">The Player Hides His Past</span>
+            <span class="sample-desc">The real world is suddenly ambushed by rifts that threaten to spill out monsters from the VR game…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/log-into-the-future" data-theme="mint" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/misc/8fa589a9-d3ac-4198-8af6-d7514aa04db3.jpg?w=400&amp;quality=85&amp;strip=all&amp;ssl=1" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🔮</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Logging 10,000 Years into the Future</span>
+            <span class="sample-desc">300 years after mutated beasts ravaged the world, humanity began to lose ground, with only martial arts as…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/solo-max-level-newbie" data-theme="orange" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://vortexscans.org/api/og-image/series/solo-max-level-newbie/NXWj-9eXtVQne8Dw.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🎯</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Solo Max-Level Newbie</span>
+            <span class="sample-desc">Kang Jinhyeok, a gaming streamer and content creator, is the only person who has cleared the game, [Tower…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://hivetoons.org/series/red-shirt" data-theme="pink" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://hivetoons.org/api/og-image/series/red-shirt/HKJj4kbW5RBqZ4cy.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🧣</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Red Shirt</span>
+            <span class="sample-desc">Legend of the Killer Organization, Cha Si-Hyuk. After meeting the woman he loves, he decides to leave the…</span>
+            <span class="sample-site">Hive Toons</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://toonily.com/serie/arcane-sniper-05eaf495/" data-theme="violet" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://static.tnlycdn.com/2021/04/Read-Arcane-Sniper-manhwa-for-free.jpg" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🏹</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Arcane Sniper</span>
+            <span class="sample-desc">Read Arcane Sniper Manga in English Online For Free.</span>
+            <span class="sample-site">Toonily</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://demonicscans.org/manga/Absolute-Regression" data-theme="cyan" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://readermc.org/images/thumbnails/Absolute%20Regression.webp" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🌠</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Absolute Regression (Demonicscans)</span>
+            <span class="sample-desc">Absolute Regression chapters for free, don</span>
             <span class="sample-site">Demonicscans</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://manhuaplus.com/manga/apotheosis/" data-theme="mint" type="button">
-          <span class="sample-cover" aria-hidden="true">🐉</span>
+        <button class="sample-card" data-url="https://manhuaplus.com/manga/apotheosis/" data-theme="gold" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://manhuaplus.com/wp-content/uploads/2020/07/cover.jpg" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🐉</span>
+          </span>
           <span class="sample-body">
-            <span class="sample-tag manga">MANHUA</span>
+            <span class="sample-tag manhwa">MANHUA</span>
             <span class="sample-name">Apotheosis</span>
+            <span class="sample-desc">Apotheosis - manhuaplus.com elevation to the status of a god. Luo Zheng, now a humble slave was born as…</span>
             <span class="sample-site">ManhuaPlus</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://www.mangaread.org/manga/the-senior-disciple/" data-theme="orange" type="button">
-          <span class="sample-cover" aria-hidden="true">🥋</span>
+        <button class="sample-card" data-url="https://www.mangaread.org/manga/the-senior-disciple/" data-theme="mint" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://www.mangaread.org/wp-content/uploads/2021/05/Read-Manhwa-1.png" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🥋</span>
+          </span>
           <span class="sample-body">
             <span class="sample-tag manhwa">MANHWA</span>
             <span class="sample-name">The Senior Disciple</span>
+            <span class="sample-desc">A brief description of the manhwa The Senior Disciple: “Master, I’m not fit for being the messenger!” the…</span>
             <span class="sample-site">MangaRead</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://solo-leveling-manhwa.com/" data-theme="orange" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://www.sololeveling-manhwa.com/__og-image__/image/og.png" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">⚔️</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Solo Leveling</span>
+            <span class="sample-desc">In a world of gifted hunters and monsters, a weak hunter Sung Jinwoo gains extraordinary powers through a…</span>
+            <span class="sample-site">solo-leveling-manhwa.com</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://berserk-manga.com/" data-theme="pink" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <span class="sample-poster-fallback">🗡️</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANGA</span>
+            <span class="sample-name">Berserk</span>
+            <span class="sample-desc"></span>
+            <span class="sample-site">berserk-manga.com</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://demonslayermanga.com/" data-theme="violet" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i.imgur.com/aPt6kZ1.jpg" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🔥</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANGA</span>
+            <span class="sample-name">Demon Slayer</span>
+            <span class="sample-desc">Follow Tanjiro and Nezuko in Demon Slayer: Kimetsu no Yaiba. Read in English on DemonSlayerManga and…</span>
+            <span class="sample-site">demonslayermanga.com</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://ww7.readopm.com/" data-theme="cyan" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="http://ww4.readopm.com/wp-content/uploads/2017/11/Read-One-Punch-Man-Manga.png" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">👊</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANGA</span>
+            <span class="sample-name">One-Punch Man</span>
+            <span class="sample-desc">Read One Punch Man Manga in English Online for free at readopm.com</span>
+            <span class="sample-site">ww7.readopm.com</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://ww13.readonepiece.com/" data-theme="gold" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i.imgur.com/DMNQDBG.png" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🏴‍☠️</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manga">MANGA</span>
+            <span class="sample-name">One Piece</span>
+            <span class="sample-desc">Read One Piece Manga in English Online for free at readonepiece.com</span>
+            <span class="sample-site">ww13.readonepiece.com</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/player-s7gyl3nz" data-theme="mint" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/62a5285d-6ee6-43b5-8d89-6cd20926a6aa.png?w=400&amp;quality=85&amp;strip=all&amp;ssl=1" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🎮</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Player</span>
+            <span class="sample-desc">Through posting a &quot;Best Comment&quot;, I somehow became the main character of a webtoon!</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/chronicles-of-the-lazy-sovereign" data-theme="orange" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/0f44da61-5dec-4b90-acba-95c5ef06584e.png?w=400&amp;quality=85&amp;strip=all&amp;ssl=1" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">☁️</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Chronicles of the Lazy Sovereign</span>
+            <span class="sample-desc">[By the same Author that brought you Return of the Mount Hua Sect!] The great martial artist who ended the…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/omniscient-first-persons-viewpoint" data-theme="pink" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/23371baa-88d9-498e-86bf-df7722688ba1.png?w=400&amp;quality=85&amp;strip=all&amp;ssl=1" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">📕</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Omniscient First-Person’s Viewpoint</span>
+            <span class="sample-desc">Deep within the militaristic nation of Militaria lies Tantalos, an abyss officially designated as a…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-great-heavenly-demon-sovereign" data-theme="violet" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/312d4e1b-0123-4b78-843d-5831f80eaf11.jpg?w=400&amp;quality=85&amp;strip=all&amp;ssl=1" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">👹</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">The Great Heavenly Demon Sovereign</span>
+            <span class="sample-desc">[By the Studio that brought you &lt;Regressing as the Reincarnated Bastard of the Sword Clan&gt;The holy land of…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/archmage-curriculum-1" data-theme="cyan" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/b06b011f-579b-49b1-96ea-abe52ff70ccd.png?w=400&amp;quality=85&amp;strip=all&amp;ssl=1" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">📚</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Archmage Curriculum</span>
+            <span class="sample-desc">A mage named YuJin—gentle-hearted and righteous, but looks a little... scary. —makes a fateful choice: he…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/reincarnator%27s-stream" data-theme="gold" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/1fec3d08-62f8-4cde-9f71-4135f90f2655.png?w=400&amp;quality=85&amp;strip=all&amp;ssl=1" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">📕</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Reincarnator’s Stream</span>
+            <span class="sample-desc">Narukami Subaru, the &quot;Master of Thunder,&quot; was once hailed as the strongest player. However, during a Tower…</span>
+            <span class="sample-site">Vortex Scans</span>
+          </span>
+        </button>
+        <button class="sample-card" data-url="https://vortexscans.org/series/regressed-blood-demon" data-theme="mint" type="button">
+          <span class="sample-cover" aria-hidden="true">
+            <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/7f1b6257-310e-44b1-a2ef-9725692acbef.png?w=400&amp;quality=85&amp;strip=all&amp;ssl=1" alt="" loading="lazy" onerror="this.remove()">
+            <span class="sample-poster-fallback">🩸</span>
+          </span>
+          <span class="sample-body">
+            <span class="sample-tag manhwa">MANHWA</span>
+            <span class="sample-name">Regressed Blood Demon</span>
+            <span class="sample-desc">[By the same author brought you {The Heavenly Demon Can&#x27;t Live a Normal Life}!]Kang San is a bottom 1%…</span>
+            <span class="sample-site">Vortex Scans</span>
           </span>
         </button>
       </div>

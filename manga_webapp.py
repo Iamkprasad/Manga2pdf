@@ -262,9 +262,32 @@ def download_pdf(url, out_path, session, page_from=None, page_to=None, quality='
             raise RuntimeError(f'page range {page_from or 1}-{page_to or total} out of bounds (chapter has {total} pages)')
         img_urls = img_urls[start - 1:end]
     max_w, jq = QUALITY.get(quality, QUALITY['balanced'])
-    writer = PdfWriter(); tmps=[]
+    # shortcut: gap/max height trade image-break count vs reader canvas size; raise MAX_H if you don't use the built-in reader.
+    GAP = 2
+    MAX_H = 10000
+    writer = PdfWriter(); tmps = []
     tmp = out_path[:-4] + '.tmp.pdf'
+    chunk = []
+    img = None
+
+    def flush(items, page_i):
+        w = max(im.width for im, _ in items)
+        h = sum(ih for _, ih in items) + GAP * (len(items) - 1)
+        canvas = Image.new('RGB', (w, h), 'white')
+        y = 0
+        for im, ih in items:
+            canvas.paste(im, ((w - im.width) // 2, y))
+            y += ih + GAP
+            im.close()
+        name = out_path[:-4] + f'.p{page_i}.tmp.pdf'
+        if jq:
+            canvas.save(name, quality=jq)
+        else:
+            canvas.save(name)
+        canvas.close(); writer.append(name); tmps.append(name)
+
     try:
+        chunk_h = 0; page_i = 0
         for i, img_url in enumerate(img_urls):
             if stop_event.is_set():
                 raise Cancelled()
@@ -273,15 +296,24 @@ def download_pdf(url, out_path, session, page_from=None, page_to=None, quality='
             if img.mode != 'RGB': img = img.convert('RGB')
             if max_w and img.width > max_w:
                 img = img.resize((max_w, max(1, round(img.height * max_w / img.width))), Image.LANCZOS)
-            tmp_page = out_path[:-4] + f'.{i}.tmp.pdf'
-            if jq:
-                img.save(tmp_page, quality=jq)
-            else:
-                img.save(tmp_page)
-            img.close(); writer.append(tmp_page); tmps.append(tmp_page)
+            ih = img.height
+            next_h = ih if not chunk else chunk_h + GAP + ih
+            if chunk and next_h > MAX_H:
+                flush(chunk, page_i); page_i += 1
+                chunk = []; chunk_h = 0
+            chunk.append((img, ih))
+            chunk_h = ih if len(chunk) == 1 else chunk_h + GAP + ih
             if progress: progress(i + 1, len(img_urls))
+        if chunk:
+            flush(chunk, page_i)
         writer.write(tmp); writer.close(); os.replace(tmp, out_path)
     except BaseException:
+        try:
+            if img is not None: img.close()
+        except Exception: pass
+        for im, _ in chunk:
+            try: im.close()
+            except Exception: pass
         try: writer.close()
         except Exception: pass
         for p in tmps + [tmp]:
@@ -344,7 +376,7 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
                 try:
                     n = download_pdf(url, out_path, s, page_from, page_to, quality, progress)
                     state["done"] = i
-                    log(f'[{i}/{len(chapters)}] {name} - {n} pages')
+                    log(f'[{i}/{len(chapters)}] {name} - {n} images')
                 except Cancelled:
                     raise
                 except Exception as e:
