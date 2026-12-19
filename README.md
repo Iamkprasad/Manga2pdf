@@ -143,3 +143,5 @@ Some of these sites rotate domains. Verified redirects / aliases:
 ## Disclaimer
 
 This repository does not host manga/manhwa content. It only provides source code. Users are responsible for how they use it.
+
+Any recommendation and updation open a issue
