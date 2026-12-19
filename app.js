@@ -7,6 +7,7 @@ if (window.pdfjsLib) {
 let preview = null;
 let selected = new Set();
 let previewLoading = false;
+let previewMeta = { desc: '', rating: '' };
 let jobState = { running: false, stopping: false };
 let sawRunning = false;
 
@@ -59,6 +60,7 @@ async function loadPreview() {
   selected = new Set();
   $('go').disabled = true;
   $('preview').classList.remove('hidden');
+  $('preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
   setPreviewBadge('running', 'SCANNING');
   $('seriesTitle').textContent = 'Scanning series…';
   $('chapterCountPill').textContent = '…';
@@ -890,11 +892,6 @@ $('selInvert').addEventListener('click', () => setSelectionFor(label => {
 $('pickShown').addEventListener('click', () => setSelectionFor(label => !label.classList.contains('hidden')));
 $('chapterFilter').addEventListener('input', applyFilter);
 
-document.querySelectorAll('.sample-card[data-url]').forEach(btn => btn.addEventListener('click', () => {
-  $('url').value = btn.dataset.url;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  loadPreview();
-}));
 
 $('seriesClose').addEventListener('click', closeSeries);
 document.querySelectorAll('[data-close-series]').forEach(el => el.addEventListener('click', closeSeries));

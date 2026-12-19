@@ -126,7 +126,9 @@
           <div class="meta-pills">
             <span id="chapterCountPill" class="pill">0 chapters</span>
             <span id="selectedCount" class="pill pink">0 selected</span>
+            <span id="previewRating" class="pill" style="display:none"></span>
           </div>
+          <p id="previewDesc" class="preview-desc"></p>
 
           <div class="controls-grid">
             <div class="control-block">
@@ -173,30 +175,30 @@
             </button>
             <button id="stopDownload" class="btn-stop" type="button" disabled>■ STOP</button>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="panel status-panel">
-      <div class="panel-head">
-        <h2>LIVE STATUS</h2>
-        <div class="status-head-right">
-          <span id="badge" class="badge idle">IDLE</span>
-          <button id="stopDownloadStatus" class="btn-stop btn-stop-small" type="button" disabled>■ STOP</button>
+          <div class="inline-status">
+            <div class="panel-head">
+              <h2>LIVE STATUS</h2>
+              <div class="status-head-right">
+                <span id="badge" class="badge idle">IDLE</span>
+                <button id="stopDownloadStatus" class="btn-stop btn-stop-small" type="button" disabled>■ STOP</button>
+              </div>
+            </div>
+            <div id="statusText" class="status-text">Waiting for a mission...</div>
+            <div class="bar-bg">
+              <div id="bar" class="bar"></div>
+              <div class="bar-glow"></div>
+            </div>
+            <div class="progress-row">
+              <span id="progress" class="progress-text">0 / 0 chapters</span>
+              <span id="percent" class="percent">0%</span>
+            </div>
+            <div class="log-wrap">
+              <div class="log-label">BATTLE LOG</div>
+              <pre id="log">No activity yet.</pre>
+            </div>
+          </div>
         </div>
-      </div>
-      <div id="statusText" class="status-text">Waiting for a mission...</div>
-      <div class="bar-bg">
-        <div id="bar" class="bar"></div>
-        <div class="bar-glow"></div>
-      </div>
-      <div class="progress-row">
-        <span id="progress" class="progress-text">0 / 0 chapters</span>
-        <span id="percent" class="percent">0%</span>
-      </div>
-      <div class="log-wrap">
-        <div class="log-label">BATTLE LOG</div>
-        <pre id="log">No activity yet.</pre>
       </div>
     </section>
 
@@ -211,7 +213,7 @@
           <span class="shelf-count">100 titles</span>
         </div>
         <div class="shelf-row">
-        <button class="sample-card" data-url="https://vortexscans.org/series/barbarian&amp;#x27;s-adventure-in-a-fantasy-world" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/barbarian&amp;#x27;s-adventure-in-a-fantasy-world" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://storage.vortexscans.org/upload/series/featured/4/0d339227-0d99-4c0d-bb5f-c1fc145b7a68.png" alt="Barbarian’s Adventure in a Fantasy World poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -226,7 +228,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-domination" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-domination" data-desc="Twenty years have passed since the Great War, but petty theft and exploitation have taken root during…" data-rating="9.06" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/banner/4/8f8e6e6a-214d-4056-bc98-a3f5ecc7a808.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Absolute Domination Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -241,7 +243,7 @@
             <span class="sample-desc">Twenty years have passed since the Great War, but petty theft and exploitation have taken root during…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-hero&amp;#x27;s-ballad" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-hero&amp;#x27;s-ballad" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             
             <span class="sample-poster-fallback">🦸</span>
@@ -256,7 +258,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/reality-quest-2" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/reality-quest-2" data-desc="Due to the school bully&#x27;s threat to get him game items, Ha Do-wan, the unlucky game shuttle, died after…" data-rating="9.21" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/banner/cmgwxmqgh0000mj0p26cruyru/35b132e8-9aab-49ca-8628-113a8ac0b059.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Reality Quest Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -271,7 +273,7 @@
             <span class="sample-desc">Due to the school bully&#x27;s threat to get him game items, Ha Do-wan, the unlucky game shuttle, died after…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/return-of-the-mount-hua-sect" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/return-of-the-mount-hua-sect" data-desc="When Cheongmyeong of the Mount Hua Sect awakens a hundred years in the future, his last memories are of a…" data-rating="9.78" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/banner/4/8055d9b4-adb9-4f4d-a8ee-0ffcf342f50b.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Return of the Mount Hua Sect Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -286,7 +288,7 @@
             <span class="sample-desc">When Cheongmyeong of the Mount Hua Sect awakens a hundred years in the future, his last memories are of a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/regressing-as-the-reincarnated-bastard" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/regressing-as-the-reincarnated-bastard" data-desc="Theo Ragnar, the 31st son of the mighty Grand Duke of Ragnar, was born without the legendary Ragnar Gift—a…" data-rating="9.19" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/banner/4/7f6da000-9781-4d10-baee-0f6426996786.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Regressing as the Reincarnated Bastard of the Sword Clan Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⏳</span>
@@ -301,7 +303,7 @@
             <span class="sample-desc">Theo Ragnar, the 31st son of the mighty Grand Duke of Ragnar, was born without the legendary Ragnar Gift—a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/omniscient-reader" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/omniscient-reader" data-desc="Dokja was an average office worker whose sole interest was reading his favorite web novel &#x27;Three Ways to…" data-rating="9.27" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/banner/4/5702cc77-bdc6-404c-8a09-0de4c5c9c575.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Omniscient Reader&#x27;s Viewpoint Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -316,7 +318,7 @@
             <span class="sample-desc">Dokja was an average office worker whose sole interest was reading his favorite web novel &#x27;Three Ways to…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/contract-killer-enrollment" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/contract-killer-enrollment" data-desc="By the same author who brought you &amp;lt;Reality Quest&amp;gt;Ryu Kang-min is a member of Batala, a massive…" data-rating="9.08" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/banner/4/bbf5ccf6-04ad-47ac-b44b-9f74375e0a16.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Contract Killer Enrollment Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -331,7 +333,7 @@
             <span class="sample-desc">By the same author who brought you &amp;lt;Reality Quest&amp;gt;Ryu Kang-min is a member of Batala, a massive…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/eternally-regressing-knight" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/eternally-regressing-knight" data-desc="Is dying repeatedly a blessing? Enkrid&#x27;s life-long dream of becoming a knight looked to be forever out of…" data-rating="9.71" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/banner/4/1ce437dd-e2c4-4ae5-902d-199b993b1476.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Eternally Regressing Knight Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⏳</span>
@@ -346,7 +348,7 @@
             <span class="sample-desc">Is dying repeatedly a blessing? Enkrid&#x27;s life-long dream of becoming a knight looked to be forever out of…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-greatest-estate-developer" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-greatest-estate-developer" data-desc="When civil engineering student Su-Ho Kim falls asleep reading a fantasy novel, he wakes up as a character…" data-rating="9.56" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/banner/4/98cd2158-86cf-47bb-94a2-a9c35d0beb1d.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Greatest Estate Developer Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -361,7 +363,7 @@
             <span class="sample-desc">When civil engineering student Su-Ho Kim falls asleep reading a fantasy novel, he wakes up as a character…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/rebirth-monarch-of-the-dead" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/rebirth-monarch-of-the-dead" data-desc="After being transported to another world and becoming the most powerful necromancer, Rhode unexpectedly…" data-rating="6.58" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/106b293a-7be1-4c35-8ce9-ba2f28843881.jpg?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Rebirth: Monarch of the Dead Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -376,7 +378,7 @@
             <span class="sample-desc">After being transported to another world and becoming the most powerful necromancer, Rhode unexpectedly…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/solo-resurrection-ul0unjsy" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/solo-resurrection-ul0unjsy" data-desc="From the same studio that brought us Survival of the Sword King in a Fantasy World, [Innate Ability:…" data-rating="9.03" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/093269ec-f11d-40e5-944e-1e6e53defc88.png?w=120&amp;quality=85&amp;strip=all&amp;ssl=1" alt="Solo Resurrection Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -391,7 +393,7 @@
             <span class="sample-desc">From the same studio that brought us Survival of the Sword King in a Fantasy World, [Innate Ability:…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-beginning-after-the-end" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-beginning-after-the-end" data-desc="From Yen Press: King Grey is a remarkable ruler with a prosperous reign, and yet opulence and success…" data-rating="9.27" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/fe6cdc11-9b7c-4ee3-a267-b5177bbafdb1.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Beginning After the End Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -406,7 +408,7 @@
             <span class="sample-desc">From Yen Press: King Grey is a remarkable ruler with a prosperous reign, and yet opulence and success…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/necromancer-academy" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/necromancer-academy" data-desc="Necromancers have built a name for themselves as fearsome practitioners of magic capable of dropping…" data-rating="8.51" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/2796a102-c10b-43da-97c7-c0060d10ce94.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Necromancer Academy and the Genius Summoner Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">💖</span>
@@ -421,7 +423,7 @@
             <span class="sample-desc">Necromancers have built a name for themselves as fearsome practitioners of magic capable of dropping…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-domination-at-level-0-using-my-analysis-skill" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-domination-at-level-0-using-my-analysis-skill" data-desc="Suddenly appearing on Earth and plunging humanity into an unprecedented crisis, the “Calamity Beasts”…" data-rating="4.14" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/328ea0e1-5c47-40bd-aeb7-13d7538d74fd.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Absolute Domination at Level 0 Using My Analysis Skill Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -436,7 +438,7 @@
             <span class="sample-desc">Suddenly appearing on Earth and plunging humanity into an unprecedented crisis, the “Calamity Beasts”…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-regressor&amp;#x27;s-tale-of-cultivation" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-regressor&amp;#x27;s-tale-of-cultivation" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/70ac7ecf-0b07-4e92-8e43-53420bfe8999.jpg?w=200&amp;quality=85&amp;strip=all&amp;ssl=1" alt="A Regressor&#x27;s Tale of Cultivation poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⏳</span>
@@ -451,7 +453,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/god-of-improvisation" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/god-of-improvisation" data-desc="Lee Tae-gyu, a 30-year-old NEET. At some point he lost the ability to feel emotional highs and lows,…" data-rating="9.44" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/f5d7d4a0-17a0-4b9c-969c-61726ed9cace.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="God of Improvisation Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -466,7 +468,7 @@
             <span class="sample-desc">Lee Tae-gyu, a 30-year-old NEET. At some point he lost the ability to feel emotional highs and lows,…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/solo-farming-in-the-tower" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/solo-farming-in-the-tower" data-desc="Sejun, your average Seoul underdog, didn’t expect to grow tomatoes full-time when he stumbled into the…" data-rating="9.05" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/7927c4a7-f5d3-4e69-8560-4f636deb5370.jpg?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Solo Farming In The Tower Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🗼</span>
@@ -481,7 +483,7 @@
             <span class="sample-desc">Sejun, your average Seoul underdog, didn’t expect to grow tomatoes full-time when he stumbled into the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-heavenly-demon&amp;#x27;s-otherworld-livestream" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-heavenly-demon&amp;#x27;s-otherworld-livestream" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/658b6670-10eb-46e0-b3f3-0adf7288c9a4.png?w=200&amp;quality=85&amp;strip=all&amp;ssl=1" alt="The Heavenly Demon’s Otherworld Livestream poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👹</span>
@@ -496,7 +498,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/i-became-a-munchkin-skill-thief" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/i-became-a-munchkin-skill-thief" data-desc="Once a young man named krash was looked down upon as a &quot;failure&quot; and betrayed by those he called allies.…" data-rating="6.89" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/i-became-a-munchkin-skill-thief/chapter-featured/33265-577ee58f-20e9-4163-8cf1-69f1e9677675.webp?w=360&amp;quality=90&amp;strip=all&amp;ssl=1" alt="I Became a Munchkin Skill Thief Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -511,7 +513,7 @@
             <span class="sample-desc">Once a young man named krash was looked down upon as a &quot;failure&quot; and betrayed by those he called allies.…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-necromancer-of-a-renowned-sword-family" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-necromancer-of-a-renowned-sword-family" data-desc="Archmond, the mightiest necromancer who once plunged the continent into terror, lost his life to the sword…" data-rating="7.67" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/62dfbc95-374d-4805-9b1f-7207ee3fa3be.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Necromancer of a Renowned Sword Family Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⚔️</span>
@@ -526,7 +528,7 @@
             <span class="sample-desc">Archmond, the mightiest necromancer who once plunged the continent into terror, lost his life to the sword…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/shadow-slave" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/shadow-slave" data-desc="“I will survive. No matter what happens, no matter what I have to do, I will survive.……Even if it is just…" data-rating="9.25" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/64688960-662c-4c45-b38e-33e5fe715816.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Shadow Slave Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -541,7 +543,7 @@
             <span class="sample-desc">“I will survive. No matter what happens, no matter what I have to do, I will survive.……Even if it is just…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-rogue-guard-in-a-medieval-fantasy-pglwl7vt" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-rogue-guard-in-a-medieval-fantasy-pglwl7vt" data-desc="[2022 Grand Web Novel Contest Award-Winning Work]In a brutal, lawless medieval world where war and poverty…" data-rating="8.26" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/084fbdf3-30a0-4b82-9b52-0220f98b59db.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Rogue Guard in a Medieval Fantasy Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -556,7 +558,7 @@
             <span class="sample-desc">[2022 Grand Web Novel Contest Award-Winning Work]In a brutal, lawless medieval world where war and poverty…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/survival-story-of-a-sword-king-in-a-fantasy-world" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/survival-story-of-a-sword-king-in-a-fantasy-world" data-desc="After being recently discharged from military service and just drifting through life, Hanbin Ryu is…" data-rating="8.41" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/c0259cf5-7b81-434e-b469-34dbd7e0fa01.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Survival Story of a Sword King in a Fantasy World Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⚔️</span>
@@ -571,7 +573,7 @@
             <span class="sample-desc">After being recently discharged from military service and just drifting through life, Hanbin Ryu is…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/eat-before-you-go" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/eat-before-you-go" data-desc="After 30 years in the other world and defeating the demon lord, Cheolho Kang finally returns to Earth--…" data-rating="8.08" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/093269ec-f11d-40e5-944e-1e6e53defc88.png?w=120&amp;quality=85&amp;strip=all&amp;ssl=1" alt="Eat Before You Go Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -586,7 +588,7 @@
             <span class="sample-desc">After 30 years in the other world and defeating the demon lord, Cheolho Kang finally returns to Earth--…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/i-became-a-married-man-in-another-world" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/i-became-a-married-man-in-another-world" data-desc="By the Studio that brought you &amp;lt;The Back-Alley Mage’s Return&amp;gt;!“I want to have a wife as gentle as a…" data-rating="8.86" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/e8241764-817b-4929-96b8-c3ff8d9479da.jpg?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="I Became A Married Man in Another World Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -601,7 +603,7 @@
             <span class="sample-desc">By the Studio that brought you &amp;lt;The Back-Alley Mage’s Return&amp;gt;!“I want to have a wife as gentle as a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-veteran-swordmaster&amp;#x27;s-stream" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-veteran-swordmaster&amp;#x27;s-stream" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/b1ce47aa-3abc-474c-b686-422c42fe3301.png?w=200&amp;quality=85&amp;strip=all&amp;ssl=1" alt="The Veteran Swordmaster’s Stream poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⚔️</span>
@@ -616,7 +618,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/regressed-blood-demon" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/regressed-blood-demon" data-desc="[By the same author brought you {The Heavenly Demon Can&#x27;t Live a Normal Life}!]Kang San is a bottom 1%…" data-rating="8.29" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/7f1b6257-310e-44b1-a2ef-9725692acbef.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Regressed Blood Demon Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⏳</span>
@@ -631,7 +633,7 @@
             <span class="sample-desc">[By the same author brought you {The Heavenly Demon Can&#x27;t Live a Normal Life}!]Kang San is a bottom 1%…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/monopolizing-all-opportunities" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/monopolizing-all-opportunities" data-desc="Do Tong-dal, a sixty-year-old man, is on the verge of death. After dedicating forty-two years of his life…" data-rating="7.9" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/78612618-cdb8-48cd-88c1-a9621960f6d9.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Monopolizing All Opportunities Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -646,7 +648,7 @@
             <span class="sample-desc">Do Tong-dal, a sixty-year-old man, is on the verge of death. After dedicating forty-two years of his life…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/veteran-of-the-apocalypse" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/veteran-of-the-apocalypse" data-desc="He was just an ordinary man running a small restaurant.But behind that quiet life hid his true identity…A…" data-rating="8.67" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/12e2a8ca-a314-4ef5-802d-584a171892a3.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Veteran of the Apocalypse Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -661,7 +663,7 @@
             <span class="sample-desc">He was just an ordinary man running a small restaurant.But behind that quiet life hid his true identity…A…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/heroes-never-rest" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/heroes-never-rest" data-desc="Even after defeating the Demon King, the hero Raon is unable to return to the real world. To find his way…" data-rating="7.29" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/d890f240-5ce0-4b7a-869c-5a4d6e1f8783.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Heroes Never Rest Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🦸</span>
@@ -676,7 +678,7 @@
             <span class="sample-desc">Even after defeating the Demon King, the hero Raon is unable to return to the real world. To find his way…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/fantasy-induction-corps" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/fantasy-induction-corps" data-desc="Jeokun Mountain—the immediate border between the Demon Army and the Allied Federation.It is the final…" data-rating="8.29" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/fantasy-induction-corps/chapter-featured/33175-12eb3ccf-358b-4a5a-9f52-bdaa125dd43d.webp?w=360&amp;quality=90&amp;strip=all&amp;ssl=1" alt="Fantasy Induction Corps Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -691,7 +693,7 @@
             <span class="sample-desc">Jeokun Mountain—the immediate border between the Demon Army and the Allied Federation.It is the final…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-back-alley-mage&amp;#x27;s-return" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-back-alley-mage&amp;#x27;s-return" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/d20bb0d4-0999-460a-853c-6780cace10ea.png?w=200&amp;quality=85&amp;strip=all&amp;ssl=1" alt="The Back-Alley Mage’s Return poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">✨</span>
@@ -706,7 +708,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/solo-leveling-ragnarok" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/solo-leveling-ragnarok" data-desc="In a world of gates, monsters, and hunters galore, Soo-Ho Sung is…well, he’s just an ordinary college…" data-rating="9.33" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/00b712b9-e633-4d19-80ea-eb894d499018.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Solo Leveling: Ragnarok Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -721,7 +723,7 @@
             <span class="sample-desc">In a world of gates, monsters, and hunters galore, Soo-Ho Sung is…well, he’s just an ordinary college…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/hardcore-leveling-warrior%3A-earth-game" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/hardcore-leveling-warrior%3A-earth-game" data-desc="&quot;I’m... back!&quot; After a comet collides on Earth, a gaming world filled with monsters and dungeons becomes a…" data-rating="4.41" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/b9f668e9-4d92-496b-a878-5e19ce75ebdc.png?w=120&amp;quality=85&amp;strip=all&amp;ssl=1" alt="Hardcore Leveling Warrior: Earth Game Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -736,7 +738,7 @@
             <span class="sample-desc">&quot;I’m... back!&quot; After a comet collides on Earth, a gaming world filled with monsters and dungeons becomes a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-demon-king-overrun-by-heroes" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-demon-king-overrun-by-heroes" data-desc="&quot;I faithfully followed the &#x27;Demon King&#x27;s Textbook,&#x27; only to be killed by the heroes.You’re telling me that…" data-rating="9.53" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/a50b8bd0-8d0d-4e75-ac80-68758ae85345.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Demon King Overrun by Heroes Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👹</span>
@@ -751,7 +753,7 @@
             <span class="sample-desc">&quot;I faithfully followed the &#x27;Demon King&#x27;s Textbook,&#x27; only to be killed by the heroes.You’re telling me that…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/invincible-mumu" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/invincible-mumu" data-desc="This series is set in the same universe as Nano Machine, Absolute Sword Sense, and Myst, Might, Mayhem,…" data-rating="9.33" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/dad979de-c450-4c63-9d4c-a2c1d591cd46.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Invincible Mumu Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -766,7 +768,7 @@
             <span class="sample-desc">This series is set in the same universe as Nano Machine, Absolute Sword Sense, and Myst, Might, Mayhem,…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-space-marine-got-a-status-window" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-space-marine-got-a-status-window" data-desc="The year is 2126. Humanity has developed Gates that allow them to venture into space, ushering in an era…" data-rating="9.41" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/3b16fecf-9c9f-421e-8c55-e3731b22b6d7.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Space Marine Got a Status Window Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -781,7 +783,7 @@
             <span class="sample-desc">The year is 2126. Humanity has developed Gates that allow them to venture into space, ushering in an era…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/pick-me-up-infinite-gacha-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/pick-me-up-infinite-gacha-novel" data-desc="1-Star heroes are just fodder for learning a boss&#x27; attack patterns. That was Seojin Han&#x27;s philosophy when…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/05264c80-9287-422f-8a3d-54a64ece79e0.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Pick Me Up, Infinite Gacha Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -796,7 +798,7 @@
             <span class="sample-desc">1-Star heroes are just fodder for learning a boss&#x27; attack patterns. That was Seojin Han&#x27;s philosophy when…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-dominion-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/absolute-dominion-novel" data-desc="Twenty years have passed since the Great War, but petty theft and exploitation have taken root during…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/29b3c6cb-8f64-4e28-b525-bd40436b3190.png?w=120&amp;quality=85&amp;strip=all&amp;ssl=1" alt="Absolute Dominion [Novel] poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -811,7 +813,7 @@
             <span class="sample-desc">Twenty years have passed since the Great War, but petty theft and exploitation have taken root during…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-heavenly-demons-otherworld-livestream-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-heavenly-demons-otherworld-livestream-novel" data-desc="“Above heaven and beneath heaven, I alone am supreme!”Cheonma Chi Yu-rang, the greatest master of the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/4669170e-303c-44e7-bdc8-b0b820ee0d3c.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Heavenly Demon’s Otherworld Livestream Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👹</span>
@@ -826,7 +828,7 @@
             <span class="sample-desc">“Above heaven and beneath heaven, I alone am supreme!”Cheonma Chi Yu-rang, the greatest master of the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/got-dropped-into-a-ghost-story-still-gotta-work-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/got-dropped-into-a-ghost-story-still-gotta-work-novel" data-desc="A pop-up event for “some modern fantasy” series I loved so much that I even used my precious annual leave…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/39234711-7ea5-4ceb-83b7-c2cc83fa49cd.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Got Dropped into a Ghost Story, Still Gotta Work Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -841,7 +843,7 @@
             <span class="sample-desc">A pop-up event for “some modern fantasy” series I loved so much that I even used my precious annual leave…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-return-of-the-crazy-demon-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-return-of-the-crazy-demon-novel" data-desc="The Mad Demon, Jaha Lee, dreams of becoming the God of Martial Arts. Unfortunately, his dreams are dashed…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/18ac0098-1716-4ec1-997d-34e3499c729b.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Return of the Crazy Demon Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👹</span>
@@ -856,7 +858,7 @@
             <span class="sample-desc">The Mad Demon, Jaha Lee, dreams of becoming the God of Martial Arts. Unfortunately, his dreams are dashed…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/thrown-into-murim-with-an-instant-kill-skill-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/thrown-into-murim-with-an-instant-kill-skill-novel" data-desc="Yeon Sowol, a Korean high school senior, had always been confident in one thing: his academic abilities.On…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/7ca4ef31-b925-4d1b-82cd-96c7ca27e920.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Thrown into Murim with an Instant poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -871,7 +873,7 @@
             <span class="sample-desc">Yeon Sowol, a Korean high school senior, had always been confident in one thing: his academic abilities.On…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/solo-farming-in-the-tower-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/solo-farming-in-the-tower-novel" data-desc="Sejun, your average Seoul underdog, didn’t expect to grow tomatoes full-time when he stumbled into the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/8d8ccd4e-0487-4379-a987-f5e9f71aff36.jpg?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Solo Farming In The Tower Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🗼</span>
@@ -886,7 +888,7 @@
             <span class="sample-desc">Sejun, your average Seoul underdog, didn’t expect to grow tomatoes full-time when he stumbled into the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/regressing-as-the-reincarnated-bastard-of-the-sword-clan-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/regressing-as-the-reincarnated-bastard-of-the-sword-clan-novel" data-desc="Theo Ragnar, the 31st son of the mighty Grand Duke of Ragnar, was born without the legendary Ragnar Gift—a…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/bd3679c9-811b-47f6-a839-dac006549771.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Regressing as the Reincarnated Bastard of the Sword Clan Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⏳</span>
@@ -901,7 +903,7 @@
             <span class="sample-desc">Theo Ragnar, the 31st son of the mighty Grand Duke of Ragnar, was born without the legendary Ragnar Gift—a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/feasting-lord-in-another-world-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/feasting-lord-in-another-world-novel" data-desc="In the wake of a war, Dominic, a young orphan haunted by memories of a previous life as a nutritionist,…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/ff8de071-bc54-4025-a6e7-d4c4ad73b09b.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Feasting Lord in Another world Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -916,7 +918,7 @@
             <span class="sample-desc">In the wake of a war, Dominic, a young orphan haunted by memories of a previous life as a nutritionist,…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-shepherd-wizard-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-shepherd-wizard-novel" data-desc="The shepherd boy Turan has a secret that no one knows.It is the fact that he is a descendant of god, a wizard." data-rating="9" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/4e5f6dce-c286-461a-bd00-5e36c2f61cab.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Shepherd Wizard Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -931,7 +933,7 @@
             <span class="sample-desc">The shepherd boy Turan has a secret that no one knows.It is the fact that he is a descendant of god, a wizard.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-former-pastors-guide-to-surviving-another-world-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-former-pastors-guide-to-surviving-another-world-novel" data-desc="“Hail the Sun!!”A former pastor’s beliefs are flexible." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/29b3c6cb-8f64-4e28-b525-bd40436b3190.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Former Pastor’s Guide to Surviving Another World Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -946,7 +948,7 @@
             <span class="sample-desc">“Hail the Sun!!”A former pastor’s beliefs are flexible.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/reincarnated-as-the-grand-dukes-third-son-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/reincarnated-as-the-grand-dukes-third-son-novel" data-desc="Born at the bottom of society, Jake survives by leading Sabertooth, a mercenary group loyal to him. Yet he…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/2bea6a42-3281-4df0-8e80-c3c41f88507a.jpg?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Reincarnated as the Grand Duke&#x27;s Third Son Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -961,7 +963,7 @@
             <span class="sample-desc">Born at the bottom of society, Jake survives by leading Sabertooth, a mercenary group loyal to him. Yet he…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-space-marine-got-a-status-window-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-space-marine-got-a-status-window-novel" data-desc="The year is 2126. Humanity has developed Gates that allow them to venture into space, ushering in an era…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/d2de0ac0-78cf-48d3-b1d8-42482c82c2c4.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Space Marine Got a Status Window Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -976,7 +978,7 @@
             <span class="sample-desc">The year is 2126. Humanity has developed Gates that allow them to venture into space, ushering in an era…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-ruined-world-was-mistaken-for-a-game-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-ruined-world-was-mistaken-for-a-game-novel" data-desc="“Let’s Make Them Mistake a Ruined World for a Game”Kim Jinwoo, a game director, was one day summoned to…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/6123a32a-56de-414e-815d-8fcc60fc6e10.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Ruined World Was Mistaken for a Game Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -991,7 +993,7 @@
             <span class="sample-desc">“Let’s Make Them Mistake a Ruined World for a Game”Kim Jinwoo, a game director, was one day summoned to…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-genius-knight-of-a-fallen-race-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-genius-knight-of-a-fallen-race-novel" data-desc="[By the Author that brought us &amp;lt;The Shepherd Wizard&amp;gt;]Born an Alto, a race known as the “Devil’s…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/8c459995-ee8f-4493-89f1-bc8fe6d0673b.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Genius Knight of a Fallen Race Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🛡️</span>
@@ -1006,7 +1008,7 @@
             <span class="sample-desc">[By the Author that brought us &amp;lt;The Shepherd Wizard&amp;gt;]Born an Alto, a race known as the “Devil’s…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-heros-ballad-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-heros-ballad-novel" data-desc="By Redice Studio that brought you &amp;lt;Myst, Might, Mayhem&amp;gt; and &amp;lt;Nano Machine&amp;gt;, &amp;lt;The Wandering…" data-rating="9" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/e49a74ef-3291-456a-8a1e-00031b9f5322.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Hero’s Ballad Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🦸</span>
@@ -1021,7 +1023,7 @@
             <span class="sample-desc">By Redice Studio that brought you &amp;lt;Myst, Might, Mayhem&amp;gt; and &amp;lt;Nano Machine&amp;gt;, &amp;lt;The Wandering…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/god-of-improvisation-novel-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/god-of-improvisation-novel-novel" data-desc="Lee Tae-gyu, a 30-year-old NEET. At some point he lost the ability to feel emotional highs and lows,…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/8113e5e2-641d-4339-ba37-1ae2a8540df4.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="God of Improvisation novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1036,7 +1038,7 @@
             <span class="sample-desc">Lee Tae-gyu, a 30-year-old NEET. At some point he lost the ability to feel emotional highs and lows,…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/i-ended-up-doing-too-well-as-a-professor-of-the-enemy-nation-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/i-ended-up-doing-too-well-as-a-professor-of-the-enemy-nation-novel" data-desc="From the author of I&#x27;m Gonna Annihilate This Land, The Return of the Disaster-Class Hero, and Tomb Raider…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/445abb95-a9bc-4793-84bc-2a56208366c5.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="I Ended up Doing Too Well as a Professor of the Enemy Nation Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1051,7 +1053,7 @@
             <span class="sample-desc">From the author of I&#x27;m Gonna Annihilate This Land, The Return of the Disaster-Class Hero, and Tomb Raider…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/im-a-young-god-please-raise-me-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/im-a-young-god-please-raise-me-novel" data-desc="A former pro gamer who retired due to injury.After retiring, I spent my days just playing games…Then the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/f9cefcbe-474d-49cd-a0b4-4741119ae28f.gif?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="I’m a Young God, Please Raise Me Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1066,7 +1068,7 @@
             <span class="sample-desc">A former pro gamer who retired due to injury.After retiring, I spent my days just playing games…Then the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-rogue-guard-in-a-medieval-fantasy-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-rogue-guard-in-a-medieval-fantasy-novel" data-desc="[2022 Grand Web Novel Contest Award-Winning Work]In a brutal, lawless medieval world where war and poverty…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/3c80f604-fbf7-4c1f-8785-cc7e59f8838b.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Rogue Guard in a Medieval Fantasy Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1081,7 +1083,7 @@
             <span class="sample-desc">[2022 Grand Web Novel Contest Award-Winning Work]In a brutal, lawless medieval world where war and poverty…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/solo-leveling-ragnarok-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/solo-leveling-ragnarok-novel" data-desc="In a world of gates, monsters, and hunters galore, Soo-Ho Sung is…well, he’s just an ordinary college…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/786b97b5-a3b1-4d55-8912-0afbb1081f95.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Solo Leveling: Ragnarok Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1096,7 +1098,7 @@
             <span class="sample-desc">In a world of gates, monsters, and hunters galore, Soo-Ho Sung is…well, he’s just an ordinary college…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/barbarians-adventure-in-a-fantasy-world-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/barbarians-adventure-in-a-fantasy-world-novel" data-desc="Every night, he prayed to every god in existence:Please, when I wake tomorrow, let me find myself in the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/48f6b2bc-b6bd-42d6-981c-fdb0363dea96.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Barbarian’s Adventure in a Fantasy World Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1111,7 +1113,7 @@
             <span class="sample-desc">Every night, he prayed to every god in existence:Please, when I wake tomorrow, let me find myself in the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/forced-to-become-an-imperialist-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/forced-to-become-an-imperialist-novel" data-desc="By the same Author that brought you The Novel’s Extra and A Villain&#x27;s Will to SurviveI became a…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/f8673336-353e-45f5-9a2e-c3b737c38399.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Forced to Become an Imperialist Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1126,7 +1128,7 @@
             <span class="sample-desc">By the same Author that brought you The Novel’s Extra and A Villain&#x27;s Will to SurviveI became a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-necromancer-of-a-renowned-sword-family-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-necromancer-of-a-renowned-sword-family-novel" data-desc="“I, Archimonde, summon the wardens of darkness and all their servants and soldiers! Heed my command!”With…" data-rating="10" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/42cbce2b-0012-4e1c-ab3b-7b939873a52b.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Necromancer of a Renowned Sword Family Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⚔️</span>
@@ -1141,7 +1143,7 @@
             <span class="sample-desc">“I, Archimonde, summon the wardens of darkness and all their servants and soldiers! Heed my command!”With…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/picked-up-the-protagonists-heroine-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/picked-up-the-protagonists-heroine-novel" data-desc="While trying to stop the end of another world, I realized something—I had been possessed into a game.As…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/fd580a72-aed6-49fd-8afe-adc7d2e62ba2.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Picked Up the Protagonist&#x27;s Heroine Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🦸</span>
@@ -1156,7 +1158,7 @@
             <span class="sample-desc">While trying to stop the end of another world, I realized something—I had been possessed into a game.As…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/ranker-who-shatters-myths-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/ranker-who-shatters-myths-novel" data-desc="Same author as Regressing as the Reincarnated Bastard of the Sword Clan Top graduate of the military…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/bf7bebb2-a03a-42fb-adda-576fc619c649.jpg?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Ranker Who Shatters Myths Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1171,7 +1173,7 @@
             <span class="sample-desc">Same author as Regressing as the Reincarnated Bastard of the Sword Clan Top graduate of the military…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-extras-academy-survival-guide-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-extras-academy-survival-guide-novel" data-desc="Ed Rothstaylor is a third-rate villain in a game, disowned by his family and kicked out of the dormitory…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/633e0471-c228-4db8-baee-afe51c74c395.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Extra’s Academy Survival Guide Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🏫</span>
@@ -1186,7 +1188,7 @@
             <span class="sample-desc">Ed Rothstaylor is a third-rate villain in a game, disowned by his family and kicked out of the dormitory…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/my-dad-is-the-strongest-under-heaven-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/my-dad-is-the-strongest-under-heaven-novel" data-desc="After everyone he loved was taken from him, Yeo Woon-hwi lost his sanity and lived as the &quot;Blood Demon&quot;…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/9b85915d-a86c-429b-8e34-dbf6d2ecdee4.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="My Dad Is the Strongest Under Heaven Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1201,7 +1203,7 @@
             <span class="sample-desc">After everyone he loved was taken from him, Yeo Woon-hwi lost his sanity and lived as the &quot;Blood Demon&quot;…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/how-to-survive-as-the-second-son-of-a-mage-family-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/how-to-survive-as-the-second-son-of-a-mage-family-novel" data-desc="A black poison with a blue tint swayed before my eyes.My brother, with a gentle smile, softly spoke.“Drink…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/58082bf4-152d-48c1-b1ef-e74d1c8c0934.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="How to Survive as the Second Son of a Mage Family Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">✨</span>
@@ -1216,7 +1218,7 @@
             <span class="sample-desc">A black poison with a blue tint swayed before my eyes.My brother, with a gentle smile, softly spoke.“Drink…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/i-became-the-youngest-martial-god-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/i-became-the-youngest-martial-god-novel" data-desc="What would my two masters have done? “Don’t ask questions. Don’t bother with reasons. Just smash their…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/51b6fdb9-902f-4921-a4b7-49c0744eb08c.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="I Became the Youngest Martial God Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1231,7 +1233,7 @@
             <span class="sample-desc">What would my two masters have done? “Don’t ask questions. Don’t bother with reasons. Just smash their…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/shadow-slave-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/shadow-slave-novel" data-desc="Growing up in poverty, Sunny never expected anything good from life. However, even he did not anticipate…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/e9ae119f-1b4a-48a0-9e43-eb5d8eb07b72.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Shadow Slave Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1246,7 +1248,7 @@
             <span class="sample-desc">Growing up in poverty, Sunny never expected anything good from life. However, even he did not anticipate…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-regressors-tale-of-cultivation-novel" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-regressors-tale-of-cultivation-novel" data-desc="On the way to a company workshop, we fell into a world of immortal cultivators while still in the…" data-rating="10" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/5d76b452-a3bd-4f07-aab3-786df59003b0.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Regressor’s Tale of Cultivation Novel poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⏳</span>
@@ -1261,7 +1263,7 @@
             <span class="sample-desc">On the way to a company workshop, we fell into a world of immortal cultivators while still in the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/thrown-into-murim-with-an-instant-kill-skill" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/thrown-into-murim-with-an-instant-kill-skill" data-desc="Yeon Sowol, a Korean high school senior, had always been confident in one thing: his academic abilities.On…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/74d313cf-286f-4472-a43c-204761d42b56.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Thrown into Murim with an Instant poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1276,7 +1278,7 @@
             <span class="sample-desc">Yeon Sowol, a Korean high school senior, had always been confident in one thing: his academic abilities.On…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/apocalyptic-chef-awakening4" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/apocalyptic-chef-awakening4" data-desc="Shin Young-jun, a sergeant chef, was greeted by the apocalypse just days before vacation. The battalion…" data-rating="7" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/b9f668e9-4d92-496b-a878-5e19ce75ebdc.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Apocalyptic Chef Awakening Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1291,7 +1293,7 @@
             <span class="sample-desc">Shin Young-jun, a sergeant chef, was greeted by the apocalypse just days before vacation. The battalion…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-three-genius-siblings-of-the-wudang-sect" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-three-genius-siblings-of-the-wudang-sect" data-desc="Jang Jeon-il, a boy born under an ominous star destined to bring great calamity upon the world, slaughters…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/9a5cb777-9032-46fe-a4a5-46777e19a452.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Three Genius Siblings of the Wudang Sect Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1306,7 +1308,7 @@
             <span class="sample-desc">Jang Jeon-il, a boy born under an ominous star destined to bring great calamity upon the world, slaughters…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-former-pastors-guide-to-surviving-another-world" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-former-pastors-guide-to-surviving-another-world" data-desc="[By the Studio that brought you &amp;lt;Copying Skills with Affinity!&amp;gt;Kim Gwang-o, the star pastor of a…" data-rating="8.67" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/2580a013-c47e-4b07-a076-db9015ed820c.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Former Pastor’s Guide to Surviving Another World Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1321,7 +1323,7 @@
             <span class="sample-desc">[By the Studio that brought you &amp;lt;Copying Skills with Affinity!&amp;gt;Kim Gwang-o, the star pastor of a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/feasting-lord-in-another-world" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/feasting-lord-in-another-world" data-desc="Read Feasting Lord in Another world Manhwa on Vortex Scans. Discover chapters, updates, and series details." data-rating="9.63" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/b6a5f454-2129-4f85-ac0a-04356c75de08.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Feasting Lord in Another world Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1336,7 +1338,7 @@
             <span class="sample-desc">Read Feasting Lord in Another world Manhwa on Vortex Scans. Discover chapters, updates, and series details.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-villains-will-to-survive" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-villains-will-to-survive" data-desc="Fresh out of a breakup, game developer Woo-Jin has little going for him. So when he hears that the middle…" data-rating="8.5" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/97486878-b79e-45c2-af95-dca5aac6fcc9.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Villain&#x27;s Will to Survive Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1351,7 +1353,7 @@
             <span class="sample-desc">Fresh out of a breakup, game developer Woo-Jin has little going for him. So when he hears that the middle…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/got-a-gallery-in-the-wild" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/got-a-gallery-in-the-wild" data-desc="I found myself stranded in an unknown place. There’s only one thing I can rely on—the Gallery. But there…" data-rating="7.21" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/4016c1f7-691a-4c0c-b82c-56577fe03c34.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Got a Gallery in the Wild Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1366,7 +1368,7 @@
             <span class="sample-desc">I found myself stranded in an unknown place. There’s only one thing I can rely on—the Gallery. But there…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-demon&amp;#x27;s-life-from-birth" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-demon&amp;#x27;s-life-from-birth" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://vortexscans.org/theme/defaults/nocover.jpg" alt="A Demon’s Life from Birth poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👹</span>
@@ -1381,7 +1383,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/i-kidnapped-the-youngest-daughter-of-the-sichuan-tang-clan" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/i-kidnapped-the-youngest-daughter-of-the-sichuan-tang-clan" data-desc="Cheon Hwi, a sword demon who first took up the blade simply to escape starvation, eventually reached the…" data-rating="7.64" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/28841d21-6e3c-463b-9efb-34e3c428e479.webp?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="I Kidnapped the Youngest Daughter of the Sichuan Tang Clan Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1396,7 +1398,7 @@
             <span class="sample-desc">Cheon Hwi, a sword demon who first took up the blade simply to escape starvation, eventually reached the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/reformation-of-the-deadbeat-noble" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/reformation-of-the-deadbeat-noble" data-desc="After witnessing the shocking death of his mother, young Airen Farreira uses sleep to escape his painful…" data-rating="9.5" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/8fb61d1d-41df-4eb2-b949-ee3fe82a3e0c.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Reformation of the Deadbeat Noble Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1411,7 +1413,7 @@
             <span class="sample-desc">After witnessing the shocking death of his mother, young Airen Farreira uses sleep to escape his painful…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-return-of-the-crazy-demon" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-return-of-the-crazy-demon" data-desc="The Mad Demon, Jaha Lee, dreams of becoming the God of Martial Arts. Unfortunately, his dreams are dashed…" data-rating="10" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/e14f690e-48c6-49bc-a5a6-138dd335cc67.gif?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Return of the Crazy Demon Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👹</span>
@@ -1426,7 +1428,7 @@
             <span class="sample-desc">The Mad Demon, Jaha Lee, dreams of becoming the God of Martial Arts. Unfortunately, his dreams are dashed…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/demonic-beast-hunter-survival-guide" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/demonic-beast-hunter-survival-guide" data-desc="For twelve years, Woojin was tormented by nightmares no one could explain—visions steeped in blood,…" data-rating="7.46" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/90ab53ee-c84c-459a-803c-cea437488b10.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Demonic Beast Hunter Survival Guide Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👹</span>
@@ -1441,7 +1443,7 @@
             <span class="sample-desc">For twelve years, Woojin was tormented by nightmares no one could explain—visions steeped in blood,…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/ultimate-shut-in" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/ultimate-shut-in" data-desc="Kill monsters, save your neighbors, and expand your domain, all from the comfort of your couch. When his…" data-rating="7.75" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/2e97261c-bee7-4b8e-9b1b-635a713f1a27.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Ultimate Shut poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1456,7 +1458,7 @@
             <span class="sample-desc">Kill monsters, save your neighbors, and expand your domain, all from the comfort of your couch. When his…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/transcendent-martial-emperor" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/transcendent-martial-emperor" data-desc="War has become a thing of the past in the martial world. But even an age of peace demands its sacrifices.…" data-rating="9.33" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/6766567c-4dc7-443e-af07-88a796fc76fe.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Transcendent Martial Emperor Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1471,7 +1473,7 @@
             <span class="sample-desc">War has become a thing of the past in the martial world. But even an age of peace demands its sacrifices.…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/chronicles-of-the-demon-faction" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/chronicles-of-the-demon-faction" data-desc="Tired of the yoke of the Divine Justice Alliance, master assassin Hajin Cheon attempts to flee, only to be…" data-rating="8.67" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/093269ec-f11d-40e5-944e-1e6e53defc88.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Chronicles of the Demon Faction Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👹</span>
@@ -1486,7 +1488,7 @@
             <span class="sample-desc">Tired of the yoke of the Divine Justice Alliance, master assassin Hajin Cheon attempts to flee, only to be…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/a-fourth-class-human-in-a-fallen-world" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/a-fourth-class-human-in-a-fallen-world" data-desc="One day, more than half of humanity had the exact same thought at the same time.“I wish this shitty world…" data-rating="7.29" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/2dc42335-6622-47cd-822e-7ff6a4022a53.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="A Fourth poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1501,7 +1503,7 @@
             <span class="sample-desc">One day, more than half of humanity had the exact same thought at the same time.“I wish this shitty world…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/i-became-a-transcendent-hunter-with-100000x-exp" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/i-became-a-transcendent-hunter-with-100000x-exp" data-desc="Lee Ji-han was a hunter with zero talent.When he unexpectedly regressed, he found out his EXP gain was…" data-rating="8" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/0847db56-f17c-4ad7-bba8-6e51c1765205.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="I Became a Transcendent Hunter with 100,000x EXP Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1516,7 +1518,7 @@
             <span class="sample-desc">Lee Ji-han was a hunter with zero talent.When he unexpectedly regressed, he found out his EXP gain was…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-academys-new-student-is-the-hidden-disciple-of-a-legendary-sect" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-academys-new-student-is-the-hidden-disciple-of-a-legendary-sect" data-desc="“Are you really that afraid of this school of magic?” A young man named Ark walks through the royal…" data-rating="6.43" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/89d01f55-42d4-4073-a0df-163da4e99980.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Academy&#x27;s New Student Is the Hidden Disciple of a Legendary Sect Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🏫</span>
@@ -1531,7 +1533,7 @@
             <span class="sample-desc">“Are you really that afraid of this school of magic?” A young man named Ark walks through the royal…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/helmut-the-forsaken-child" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/helmut-the-forsaken-child" data-desc="Helmut was only a baby when he was left in the Forest of Pahe, an evil place full of beasts where sinners…" data-rating="9" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/b9f668e9-4d92-496b-a878-5e19ce75ebdc.png?w=120&amp;quality=85&amp;strip=all&amp;ssl=1" alt="Helmut: The Forsaken Child Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1546,7 +1548,7 @@
             <span class="sample-desc">Helmut was only a baby when he was left in the Forest of Pahe, an evil place full of beasts where sinners…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/to-hell-with-being-heir-i&amp;#x27;m-going-to-heal" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/to-hell-with-being-heir-i&amp;#x27;m-going-to-heal" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://vortexscans.org/theme/defaults/nocover.jpg" alt="To Hell with Being Heir, I’m going to Heal poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1561,7 +1563,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/im-gonna-annihilate-this-land" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/im-gonna-annihilate-this-land" data-desc="Kim Isaac, once the all-powerful Skeleton King, is now a baby in a onesie. Tricked by the gods and sealed…" data-rating="9" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/093269ec-f11d-40e5-944e-1e6e53defc88.png?w=120&amp;quality=85&amp;strip=all&amp;ssl=1" alt="I&#x27;m Gonna Annihilate This Land Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1576,7 +1578,7 @@
             <span class="sample-desc">Kim Isaac, once the all-powerful Skeleton King, is now a baby in a onesie. Tricked by the gods and sealed…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/my-dad-is-the-strongest-under-heaven" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/my-dad-is-the-strongest-under-heaven" data-desc="After everyone he loved was taken from him, Yeo Woon-hwi lost his sanity and lived as the &quot;Blood Demon&quot;…" data-rating="7.96" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/2c5acc0e-ebdc-447d-9a06-933234aa0be5.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="My Dad Is the Strongest Under Heaven Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1591,7 +1593,7 @@
             <span class="sample-desc">After everyone he loved was taken from him, Yeo Woon-hwi lost his sanity and lived as the &quot;Blood Demon&quot;…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-lord-who-levels-up-by-absorbing-powers" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-lord-who-levels-up-by-absorbing-powers" data-desc="Predation. My ability to completely absorb the talents and powers possessed by another being. But every…" data-rating="7.42" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/f4561f68-4b35-406b-b34b-4fc0bb5df0c9.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Lord Who Levels Up by Absorbing Powers Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1606,7 +1608,7 @@
             <span class="sample-desc">Predation. My ability to completely absorb the talents and powers possessed by another being. But every…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-mad-dog-of-the-duke&amp;#x27;s-estate" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-mad-dog-of-the-duke&amp;#x27;s-estate" data-desc="The page you requested could not be found." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://vortexscans.org/theme/defaults/nocover.jpg" alt="The Mad Dog of the Duke&#x27;s Estate poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1621,7 +1623,7 @@
             <span class="sample-desc">The page you requested could not be found.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/overgeared" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/overgeared" data-desc="Shin Youngwoo (aka Grid), an unlucky man in life and a low-level player in the popular VR game Satisfy,…" data-rating="9" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/c60adec2-cde4-45a8-b3f4-74df82fd8104.jpg?w=120&amp;quality=85&amp;strip=all&amp;ssl=1" alt="Overgeared Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1636,7 +1638,7 @@
             <span class="sample-desc">Shin Youngwoo (aka Grid), an unlucky man in life and a low-level player in the popular VR game Satisfy,…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/logging-out-is-too-hard" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/logging-out-is-too-hard" data-desc="Kim Woojin is trapped in the online game Evil Tale.Finally, a logout button appeared in front of him.With…" data-rating="8.33" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/4310c732-1064-428b-b134-00b82a7563fa.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Logging Out Is Too Hard Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1651,7 +1653,7 @@
             <span class="sample-desc">Kim Woojin is trapped in the online game Evil Tale.Finally, a logout button appeared in front of him.With…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-black-haired-u.s.-army-general" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-black-haired-u.s.-army-general" data-desc="Kim Yu-jin, in the second chapter of her life, retracing to the 1910s, conquers history with her future…" data-rating="8.53" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/cmgwxmqgh0000mj0p26cruyru/87230fb9-be9d-4c4e-a4de-86078c356e56.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="Black poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1666,7 +1668,7 @@
             <span class="sample-desc">Kim Yu-jin, in the second chapter of her life, retracing to the 1910s, conquers history with her future…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-pay-to-win-necromancer" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-pay-to-win-necromancer" data-desc="Gate Hunter, a virtual reality game that flawlessly recreated a modern world overrun by hunters and…" data-rating="5.71" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/lxJf4GmfzvG3XexqIAuF8KOjIGtbS5BK/7c850b92-6f3c-437d-a21c-a6307c803cb3.jpg?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Pay poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1681,7 +1683,7 @@
             <span class="sample-desc">Gate Hunter, a virtual reality game that flawlessly recreated a modern world overrun by hunters and…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-player-of-the-fallen-family" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-player-of-the-fallen-family" data-desc="Riyun, the youngest son of the prestigious Sermin Family of the Dreia Continent. The family, once peaceful…" data-rating="3.88" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/4/cfac0b8c-cde4-4372-a963-31e0cd0558a5.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Player of the Fallen Family Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1696,7 +1698,7 @@
             <span class="sample-desc">Riyun, the youngest son of the prestigious Sermin Family of the Dreia Continent. The family, once peaceful…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://vortexscans.org/series/the-ruined-world-was-mistaken-for-a-game" type="button">
+        <button class="sample-card" data-url="https://vortexscans.org/series/the-ruined-world-was-mistaken-for-a-game" data-desc="“Let’s Make Them Mistake a Ruined World for a Game”Kim Jinwoo, a game director, was one day summoned to…" data-rating="9.38" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i0.wp.com/storage.vortexscans.org/upload/series/featured/751/63223179-e50f-4301-be77-0cda4d62fb96.png?w=768&amp;quality=50&amp;strip=all&amp;ssl=1" alt="The Ruined World Was Mistaken for a Game Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1719,7 +1721,7 @@
           <span class="shelf-count">25 titles</span>
         </div>
         <div class="shelf-row">
-        <button class="sample-card" data-url="https://mangapill.com/manga/2/one-piece" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/2/one-piece" data-desc="Gol D. Roger, a man referred to as the &amp;#34;Pirate King,&amp;#34; is set to be executed by the World…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/2.webp?h=01971742-5d7f-7f32-8d2b-d038279f8a73" alt="One Piece poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🏴‍☠️</span>
@@ -1734,7 +1736,7 @@
             <span class="sample-desc">Gol D. Roger, a man referred to as the &amp;#34;Pirate King,&amp;#34; is set to be executed by the World…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/1/berserk" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/1/berserk" data-desc="Guts, a former mercenary now known as the &amp;#34;Black Swordsman,&amp;#34; is out for revenge. After a…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/1.jpeg" alt="Berserk poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🗡️</span>
@@ -1749,7 +1751,7 @@
             <span class="sample-desc">Guts, a former mercenary now known as the &amp;#34;Black Swordsman,&amp;#34; is out for revenge. After a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/3262/one-punch-man" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/3262/one-punch-man" data-desc="In this new action-comedy, everything about a young man named Saitama screams &quot;AVERAGE,&quot; from his lifeless…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/3262.webp?h=019e495c-fc5c-7921-9639-98803f3866dc" alt="One-Punch Man poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👊</span>
@@ -1764,7 +1766,7 @@
             <span class="sample-desc">In this new action-comedy, everything about a young man named Saitama screams &quot;AVERAGE,&quot; from his lifeless…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/7529/kagurabachi" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/7529/kagurabachi" data-desc="Young Chihiro spends his days training under his famous swordsmith father. One day he hopes to become a…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/7529.jpeg" alt="Kagurabachi poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1779,7 +1781,7 @@
             <span class="sample-desc">Young Chihiro spends his days training under his famous swordsmith father. One day he hopes to become a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/8278/madan-no-ichi" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/8278/madan-no-ichi" data-desc="In this world, witches must hunt down their magic! Deep in the forest, the terrifying king of magic and…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/8278.jpeg" alt="Madan no Ichi poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1794,7 +1796,7 @@
             <span class="sample-desc">In this world, witches must hunt down their magic! Deep in the forest, the terrifying king of magic and…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/4741/vinland-saga" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/4741/vinland-saga" data-desc="Thorfinn is son to one of the Viking&#x27;s greatest warriors, but when his father is killed in battle by the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/4741.jpeg" alt="Vinland Saga poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1809,7 +1811,7 @@
             <span class="sample-desc">Thorfinn is son to one of the Viking&#x27;s greatest warriors, but when his father is killed in battle by the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/580/blue-lock" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/580/blue-lock" data-desc="The story begins with Japan&#x27;s elimination from the 2018 FIFA World Cup, which prompts the Japanese…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/580.webp?h=019ce2f5-e33b-7d47-97d8-190d9172b403" alt="Blue Lock poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⚽</span>
@@ -1824,7 +1826,7 @@
             <span class="sample-desc">The story begins with Japan&#x27;s elimination from the 2018 FIFA World Cup, which prompts the Japanese…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/723/chainsaw-man" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/723/chainsaw-man" data-desc="Meet Denji, he&#x27;s poor. Like, sell your body parts poor. But he&#x27;s found a gig killing demons with his…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/723.jpeg" alt="Chainsaw Man poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1839,7 +1841,7 @@
             <span class="sample-desc">Meet Denji, he&#x27;s poor. Like, sell your body parts poor. But he&#x27;s found a gig killing demons with his…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/2085/jujutsu-kaisen" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/2085/jujutsu-kaisen" data-desc="&lt;b&gt;&lt;a class=&quot;text-sm mr-1 text-brand&quot; href=&quot;/manga/9169&quot;&gt;Jujutsu Kaisen Sequel&lt;/a&gt;&lt;/b&gt; &lt;br/&gt; This is…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/2085.jpeg" alt="Jujutsu Kaisen poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1854,7 +1856,7 @@
             <span class="sample-desc">&lt;b&gt;&lt;a class=&quot;text-sm mr-1 text-brand&quot; href=&quot;/manga/9169&quot;&gt;Jujutsu Kaisen Sequel&lt;/a&gt;&lt;/b&gt; &lt;br/&gt; This is…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/5460/dandadan" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/5460/dandadan" data-desc="Ken Takakura, a boy who is an occult fanatic who doesn&amp;#39;t believe in ghosts, and Momo Ayase, a girl who…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/5460.webp?h=019e459b-680d-7b2d-8ece-c7f8cd752f55" alt="Dandadan poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1869,7 +1871,7 @@
             <span class="sample-desc">Ken Takakura, a boy who is an occult fanatic who doesn&amp;#39;t believe in ghosts, and Momo Ayase, a girl who…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/8/kingdom" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/8/kingdom" data-desc="During the Warring States period in China, Li Xin and Piao are two brother-like youngsters who dream of…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/8.jpeg" alt="Kingdom poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1884,7 +1886,7 @@
             <span class="sample-desc">During the Warring States period in China, Li Xin and Piao are two brother-like youngsters who dream of…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/4/vagabond" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/4/vagabond" data-desc="Striving for enlightenment by way of the sword, Miyamoto Musashi is prepared to cut down anyone who stands…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/4.jpg" alt="Vagabond poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1899,7 +1901,7 @@
             <span class="sample-desc">Striving for enlightenment by way of the sword, Miyamoto Musashi is prepared to cut down anyone who stands…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/4143/spy-x-family" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/4143/spy-x-family" data-desc="The master spy codenamed has spent his days on undercover missions, all for the dream of a better world.…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/4143.jpeg" alt="Spy X Family poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1914,7 +1916,7 @@
             <span class="sample-desc">The master spy codenamed has spent his days on undercover missions, all for the dream of a better world.…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/5281/sakamoto-days" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/5281/sakamoto-days" data-desc="Tarou Sakamoto was the ultimate assassin, feared by villains and admired by hitmen. But one day...he fell…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/5281.jpeg" alt="Sakamoto Days poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -1929,7 +1931,7 @@
             <span class="sample-desc">Tarou Sakamoto was the ultimate assassin, feared by villains and admired by hitmen. But one day...he fell…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/524/black-clover" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/524/black-clover" data-desc="Asta and Yuno were abandoned together at the same church, and have been inseparable since. As children,…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/524.jpeg" alt="Black Clover poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">💖</span>
@@ -1944,7 +1946,7 @@
             <span class="sample-desc">Asta and Yuno were abandoned together at the same church, and have been inseparable since. As children,…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/1069/dragon-ball-super" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/1069/dragon-ball-super" data-desc="Reuniting the franchise&amp;#39;s iconic characters, &lt;i&gt;Dragon Ball Super&lt;/i&gt; follows the aftermath of…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/1069.jpg" alt="Dragon Ball Super poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🐉</span>
@@ -1959,7 +1961,7 @@
             <span class="sample-desc">Reuniting the franchise&amp;#39;s iconic characters, &lt;i&gt;Dragon Ball Super&lt;/i&gt; follows the aftermath of…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/552/bleach" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/552/bleach" data-desc="Ichigo Kurosaki has always been able to see ghosts, but this ability doesn&#x27;t change his life nearly as…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/552.jpg" alt="Bleach poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⚔️</span>
@@ -1974,7 +1976,7 @@
             <span class="sample-desc">Ichigo Kurosaki has always been able to see ghosts, but this ability doesn&#x27;t change his life nearly as…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/3069/naruto" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/3069/naruto" data-desc="Twelve years ago, the powerful Nine-Tailed Demon Fox attacked the ninja village of Konohagakure. The demon…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/3069.jpg" alt="Naruto poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🍥</span>
@@ -1989,7 +1991,7 @@
             <span class="sample-desc">Twelve years ago, the powerful Nine-Tailed Demon Fox attacked the ninja village of Konohagakure. The demon…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/1828/hunter-x-hunter" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/1828/hunter-x-hunter" data-desc="&amp;#34;Secret treasure hoards, undiscovered wealth... mystical places, unexplored frontiers... &amp;#39;The…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/1828.jpg" alt="Hunter x Hunter poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2004,7 +2006,7 @@
             <span class="sample-desc">&amp;#34;Secret treasure hoards, undiscovered wealth... mystical places, unexplored frontiers... &amp;#39;The…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/4524/tokyo-ghoul" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/4524/tokyo-ghoul" data-desc="Strange murders are happening in Tokyo. Due to liquid evidence at the scene, the police conclude the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/4524.jpg" alt="Tokyo Ghoul poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2019,7 +2021,7 @@
             <span class="sample-desc">Strange murders are happening in Tokyo. Due to liquid evidence at the scene, the police conclude the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/938/death-note" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/938/death-note" data-desc="Light Yagami is an ace student with great prospects--and he&#x27;s bored out of his mind. But all that changes…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/938.jpg" alt="Death Note poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">💀</span>
@@ -2034,7 +2036,7 @@
             <span class="sample-desc">Light Yagami is an ace student with great prospects--and he&#x27;s bored out of his mind. But all that changes…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/6/fullmetal-alchemist" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/6/fullmetal-alchemist" data-desc="Alchemists are knowledgeable and naturally talented individuals who can manipulate and modify matter due…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/6.jpeg" alt="Fullmetal Alchemist poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2049,7 +2051,7 @@
             <span class="sample-desc">Alchemists are knowledgeable and naturally talented individuals who can manipulate and modify matter due…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/927/dead-tube" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/927/dead-tube" data-desc="Dead Tube is a website that hosts videos from the macabre to the sensual. The more graphic the video, the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/927.jpg" alt="Dead Tube poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2064,7 +2066,7 @@
             <span class="sample-desc">Dead Tube is a website that hosts videos from the macabre to the sensual. The more graphic the video, the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/5035/sousou-no-frieren" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/5035/sousou-no-frieren" data-desc="Frieren is a member of the hero&#x27;s party that defeated the demon king. Both a magician and an elf, those…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/5035.jpeg" alt="Sousou no Frieren poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2079,7 +2081,7 @@
             <span class="sample-desc">Frieren is a member of the hero&#x27;s party that defeated the demon king. Both a magician and an elf, those…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/2285/kimetsu-no-yaiba" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/2285/kimetsu-no-yaiba" data-desc="Tanjirou Kamado lives with his impoverished family on a remote mountain. As the oldest sibling, he took…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/2285.jpg" alt="Kimetsu no Yaiba poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🔥</span>
@@ -2102,7 +2104,7 @@
           <span class="shelf-count">24 titles</span>
         </div>
         <div class="shelf-row">
-        <button class="sample-card" data-url="https://mangapill.com/manga/1515/haikyuu" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/1515/haikyuu" data-desc="The whistle blows. The ball is up. A dig. A set. A spike.&lt;br/&gt; &lt;br/&gt; Volleyball. A sport where two teams…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/1515.jpeg" alt="Haikyuu!! poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🏐</span>
@@ -2117,7 +2119,7 @@
             <span class="sample-desc">The whistle blows. The ball is up. A dig. A set. A spike.&lt;br/&gt; &lt;br/&gt; Volleyball. A sport where two teams…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/1059/dr-stone" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/1059/dr-stone" data-desc="One day Ooki Taiju builds his courage to confesses to Yuzuriha, the girl he loves, when the sky is filled…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/1059.jpg" alt="Dr. Stone poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🧪</span>
@@ -2132,7 +2134,7 @@
             <span class="sample-desc">One day Ooki Taiju builds his courage to confesses to Yuzuriha, the girl he loves, when the sky is filled…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/581/blue-period" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/581/blue-period" data-desc="In his second to last year of high school, the dispassionate but studious, Yataro Yaguchi finally finds a…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/581.jpg" alt="Blue Period poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2147,7 +2149,7 @@
             <span class="sample-desc">In his second to last year of high school, the dispassionate but studious, Yataro Yaguchi finally finds a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/6037/gachiakuta" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/6037/gachiakuta" data-desc="Rudo lives in the slums of a floating town, where the poor scrape by under the shadow of the rich who live…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/6037.jpeg" alt="Gachiakuta poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2162,7 +2164,7 @@
             <span class="sample-desc">Rudo lives in the slums of a floating town, where the poor scrape by under the shadow of the rich who live…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/6087/kaoru-hana-wa-rin-to-saku" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/6087/kaoru-hana-wa-rin-to-saku" data-desc="" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/6087.jpeg" alt="Kaoru Hana wa Rin to Saku poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2177,7 +2179,7 @@
             <span class="sample-desc"></span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/665/mob-psycho-100" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/665/mob-psycho-100" data-desc="Zan Ruu lives a carefree lifestyle with his military father and brother. However, one day a mysterious…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/665.jpg" alt="Break Hands poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2192,7 +2194,7 @@
             <span class="sample-desc">Zan Ruu lives a carefree lifestyle with his military father and brother. However, one day a mysterious…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/699/the-promised-neverland" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/699/the-promised-neverland" data-desc="&quot;I fight only for what I believe in...for no one&#x27;s sake...only for what&#x27;s deep in my heart. I sail amongst…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/699.jpg" alt="Captain Harlock poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2207,7 +2209,7 @@
             <span class="sample-desc">&quot;I fight only for what I believe in...for no one&#x27;s sake...only for what&#x27;s deep in my heart. I sail amongst…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/700/the-seven-deadly-sins" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/700/the-seven-deadly-sins" data-desc="When Tadashi Daiba&#x27;s father is murdered by invaders known as the Mazon, he becomes frustrated in the face…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/700.jpg" alt="Captain Harlock - Jigen Koukai poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2222,7 +2224,7 @@
             <span class="sample-desc">When Tadashi Daiba&#x27;s father is murdered by invaders known as the Mazon, he becomes frustrated in the face…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/830/tower-of-god" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/830/tower-of-god" data-desc="It&#x27;s about a group of high school friends in Kisaragi Academy. Kisaragi Academy was built on the grounds…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/830.jpg" alt="Corpse Party: Blood Covered poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2237,7 +2239,7 @@
             <span class="sample-desc">It&#x27;s about a group of high school friends in Kisaragi Academy. Kisaragi Academy was built on the grounds…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/1471/made-in-abyss" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/1471/made-in-abyss" data-desc="After guiding the infamous Tokyo Kissho Academy through a crash-course of his unique brand of…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/1471.jpg" alt="GTO - Shonan 14 Days poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2252,7 +2254,7 @@
             <span class="sample-desc">After guiding the infamous Tokyo Kissho Academy through a crash-course of his unique brand of…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/2750/hells-paradise-jigokuraku" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/2750/hells-paradise-jigokuraku" data-desc="Harii Noriko is a pretty and smart 17-year-old high-school student. After the meeting with Rhiana Alkanet,…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/2750.jpg" alt="Majo to Houki to Kurobuchi Megane poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2267,7 +2269,7 @@
             <span class="sample-desc">Harii Noriko is a pretty and smart 17-year-old high-school student. After the meeting with Rhiana Alkanet,…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/3507/blue-exorcist" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/3507/blue-exorcist" data-desc="A mysterious orb envelops the city of Tokyo. All forms of communication are severed, leaving the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/3507.jpg" alt="RahXephon poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2282,7 +2284,7 @@
             <span class="sample-desc">A mysterious orb envelops the city of Tokyo. All forms of communication are severed, leaving the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/2658/wind-breaker" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/2658/wind-breaker" data-desc="Based on DS Dating Sim &quot;Love Plus&quot;." data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/2658.jpg" alt="LovePlus: Manaka Days poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">💖</span>
@@ -2297,7 +2299,7 @@
             <span class="sample-desc">Based on DS Dating Sim &quot;Love Plus&quot;.</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/3210/kaguya-sama-wa-kokurasetai-tensai-tachi-no-renai-zunousen" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/3210/kaguya-sama-wa-kokurasetai-tensai-tachi-no-renai-zunousen" data-desc="Suddenly finding himself in the Sengoku era, regular high school student Sagara Yoshiharu is about to be…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/3210.jpg" alt="Oda Nobuna no Yabou poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2312,7 +2314,7 @@
             <span class="sample-desc">Suddenly finding himself in the Sengoku era, regular high school student Sagara Yoshiharu is about to be…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/2468/monster" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/2468/monster" data-desc="It is an age when large-scale natural disasters frequently happen all over the world. It is a time when…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/2468.jpeg" alt="Koukaku no Pandora - Ghost Urn poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2327,7 +2329,7 @@
             <span class="sample-desc">It is an age when large-scale natural disasters frequently happen all over the world. It is a time when…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/1273/20th-century-boys" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/1273/20th-century-boys" data-desc="Mitsuki loves singing, but a malignant tumor in her throat has prevented her from pursuing her passion.…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/1273.jpg" alt="Full Mooon wo Sagashite poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2342,7 +2344,7 @@
             <span class="sample-desc">Mitsuki loves singing, but a malignant tumor in her throat has prevented her from pursuing her passion.…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/2667/ousama-ranking" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/2667/ousama-ranking" data-desc="In this world, the concept of levels exist.Other than those who live off defeating monsters, most people…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/2667.jpg" alt="LV999 no Murabito poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2357,7 +2359,7 @@
             <span class="sample-desc">In this world, the concept of levels exist.Other than those who live off defeating monsters, most people…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/4613/oshi-no-ko" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/4613/oshi-no-ko" data-desc="Yufuin Shizuka is a garcon at the Cafe Tsubaki-kan. He&#x27;s gorgeous, elegant, and gives superb service. He…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/4613.jpg" alt="Tsubakikan no Utsukushi Sugiru Garcon poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2372,7 +2374,7 @@
             <span class="sample-desc">Yufuin Shizuka is a garcon at the Cafe Tsubaki-kan. He&#x27;s gorgeous, elegant, and gives superb service. He…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/4907/ao-ashi" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/4907/ao-ashi" data-desc="Yotsuba&amp;#39;s daily life is full of adventure. She is energetic, curious, and a bit odd—odd enough to be…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/4907.jpg" alt="Yotsuba to! poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2387,7 +2389,7 @@
             <span class="sample-desc">Yotsuba&amp;#39;s daily life is full of adventure. She is energetic, curious, and a bit odd—odd enough to be…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/5071/record-of-ragnarok" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/5071/record-of-ragnarok" data-desc="Third-grader Shota Aikawa&#x27;s pet beetle evolves from a larva to a pupa to a superhot human! The wacky…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/5071.jpg" alt="Moriking poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2402,7 +2404,7 @@
             <span class="sample-desc">Third-grader Shota Aikawa&#x27;s pet beetle evolves from a larva to a pupa to a superhot human! The wacky…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/4218/tokyo-revengers" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/4218/tokyo-revengers" data-desc="Kaede Takamura&#x27;s teenage life swerves to the brink of insanity when she comes face to face with her…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/4218.jpg" alt="Suzunari poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2417,7 +2419,7 @@
             <span class="sample-desc">Kaede Takamura&#x27;s teenage life swerves to the brink of insanity when she comes face to face with her…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/1980/fire-force" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/1980/fire-force" data-desc="A man was about to commit suicide and decides to search for a way to die in the internet, but then he…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/1980.jpeg" alt="Isekai Meikyuu de Harem o poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2432,7 +2434,7 @@
             <span class="sample-desc">A man was about to commit suicide and decides to search for a way to die in the internet, but then he…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/676/magi-the-labyrinth-of-magic" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/676/magi-the-labyrinth-of-magic" data-desc="Atsushi Nakajima is on the brink of death after being kicked out of his orphanage. With no food and…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/676.jpg" alt="Bungou Stray Dogs poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2447,7 +2449,7 @@
             <span class="sample-desc">Atsushi Nakajima is on the brink of death after being kicked out of his orphanage. With no food and…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://mangapill.com/manga/390/black-butler" type="button">
+        <button class="sample-card" data-url="https://mangapill.com/manga/390/black-butler" data-desc="Yousuke and his sister were orphaned at a young age. Yousuke&#x27;s sister was adopted ten years before the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://cdn.readdetectiveconan.com/file/mangapill/i/390.jpg" alt="Ayu Mayu poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2470,7 +2472,7 @@
           <span class="shelf-count">6 titles</span>
         </div>
         <div class="shelf-row">
-        <button class="sample-card" data-url="https://hivetoons.org/series/red-shirt" type="button">
+        <button class="sample-card" data-url="https://hivetoons.org/series/red-shirt" data-desc="Legend of the Killer Organization, Cha Si-Hyuk. After meeting the woman he loves, he decides to leave the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://hivetoons.org/api/og-image/series/red-shirt/HKJj4kbW5RBqZ4cy.webp" alt="Red Shirt poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2485,7 +2487,7 @@
             <span class="sample-desc">Legend of the Killer Organization, Cha Si-Hyuk. After meeting the woman he loves, he decides to leave the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://toonily.com/serie/arcane-sniper-05eaf495/" type="button">
+        <button class="sample-card" data-url="https://toonily.com/serie/arcane-sniper-05eaf495/" data-desc="Read Arcane Sniper manhwa online for free. Get the latest chapters of Arcane Sniper webtoon with…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://static.tnlycdn.com/2021/04/Read-Arcane-Sniper-manhwa-for-free.jpg" alt="Arcane Sniper poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2500,7 +2502,7 @@
             <span class="sample-desc">Read Arcane Sniper manhwa online for free. Get the latest chapters of Arcane Sniper webtoon with…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://demonicscans.org/manga/Absolute-Regression" type="button">
+        <button class="sample-card" data-url="https://demonicscans.org/manga/Absolute-Regression" data-desc="Absolute Regression chapters for free, don" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://readermc.org/images/thumbnails/Absolute%20Regression.webp" alt="Absolute Regression poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⏳</span>
@@ -2515,7 +2517,7 @@
             <span class="sample-desc">Absolute Regression chapters for free, don</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://manhuaplus.com/manga/apotheosis/" type="button">
+        <button class="sample-card" data-url="https://manhuaplus.com/manga/apotheosis/" data-desc="Apotheosis - manhuaplus.com elevation to the status of a god. Luo Zheng, now a humble slave was born as…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://manhuaplus.com/wp-content/uploads/2020/07/cover.jpg" alt="Apotheosis poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2530,7 +2532,7 @@
             <span class="sample-desc">Apotheosis - manhuaplus.com elevation to the status of a god. Luo Zheng, now a humble slave was born as…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://www.mangaread.org/manga/the-senior-disciple/" type="button">
+        <button class="sample-card" data-url="https://www.mangaread.org/manga/the-senior-disciple/" data-desc="A brief description of the manhwa The Senior Disciple: “Master, I’m not fit for being the messenger!” the…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://www.mangaread.org/wp-content/uploads/2021/05/Read-Manhwa-1.png" alt="The Senior Disciple poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2545,7 +2547,7 @@
             <span class="sample-desc">A brief description of the manhwa The Senior Disciple: “Master, I’m not fit for being the messenger!” the…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://hivetoons.org/series/the-regressed-mercenary-has-a-plan" type="button">
+        <button class="sample-card" data-url="https://hivetoons.org/series/the-regressed-mercenary-has-a-plan" data-desc="Cecil Perdium, the Mercenary King, was killed in battle before he could avenge his family. As he faces…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://hivetoons.org/api/og-image/series/the-regressed-mercenary-has-a-plan/9YYFUnuXg95aIs6y.webp" alt="The Regressed Mercenary Has a Plan poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">⏳</span>
@@ -2568,7 +2570,7 @@
           <span class="shelf-count">5 titles</span>
         </div>
         <div class="shelf-row">
-        <button class="sample-card" data-url="https://greatest-estate-developer.online/" type="button">
+        <button class="sample-card" data-url="https://greatest-estate-developer.online/" data-desc="Read The Greatest Estate Developer in English Online with High-Quality Scans. Explore All Chapters with…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://greatest-estate-developer.online/wp-content/uploads/2025/09/ezgif-597a54407ea955.jpg" alt="The Greatest Estate Developer poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2583,7 +2585,7 @@
             <span class="sample-desc">Read The Greatest Estate Developer in English Online with High-Quality Scans. Explore All Chapters with…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://solo-leveling-manhwa.com/" type="button">
+        <button class="sample-card" data-url="https://solo-leveling-manhwa.com/" data-desc="In a world of gifted hunters and monsters, a weak hunter Sung Jinwoo gains extraordinary powers through a…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://www.sololeveling-manhwa.com/__og-image__/image/og.png" alt="Solo Leveling Manhwa poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">📕</span>
@@ -2598,7 +2600,7 @@
             <span class="sample-desc">In a world of gifted hunters and monsters, a weak hunter Sung Jinwoo gains extraordinary powers through a…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://demonslayermanga.com/" type="button">
+        <button class="sample-card" data-url="https://demonslayermanga.com/" data-desc="Follow Tanjiro and Nezuko in Demon Slayer: Kimetsu no Yaiba. Read in English on DemonSlayerManga and…" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i.imgur.com/aPt6kZ1.jpg" alt="Demon Slayer Manga in English poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🔥</span>
@@ -2613,7 +2615,7 @@
             <span class="sample-desc">Follow Tanjiro and Nezuko in Demon Slayer: Kimetsu no Yaiba. Read in English on DemonSlayerManga and…</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://ww7.readopm.com/" type="button">
+        <button class="sample-card" data-url="https://ww7.readopm.com/" data-desc="Read One Punch Man Manga in English Online for free at readopm.com" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="http://ww4.readopm.com/wp-content/uploads/2017/11/Read-One-Punch-Man-Manga.png" alt="One Punch Man poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">👊</span>
@@ -2628,7 +2630,7 @@
             <span class="sample-desc">Read One Punch Man Manga in English Online for free at readopm.com</span>
           </span>
         </button>
-        <button class="sample-card" data-url="https://ww13.readonepiece.com/manga/one-piece/" type="button">
+        <button class="sample-card" data-url="https://ww13.readonepiece.com/manga/one-piece/" data-desc="Read One Piece manga for free online" data-rating="" type="button">
           <span class="sample-cover" aria-hidden="true">
             <img class="sample-poster" src="https://i.imgur.com/NKmkkq1.png" alt="One Piece poster" loading="lazy" onerror="this.remove()">
             <span class="sample-poster-fallback">🏴‍☠️</span>

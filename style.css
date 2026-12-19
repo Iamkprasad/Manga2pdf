@@ -100,7 +100,9 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:inset 2px 2px 0 rgb
 
 /* ---------- PREVIEW ---------- */
 .preview-panel{border-color:var(--ink);background:linear-gradient(180deg,#251b52,#1a1238)}
-.preview-body{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start}
+.preview-body{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.preview-desc{margin:10px 0 0;color:#d8d2ef;font-size:14px;line-height:1.55;max-width:900px}
+.inline-status{margin-top:22px;padding-top:18px;border-top:2px solid #2e245f}
 .poster-col{display:flex;flex-direction:column;align-items:center;gap:10px}
 .poster-wrap{position:relative;width:100%;aspect-ratio:2/3;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#120c2a;transform:rotate(-2deg);box-shadow:7px 7px 0 var(--pink), 7px 7px 0 3px var(--ink);transition:transform .2s}
 .poster-wrap:hover{transform:rotate(0deg) translateY(-3px)}
