@@ -115,6 +115,14 @@ function renderPreview() {
   $('sourcePill').textContent = hostOf(preview.url);
   $('posterInitials').textContent = twoInitials(preview.title);
 
+  const descEl = $('previewDesc');
+  if (descEl) descEl.textContent = previewMeta.desc || '';
+  const ratingEl = $('previewRating');
+  if (ratingEl) {
+    ratingEl.textContent = previewMeta.rating ? `★ ${previewMeta.rating}` : '';
+    ratingEl.style.display = previewMeta.rating ? '' : 'none';
+  }
+
   const img = $('posterImg');
   const fb = $('posterFallback');
   if (preview.cover) {
@@ -892,6 +900,12 @@ $('selInvert').addEventListener('click', () => setSelectionFor(label => {
 $('pickShown').addEventListener('click', () => setSelectionFor(label => !label.classList.contains('hidden')));
 $('chapterFilter').addEventListener('input', applyFilter);
 
+document.querySelectorAll('.sample-card[data-url]').forEach(btn => btn.addEventListener('click', () => {
+  $('url').value = btn.dataset.url || '';
+  previewMeta = { desc: btn.dataset.desc || '', rating: btn.dataset.rating || '' };
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  loadPreview();
+}));
 
 $('seriesClose').addEventListener('click', closeSeries);
 document.querySelectorAll('[data-close-series]').forEach(el => el.addEventListener('click', closeSeries));

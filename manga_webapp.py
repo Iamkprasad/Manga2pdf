@@ -561,6 +561,16 @@ class Handler(BaseHTTPRequestHandler):
             if not url.startswith(('http://', 'https://')):
                 return self._send(400, 'invalid url', 'text/plain')
             try:
+                cache_dir = os.path.join(OUT, 'cover_cache')
+                os.makedirs(cache_dir, exist_ok=True)
+                import hashlib
+                key = hashlib.sha1(url.encode('utf-8')).hexdigest()
+                # try cache
+                for ext in ('.img', '.jpg', '.png', '.webp'):
+                    cp = os.path.join(cache_dir, key + ext)
+                    if os.path.isfile(cp) and os.path.getsize(cp) > 0:
+                        ctype = mimetypes.guess_type(cp)[0] or 'image/jpeg'
+                        return self._send(200, open(cp, 'rb').read(), ctype)
                 h = dict(HEADERS)
                 if ref.startswith(('http://', 'https://')):
                     h['Referer'] = ref
@@ -569,8 +579,17 @@ class Handler(BaseHTTPRequestHandler):
                 ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0].strip()
                 if not ctype.startswith('image/') or len(r.content) > 15 * 1024 * 1024:
                     return self._send(404, 'not an image', 'text/plain')
+                ext = '.jpg'
+                if 'png' in ctype: ext = '.png'
+                elif 'webp' in ctype: ext = '.webp'
+                elif 'gif' in ctype: ext = '.gif'
+                try:
+                    with open(os.path.join(cache_dir, key + ext), 'wb') as f: f.write(r.content)
+                except Exception:
+                    pass
                 return self._send(200, r.content, ctype)
-            except Exception:
+            except Exception as e:
+                log_event('warning', 'cover fetch failed', url=url, error=str(e))
                 return self._send(404, 'not found', 'text/plain')
         if p.path.startswith('/pdfs/'):
             rel = unquote(p.path[len('/pdfs/'):])
