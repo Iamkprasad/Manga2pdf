@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import io, json, mimetypes, os, re, threading, time
+import io, json, logging, mimetypes, os, re, threading, time
 from html import unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
@@ -9,6 +9,15 @@ from pypdf import PdfWriter
 from requests.utils import requote_uri
 
 OUT = os.environ.get('MANGA_OUT', os.path.join(os.path.dirname(__file__), 'manga_downloads'))
+LOG_DIR = os.path.join(OUT, 'logs')
+os.makedirs(LOG_DIR, exist_ok=True)
+LOG_FILE = os.path.join(LOG_DIR, 'manga2pdf.log')
+_logger = logging.getLogger('manga2pdf')
+_logger.setLevel(logging.INFO)
+if not _logger.handlers:
+    _fh = logging.FileHandler(LOG_FILE, encoding='utf-8')
+    _fh.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
+    _logger.addHandler(_fh)
 HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
 QUALITY = {'original': (None, None), 'balanced': (1000, 72), 'compact': (700, 62)}
 state = {"running": False, "stopping": False, "stopped": False, "log": [], "done": 0, "total": 0,
@@ -18,9 +27,15 @@ stop_event = threading.Event()
 class Cancelled(Exception):
     pass
 
-def log(msg):
-    state["log"] = (state["log"] + [msg])[-200:]
-    print(msg, flush=True)
+def log(msg, level='info'):
+    line = str(msg)
+    state["log"] = (state["log"] + [line])[-200:]
+    getattr(_logger, level, _logger.info)(line)
+    print(line, flush=True)
+
+def log_event(level, msg, **ctx):
+    entry = msg if not ctx else msg + ' | ' + ' '.join(f'{k}={v}' for k, v in ctx.items())
+    log(entry, level=level)
 
 def get(url, session, referer=None):
     h = dict(HEADERS)
@@ -414,6 +429,7 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
                   "log": [], "title": "", "current": "", "page_done": 0, "page_total": 0})
     stop_event.clear()
     try:
+        log_event('info', 'job start', url=series_url, quality=quality, make_book=make_book, page_from=page_from, page_to=page_to)
         with requests.Session() as s:
             info = get_series_info(series_url, s)
             title = info['title']
@@ -428,7 +444,7 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
             series_dir = os.path.join(OUT, re.sub(r'[^A-Za-z0-9._-]+', '-', title).strip('-') or 'series')
             os.makedirs(series_dir, exist_ok=True)
             save_series_meta(series_dir, title, info['cover'], s)
-        log(f'Found {len(chapters)} chapters: {title}')
+        log_event('info', 'chapters resolved', title=title, count=len(chapters))
         with requests.Session() as s:
             for i, url in enumerate(chapters, 1):
                 if stop_event.is_set():
@@ -453,20 +469,21 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
                     raise
                 except Exception as e:
                     state["done"] = i
-                    log(f'[{i}/{len(chapters)}] {name} - ERROR: {e}')
+                    log_event('error', 'chapter failed', chapter=name, url=url, error=str(e))
                 state["current"] = ""
                 time.sleep(0.3)
         if make_book and not stop_event.is_set():
             added, book = merge_book(series_dir, chapters, title)
-            log(f'Book PDF: {book} ({added} chapters)')
+            log_event('info', 'book merged', file=book, chapters=added)
         elif not make_book:
             log('Merged book PDF skipped (one PDF per chapter).')
+        log_event('info', 'job done', title=state.get('title',''), done=state.get('done',0), total=state.get('total',0))
     except Cancelled:
         state["stopped"] = True
-        log('Stopped by user.')
+        log_event('warning', 'job stopped by user', title=state.get('title',''), done=state.get('done',0), total=state.get('total',0))
     except Exception as e:
         state["error"] = str(e)
-        log(f'ERROR: {e}')
+        log_event('error', 'job failed', error=str(e), title=state.get('title',''))
     finally:
         state["running"] = False
         state["stopping"] = False
@@ -522,6 +539,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, 'not found', 'text/plain')
         if p.path == '/api/status':
             return self._send(200, json.dumps(state))
+        if p.path == '/api/logs':
+            try:
+                n = int((parse_qs(p.query).get('n') or ['200'])[0])
+            except Exception:
+                n = 200
+            n = max(1, min(n, 2000))
+            lines = []
+            if os.path.isfile(LOG_FILE):
+                with open(LOG_FILE, 'r', encoding='utf-8', errors='ignore') as f:
+                    lines = f.read().splitlines()[-n:]
+            return self._send(200, json.dumps({'file': LOG_FILE, 'lines': lines}))
         if p.path == '/api/pdfs':
             return self._send(200, json.dumps(list_pdfs()))
         if p.path == '/api/library':
@@ -578,11 +606,15 @@ class Handler(BaseHTTPRequestHandler):
             url = (body.get('url') or '').strip()
             if not url.startswith(('http://', 'https://')):
                 return self._send(400, json.dumps({'error': 'invalid url'}))
+            t0 = time.time()
+            log_event('info', 'preview start', url=url)
             try:
                 with requests.Session() as s:
                     info = get_series_info(url, s)
+                log_event('info', 'preview ok', url=url, title=info.get('title',''), chapters=len(info.get('chapters') or []), ms=int((time.time()-t0)*1000))
                 return self._send(200, json.dumps(info))
             except Exception as e:
+                log_event('error', 'preview failed', url=url, error=str(e), ms=int((time.time()-t0)*1000))
                 return self._send(502, json.dumps({'error': str(e)}))
         if p.path == '/api/start':
             body = self._body()
@@ -608,6 +640,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, json.dumps({'error':'page range is invalid'}))
             quality = body.get('quality') if body.get('quality') in QUALITY else 'balanced'
             make_book = bool(body.get('make_book'))
+            log_event('info', 'download requested', url=url, selected=len(selected) if selected else 'all', page_from=page_from, page_to=page_to, quality=quality, make_book=make_book)
             t = threading.Thread(target=run_job, args=(url, selected, page_from, page_to, quality, make_book), daemon=True)
             t.start()
             return self._send(200, json.dumps({'ok': True}))
@@ -615,6 +648,7 @@ class Handler(BaseHTTPRequestHandler):
             if state["running"]:
                 stop_event.set()
                 state["stopping"] = True
+                log_event('warning', 'stop requested')
                 return self._send(200, json.dumps({'ok': True}))
             return self._send(200, json.dumps({'ok': False, 'error': 'not running'}))
         if p.path == '/api/delete':
