@@ -235,12 +235,21 @@ pre{margin:0;background:#0a0719;color:#9ff5c7;border:3px solid var(--ink);border
 .sample-tag.manhwa{background:var(--pink);color:#fff;border-color:transparent}
 .sample-tag.manga{background:var(--cyan);color:var(--ink);border-color:transparent}
 .sample-source{font-size:9px;font-weight:800;letter-spacing:.4px;color:#a89ed0;text-transform:uppercase}
+.sample-rating{font-size:10px;font-weight:800;color:var(--yellow);margin-left:auto}
 .sample-name{font-weight:900;color:#fff;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sample-card:hover .sample-name{color:var(--yellow)}
 .sample-desc{font-size:10.5px;font-weight:600;color:#bdb5dc;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sample-site{display:none}
 
 .footer{text-align:center;color:#a79ed0;font-size:12px;font-weight:700;margin-top:10px;padding:12px}
+
+/* ---------- TABS ---------- */
+.tabs{display:flex;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
+.tab{padding:10px 18px;border:3px solid var(--ink);border-radius:12px;background:#1a1438;color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-family:inherit}
+.tab:hover{transform:translate(-1px,-1px)}
+.tab.active{background:var(--yellow);color:var(--ink)}
+.tab-count{margin-left:6px;font-size:11px;background:rgba(0,0,0,.2);padding:1px 7px;border-radius:999px}
+.tab-panel.hidden{display:none !important}
 
 /* ---------- LIBRARY ---------- */
 body.no-scroll{overflow:hidden}

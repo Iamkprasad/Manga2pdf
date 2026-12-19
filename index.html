@@ -83,6 +83,12 @@
       </div>
     </header>
 
+
+    <nav class="tabs" aria-label="Main tabs">
+      <button class="tab active" data-tab="home" type="button">HOME</button>
+      <button class="tab" data-tab="library" type="button">LIBRARY <span id="libCount" class="tab-count">0</span></button>
+    </nav>
+    <div id="tab-home" class="tab-panel">
     <section class="panel search-panel">
       <div class="panel-head">
         <h2>MISSION BRIEF</h2>
@@ -168,40 +174,27 @@
       </div>
     </section>
 
-    <section class="grid">
-      <section class="panel status-panel">
-        <div class="panel-head">
-          <h2>LIVE STATUS</h2>
-          <div class="status-head-right">
-            <span id="badge" class="badge idle">IDLE</span>
-            <button id="stopDownloadStatus" class="btn-stop btn-stop-small" type="button" disabled>■ STOP</button>
-          </div>
+    <section class="panel status-panel">
+      <div class="panel-head">
+        <h2>LIVE STATUS</h2>
+        <div class="status-head-right">
+          <span id="badge" class="badge idle">IDLE</span>
+          <button id="stopDownloadStatus" class="btn-stop btn-stop-small" type="button" disabled>■ STOP</button>
         </div>
-        <div id="statusText" class="status-text">Waiting for a mission...</div>
-        <div class="bar-bg">
-          <div id="bar" class="bar"></div>
-          <div class="bar-glow"></div>
-        </div>
-        <div class="progress-row">
-          <span id="progress" class="progress-text">0 / 0 chapters</span>
-          <span id="percent" class="percent">0%</span>
-        </div>
-        <div class="log-wrap">
-          <div class="log-label">BATTLE LOG</div>
-          <pre id="log">No activity yet.</pre>
-        </div>
-      </section>
-
-      <section class="panel library-panel">
-        <div class="panel-head">
-          <h2>LIBRARY</h2>
-          <div class="library-tools">
-            <input id="librarySearch" class="mini-input" placeholder="Search series" autocomplete="off">
-            <button id="refresh" class="btn-small" type="button">↻ REFRESH</button>
-          </div>
-        </div>
-        <div id="library" class="library-grid"></div>
-      </section>
+      </div>
+      <div id="statusText" class="status-text">Waiting for a mission...</div>
+      <div class="bar-bg">
+        <div id="bar" class="bar"></div>
+        <div class="bar-glow"></div>
+      </div>
+      <div class="progress-row">
+        <span id="progress" class="progress-text">0 / 0 chapters</span>
+        <span id="percent" class="percent">0%</span>
+      </div>
+      <div class="log-wrap">
+        <div class="log-label">BATTLE LOG</div>
+        <pre id="log">No activity yet.</pre>
+      </div>
     </section>
 
     <section class="panel samples-panel">
@@ -224,6 +217,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.78</span>
             </span>
             <span class="sample-name">Return of the Mount Hua Sect</span>
             <span class="sample-desc">When Cheongmyeong of the Mount Hua Sect awakens a hundred years in the future, his last memories…</span>
@@ -238,6 +232,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.27</span>
             </span>
             <span class="sample-name">Omniscient Reader</span>
             <span class="sample-desc">Dokja was an average office worker whose sole interest was reading his favorite web novel &#x27;Three…</span>
@@ -252,6 +247,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.56</span>
             </span>
             <span class="sample-name">The Greatest Estate Developer</span>
             <span class="sample-desc">When civil engineering student Su-Ho Kim falls asleep reading a fantasy novel, he wakes up as a…</span>
@@ -266,6 +262,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.21</span>
             </span>
             <span class="sample-name">Reality Quest</span>
             <span class="sample-desc">Due to the school bully&#x27;s threat to get him game items, Ha Do-wan, the unlucky game shuttle,…</span>
@@ -280,6 +277,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.86</span>
             </span>
             <span class="sample-name">Absolute Regression</span>
             <span class="sample-desc">The past has changed, but like a fiery comet, he still comes. Mugi Hwa, the one without equal,…</span>
@@ -294,6 +292,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.26</span>
             </span>
             <span class="sample-name">The Hero’s Ballad</span>
             <span class="sample-desc">By Redice Studio that brought you &lt;Myst, Might, Mayhem&gt; and &lt;Nano Machine&gt;, &lt;The Wandering Knight’s…</span>
@@ -308,6 +307,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.75</span>
             </span>
             <span class="sample-name">Pick Me Up, Infinite Gacha</span>
             <span class="sample-desc">1-Star heroes are just fodder for learning a boss&#x27; attack patterns. That was Seojin Han&#x27;s…</span>
@@ -322,6 +322,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.71</span>
             </span>
             <span class="sample-name">Eternally Regressing Knight</span>
             <span class="sample-desc">Is dying repeatedly a blessing? Enkrid&#x27;s life-long dream of becoming a knight looked to be…</span>
@@ -336,6 +337,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9</span>
             </span>
             <span class="sample-name">The Regressed Mercenary&#x27;s Machinations</span>
             <span class="sample-desc">Cecil Perdium, the Mercenary King, was killed in battle before he could avenge his family. As he…</span>
@@ -350,6 +352,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 8</span>
             </span>
             <span class="sample-name">The Player Hides His Past</span>
             <span class="sample-desc">The real world is suddenly ambushed by rifts that threaten to spill out monsters from the VR game…</span>
@@ -364,6 +367,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 8.33</span>
             </span>
             <span class="sample-name">Logging 10,000 Years into the Future</span>
             <span class="sample-desc">300 years after mutated beasts ravaged the world, humanity began to lose ground, with only…</span>
@@ -378,6 +382,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 8.75</span>
             </span>
             <span class="sample-name">Solo Max-Level Newbie</span>
             <span class="sample-desc">Kang Jinhyeok, a gaming streamer and content creator, is the only person who has cleared the…</span>
@@ -392,6 +397,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.56</span>
             </span>
             <span class="sample-name">Player</span>
             <span class="sample-desc">Through posting a &quot;Best Comment&quot;, I somehow became the main character of a webtoon!</span>
@@ -406,6 +412,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 8</span>
             </span>
             <span class="sample-name">Chronicles of the Lazy Sovereign</span>
             <span class="sample-desc">[By the same Author that brought you Return of the Mount Hua Sect!] The great martial artist who…</span>
@@ -420,6 +427,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 4.75</span>
             </span>
             <span class="sample-name">Omniscient First-Person’s Viewpoint</span>
             <span class="sample-desc">Deep within the militaristic nation of Militaria lies Tantalos, an abyss officially designated…</span>
@@ -434,6 +442,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 8.94</span>
             </span>
             <span class="sample-name">The Great Heavenly Demon Sovereign</span>
             <span class="sample-desc">[By the Studio that brought you &lt;Regressing as the Reincarnated Bastard of the Sword Clan&gt;The…</span>
@@ -448,6 +457,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 9.6</span>
             </span>
             <span class="sample-name">Archmage Curriculum</span>
             <span class="sample-desc">A mage named YuJin—gentle-hearted and righteous, but looks a little... scary. —makes a fateful…</span>
@@ -462,6 +472,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 8.21</span>
             </span>
             <span class="sample-name">Reincarnator’s Stream</span>
             <span class="sample-desc">Narukami Subaru, the &quot;Master of Thunder,&quot; was once hailed as the strongest player. However,…</span>
@@ -476,6 +487,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Vortex Scans</span>
+              <span class="sample-rating">★ 8.29</span>
             </span>
             <span class="sample-name">Regressed Blood Demon</span>
             <span class="sample-desc">[By the same author brought you {The Heavenly Demon Can&#x27;t Live a Normal Life}!]Kang San is a…</span>
@@ -498,6 +510,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">MangaPill</span>
+              
             </span>
             <span class="sample-name">Berserk</span>
             <span class="sample-desc">Guts, the Black Swordsman, hunts demons in a dark medieval world.</span>
@@ -512,6 +525,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">MangaPill</span>
+              
             </span>
             <span class="sample-name">One-Punch Man</span>
             <span class="sample-desc">Saitama defeats any enemy with one punch and searches for a real challenge.</span>
@@ -526,6 +540,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">MangaPill</span>
+              
             </span>
             <span class="sample-name">Kagurabachi</span>
             <span class="sample-desc">Chihiro wields an enchanted blade to avenge his father and hunt stolen swords.</span>
@@ -540,6 +555,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">MangaPill</span>
+              
             </span>
             <span class="sample-name">Madan no Ichi</span>
             <span class="sample-desc">A sorcerer-world outcast rises with forbidden magic and sharp ambition.</span>
@@ -554,6 +570,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">MangaPill</span>
+              
             </span>
             <span class="sample-name">One Piece</span>
             <span class="sample-desc">Luffy and his crew sail the Grand Line in search of the legendary treasure.</span>
@@ -576,6 +593,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Hive Toons</span>
+              <span class="sample-rating">★ 9.89</span>
             </span>
             <span class="sample-name">Red Shirt</span>
             <span class="sample-desc">Legend of the Killer Organization, Cha Si-Hyuk. After meeting the woman he loves, he decides to…</span>
@@ -590,6 +608,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Toonily</span>
+              
             </span>
             <span class="sample-name">Arcane Sniper</span>
             <span class="sample-desc">Read Arcane Sniper Manga in English Online For Free.</span>
@@ -604,6 +623,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">Demonicscans</span>
+              
             </span>
             <span class="sample-name">Absolute Regression (Demonicscans)</span>
             <span class="sample-desc">Absolute Regression chapters for free, don</span>
@@ -618,6 +638,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANHUA</span>
               <span class="sample-source">ManhuaPlus</span>
+              
             </span>
             <span class="sample-name">Apotheosis</span>
             <span class="sample-desc">Apotheosis - manhuaplus.com elevation to the status of a god. Luo Zheng, now a humble slave was…</span>
@@ -632,6 +653,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">MangaRead</span>
+              
             </span>
             <span class="sample-name">The Senior Disciple</span>
             <span class="sample-desc">A brief description of the manhwa The Senior Disciple: “Master, I’m not fit for being the…</span>
@@ -654,6 +676,7 @@
             <span class="sample-meta">
               <span class="sample-tag manhwa">MANHWA</span>
               <span class="sample-source">solo-leveling-manhwa.com</span>
+              
             </span>
             <span class="sample-name">Solo Leveling</span>
             <span class="sample-desc">In a world of gifted hunters and monsters, a weak hunter Sung Jinwoo gains extraordinary powers…</span>
@@ -668,6 +691,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">berserk-manga.com</span>
+              
             </span>
             <span class="sample-name">Berserk</span>
             <span class="sample-desc"></span>
@@ -682,6 +706,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">demonslayermanga.com</span>
+              
             </span>
             <span class="sample-name">Demon Slayer</span>
             <span class="sample-desc">Follow Tanjiro and Nezuko in Demon Slayer: Kimetsu no Yaiba. Read in English on DemonSlayerManga…</span>
@@ -696,6 +721,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">ww7.readopm.com</span>
+              
             </span>
             <span class="sample-name">One-Punch Man</span>
             <span class="sample-desc">Read One Punch Man Manga in English Online for free at readopm.com</span>
@@ -710,6 +736,7 @@
             <span class="sample-meta">
               <span class="sample-tag manga">MANGA</span>
               <span class="sample-source">ww13.readonepiece.com</span>
+              
             </span>
             <span class="sample-name">One Piece</span>
             <span class="sample-desc">Monkey D. Luffy sails with his crew to claim the legendary One Piece treasure.</span>
@@ -717,7 +744,20 @@
         </button>
         </div>
       </div>
-    </section>
+    </div>
+
+    <div id="tab-library" class="tab-panel hidden">
+      <section class="panel library-panel">
+        <div class="panel-head">
+          <h2>LIBRARY</h2>
+          <div class="library-tools">
+            <input id="librarySearch" class="mini-input" placeholder="Search series" autocomplete="off">
+            <button id="refresh" class="btn-small" type="button">↻ REFRESH</button>
+          </div>
+        </div>
+        <div id="library" class="library-grid"></div>
+      </section>
+    </div>
 
     <footer class="footer">Manga2PDF • local tool • download only what you have rights to access</footer>
   </main>

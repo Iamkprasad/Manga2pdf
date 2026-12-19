@@ -410,6 +410,8 @@ async function loadLibrary() {
 }
 
 function renderLibrary() {
+  const count = $('libCount');
+  if (count) count.textContent = String(library.length);
   const grid = $('library');
   grid.innerHTML = '';
   if (libraryError) {
@@ -623,14 +625,125 @@ function scrollToReaderPage(n) {
 }
 
 async function openReader(series, chapterIndex) {
+  if (!window.pdfjsLib) { alert('PDF reader failed to load.'); return; }
   const chapter = series.chapters[chapterIndex];
   if (!chapter) return;
-  const url = '/pdfs/' + encodeURIComponent(series.key) + '/' + encodeURIComponent(chapter.name);
-  window.open(url, '_blank', 'noopener');
+  saveReaderProgress();
+  destroyReaderDoc();
+  const returnModal = (readerState && readerState.returnModal) || !$('seriesModal').classList.contains('hidden');
+  readerState = {
+    series, chapterIndex, pages: 0, currentPage: 1, percent: 0,
+    pageEls: [], saveTimer: null, token: (readerState ? readerState.token : 0) + 1, returnModal
+  };
+  const token = readerState.token;
   const prev = getProgress(series.key, chapter.name);
-  setProgress(series.key, chapter.name, { page: 1, percent: Math.max(prev.percent || 0, 100), read: true, updated: Date.now() });
-  closeSeries();
-  await loadLibrary();
+
+  $('readerSeries').textContent = series.title;
+  $('readerChapter').textContent = prettyChapter(chapter.title);
+  $('readerPage').textContent = '… / …';
+  $('readerBar').style.width = Math.min(100, prev.percent || 0) + '%';
+  $('readerPrev').disabled = chapterIndex <= 0;
+  $('readerNext').disabled = chapterIndex >= series.chapters.length - 1;
+  $('reader').classList.remove('hidden');
+  $('seriesModal').classList.add('hidden');
+  document.body.classList.add('no-scroll');
+
+  const scroll = $('readerScroll');
+  const pagesEl = $('readerPages');
+  pagesEl.replaceChildren();
+  pagesEl.style.maxWidth = READER_WIDTHS[readerZoom] + 'px';
+  $('readerZoomOut').disabled = readerZoom === 0;
+  $('readerZoomIn').disabled = readerZoom === READER_WIDTHS.length - 1;
+  scroll.scrollTop = 0;
+
+  const loading = document.createElement('div');
+  loading.className = 'reader-loading';
+  loading.textContent = 'Loading chapter…';
+  pagesEl.appendChild(loading);
+
+  const url = '/pdfs/' + encodeURIComponent(series.key) + '/' + encodeURIComponent(chapter.name);
+  let doc;
+  try {
+    doc = await pdfjsLib.getDocument(url).promise;
+  } catch (e) {
+    if (readerState && readerState.token === token) {
+      loading.textContent = 'Could not open this PDF: ' + (e.message || e);
+      loading.classList.add('error-text');
+    }
+    return;
+  }
+  if (!readerState || readerState.token !== token) { try { doc.destroy(); } catch (e) {} return; }
+  readerDoc = doc;
+  readerState.pages = doc.numPages;
+
+  let pageObjs = [];
+  try {
+    pageObjs = await Promise.all(Array.from({ length: doc.numPages }, (_, i) => doc.getPage(i + 1)));
+  } catch (e) { pageObjs = []; }
+  if (!readerState || readerState.token !== token) return;
+
+  pagesEl.replaceChildren();
+  const pageEls = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    let ratio = 1.4;
+    try {
+      const vp = pageObjs[n - 1].getViewport({ scale: 1 });
+      if (vp.width > 0) ratio = vp.height / vp.width;
+    } catch (e) {}
+    const el = document.createElement('div');
+    el.className = 'reader-page';
+    el.dataset.page = String(n);
+    el.style.aspectRatio = `1 / ${ratio}`;
+    const num = document.createElement('span');
+    num.className = 'reader-page-num';
+    num.textContent = String(n);
+    el.appendChild(num);
+    pagesEl.appendChild(el);
+    pageEls.push(el);
+  }
+
+  const endCard = document.createElement('div');
+  endCard.className = 'reader-end';
+  const endTitle = document.createElement('div');
+  endTitle.className = 'reader-end-title';
+  endTitle.textContent = 'Chapter complete!';
+  const endP = document.createElement('p');
+  endP.textContent = `You finished ${prettyChapter(chapter.title)}.`;
+  const endActions = document.createElement('div');
+  endActions.className = 'reader-end-actions';
+  if (chapterIndex < series.chapters.length - 1) {
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'btn-main';
+    next.textContent = 'NEXT CHAPTER →';
+    next.addEventListener('click', () => readerStep(1));
+    endActions.appendChild(next);
+  }
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'btn-stop';
+  back.textContent = 'BACK TO SERIES';
+  back.addEventListener('click', closeReader);
+  endActions.appendChild(back);
+  endCard.append(endTitle, endP, endActions);
+  pagesEl.appendChild(endCard);
+
+  readerState.pageEls = pageEls;
+  $('readerPage').textContent = `1 / ${doc.numPages}`;
+
+  readerObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) renderReaderPage(doc, parseInt(en.target.dataset.page, 10));
+    });
+  }, { root: scroll, rootMargin: '1500px 0px' });
+  pageEls.forEach(el => readerObserver.observe(el));
+
+  const targetPage = Math.min(Math.max(1, prev.page || 1), doc.numPages);
+  requestAnimationFrame(() => {
+    if (!readerState || readerState.token !== token) return;
+    if (targetPage > 1) scrollToReaderPage(targetPage);
+    onReaderScroll();
+  });
 }
 
 async function renderReaderPage(doc, n) {
@@ -731,7 +844,16 @@ function zoomReader(delta) {
   $('readerZoomIn').disabled = readerZoom === READER_WIDTHS.length - 1;
 }
 
+function showTab(name) {
+  document.querySelectorAll('.tab[data-tab]').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  const home = $('tab-home');
+  const lib = $('tab-library');
+  if (home) home.classList.toggle('hidden', name !== 'home');
+  if (lib) lib.classList.toggle('hidden', name !== 'library');
+}
+
 /* ================= EVENTS ================= */
+document.querySelectorAll('.tab[data-tab]').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
 $('go').addEventListener('click', loadPreview);
 $('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadPreview(); });
 $('refresh').addEventListener('click', loadLibrary);
