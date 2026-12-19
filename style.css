@@ -217,7 +217,7 @@ pre{margin:0;background:#0a0719;color:#9ff5c7;border:3px solid var(--ink);border
 .shelf-row::-webkit-scrollbar-thumb{background:#3a2f68;border-radius:999px}
 .shelf-row::-webkit-scrollbar-track{background:#120d2b;border-radius:999px}
 .sample-card{
-  flex:0 0 168px;width:168px;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;cursor:pointer;font-family:inherit;overflow:hidden;
+  flex:0 0 180px;width:180px;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;cursor:pointer;font-family:inherit;overflow:hidden;
   background:linear-gradient(180deg,#241a4e,#181137);border:2px solid #2e245f;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);
   transition:transform .15s, box-shadow .15s, border-color .15s;scroll-snap-align:start;
 }
@@ -244,11 +244,14 @@ pre{margin:0;background:#0a0719;color:#9ff5c7;border:3px solid var(--ink);border
 .footer{text-align:center;color:#a79ed0;font-size:12px;font-weight:700;margin-top:10px;padding:12px}
 
 /* ---------- TABS ---------- */
-.tabs{display:flex;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
-.tab{padding:10px 18px;border:3px solid var(--ink);border-radius:12px;background:#1a1438;color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-family:inherit}
-.tab:hover{transform:translate(-1px,-1px)}
-.tab.active{background:var(--yellow);color:var(--ink)}
-.tab-count{margin-left:6px;font-size:11px;background:rgba(0,0,0,.2);padding:1px 7px;border-radius:999px}
+.tabs{display:flex;justify-content:center;margin:2px 0 20px}
+.segmented{position:relative;display:inline-flex;gap:4px;padding:4px;background:#140e2d;border:2px solid #2f2663;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.segmented-indicator{position:absolute;top:4px;bottom:4px;left:4px;width:140px;border-radius:10px;background:var(--yellow);box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .22s ease,width .22s ease}
+.segmented-btn{position:relative;z-index:1;min-width:140px;padding:11px 22px;border:0;border-radius:10px;background:transparent;color:#cfc7ef;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;transition:color .2s}
+.segmented-btn:hover{color:#fff}
+.segmented-btn.active{color:var(--ink)}
+.segmented-btn.active:hover{color:var(--ink)}
+.tab-count{margin-left:6px;font-size:11px;background:rgba(0,0,0,.15);padding:1px 7px;border-radius:999px}
 .tab-panel.hidden{display:none !important}
 
 /* ---------- LIBRARY ---------- */

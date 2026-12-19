@@ -845,15 +845,34 @@ function zoomReader(delta) {
 }
 
 function showTab(name) {
-  document.querySelectorAll('.tab[data-tab]').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  const btns = Array.from(document.querySelectorAll('[data-tab]')).filter(el => el.classList.contains('segmented-btn') || el.classList.contains('tab'));
+  btns.forEach(t => {
+    const active = t.dataset.tab === name;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
   const home = $('tab-home');
   const lib = $('tab-library');
   if (home) home.classList.toggle('hidden', name !== 'home');
   if (lib) lib.classList.toggle('hidden', name !== 'library');
+  const indicator = $('tabIndicator');
+  const activeBtn = btns.find(t => t.dataset.tab === name);
+  if (indicator && activeBtn) {
+    const wrap = activeBtn.parentElement;
+    const wrapRect = wrap.getBoundingClientRect();
+    const r = activeBtn.getBoundingClientRect();
+    indicator.style.width = r.width + 'px';
+    indicator.style.transform = `translateX(${r.left - wrapRect.left - 4}px)`;
+  }
 }
+window.addEventListener('resize', () => {
+  const active = document.querySelector('.segmented-btn.active');
+  if (active) showTab(active.dataset.tab);
+});
 
 /* ================= EVENTS ================= */
-document.querySelectorAll('.tab[data-tab]').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+document.querySelectorAll('[data-tab].segmented-btn, [data-tab].tab').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+requestAnimationFrame(() => showTab('home'));
 $('go').addEventListener('click', loadPreview);
 $('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadPreview(); });
 $('refresh').addEventListener('click', loadLibrary);
