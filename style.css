@@ -227,7 +227,7 @@ pre{margin:0;background:#0a0719;color:#9ff5c7;border:3px solid var(--ink);border
   position:relative;width:100%;aspect-ratio:2/3;flex:none;border-bottom:2px solid #2e245f;
   overflow:hidden;background:linear-gradient(160deg,#3a2d72,#1a1338);
 }
-.sample-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.sample-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block;background:#18122f}
 .sample-poster-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:42px}
 .sample-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:10px 10px 12px;flex:1}
 .sample-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
