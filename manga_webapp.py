@@ -98,8 +98,8 @@ def parse_series(series_url, html):
     for l in norm:
         num = chapter_num(l)
         path = re.sub(r'^https?://[^/]+', '', l)
-        key = (path.split('#')[0].rstrip('/'), num) if num else path
-        if key not in by_path or (base in l and base not in by_path[key]):
+        key = ('num', num) if num else path
+        if key not in by_path or (base in l and base not in by_path.get(key, '')) or (num and base in l):
             by_path[key] = l
     out = list(by_path.values())
     out.sort(key=chapter_key)
