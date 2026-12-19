@@ -108,7 +108,7 @@ The scraper looks for chapter links in `<a>` tags and in embedded page data (`sl
 | Berserk | Manga | https://berserk-manga.com/ | Compatible (discovery/images tested) |
 | Demon Slayer | Manga | https://demonslayermanga.com/ | Compatible (discovery/images tested) |
 | One-Punch Man | Manga | https://ww7.readopm.com/ | Compatible (discovery/images tested) |
-| One Piece | Manga | https://ww13.readonepiece.com/ | Compatible (image/PDF tested; homepage lists recent chapters) |
+| One Piece | Manga | https://ww13.readonepiece.com/manga/one-piece/ | Compatible (series page tested; 1200+ chapters discovered, image/PDF tested) |
 | Absolute Regression | Manhwa | https://vortexscans.org/series/absolute-regression | Confirmed (127 chapters discovered, PDF tested; mirror: `vortexcomics.org`; note: `vortexscan.org` is a parked domain) |
 | Red Shirt | Manhwa | https://hivetoons.org/series/red-shirt | Compatible (78 chapters discovered, image list verified; image CDN was very slow during testing, full PDF timed out; mirrors: `hivetoon.com`, `void-scans.com`) |
 | Arcane Sniper | Manhwa | https://toonily.com/serie/arcane-sniper-05eaf495/ | Confirmed (186 chapters discovered, PDF tested) |
@@ -116,6 +116,7 @@ The scraper looks for chapter links in `<a>` tags and in embedded page data (`sl
 | Apotheosis | Manhua | https://manhuaplus.com/manga/apotheosis/ | Confirmed (chapter discovery + PDF tested; site lists chapters 500–1301) |
 | The Senior Disciple | Manhwa | https://www.mangaread.org/manga/the-senior-disciple/ | Confirmed (49 chapters discovered, PDF tested) |
 | The Senior Disciple | Manhwa | https://manhwaz.com/manga/the-senior-disciple/ | Compatible (same layout/catalog as `mangaread.org`; discovery/images tested) |
+| MangaPill (various manga) | Manga | https://mangapill.com/ | Compatible (chapter links + CDN images in static HTML; tested with Berserk/OPM/Kagurabachi) |
 
 Other sites may work if they use a similar structure. If a site uses a different layout, JavaScript rendering, or anti-bot protection, the scraper selectors may need adjustment. Some sites (e.g. manhwatop.com) load their chapter list via JavaScript/AJAX and are not supported by this static scraper.
 
