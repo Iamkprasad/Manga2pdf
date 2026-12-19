@@ -394,3 +394,9 @@ body.no-scroll{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
 }
+/* simple card animation */
+.sample-card{transition:transform .18s ease, box-shadow .18s ease}
+.sample-card:hover{transform:translateY(-4px)}
+.sample-card:active{transform:translateY(-1px) scale(.99)}
+.sample-poster{transition:transform .25s ease}
+.sample-card:hover .sample-poster{transform:scale(1.03)}
