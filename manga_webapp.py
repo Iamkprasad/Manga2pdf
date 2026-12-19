@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import io, json, logging, mimetypes, os, re, threading, time
+import hashlib, io, json, logging, mimetypes, os, re, threading, time
 from html import unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
@@ -120,7 +120,7 @@ def parse_series(series_url, html):
     out.sort(key=chapter_key)
     m = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.I|re.S)
     title = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', m.group(1))).strip() if m else urlparse(series_url).path.strip('/').split('/')[-1]
-    return title, out, page_cover(html, series_url)
+    return unescape(title), out, page_cover(html, series_url)
 
 def list_chapters(series_url, session):
     html = get(series_url, session).text
@@ -195,8 +195,12 @@ def get_series_info(series_url, session):
     md = _mangadex_id(series_url)
     if md:
         return _mangadex_series_info(md, session)
-    html = get(series_url, session).text
-    title, out, cover = parse_series(series_url, html)
+    r = get(series_url, session)
+    req_path = urlparse(series_url).path.rstrip('/') or '/'
+    fin_path = urlparse(r.url).path.rstrip('/') or '/'
+    if req_path != '/' and fin_path == '/':
+        raise RuntimeError('series page redirected to homepage (broken or outdated URL)')
+    title, out, cover = parse_series(series_url, r.text)
     return {
         'title': title,
         'cover': cover,
@@ -511,12 +515,12 @@ def static_file(name):
     return open(path,'rb').read(), ctype
 
 class Handler(BaseHTTPRequestHandler):
-    def _send(self, code, body, ctype='application/json'):
+    def _send(self, code, body, ctype='application/json', cache='no-store'):
         b = body if isinstance(body, (bytes, bytearray)) else body.encode()
         self.send_response(code)
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(b)))
-        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Cache-Control', cache)
         self.end_headers()
         self.wfile.write(b)
 
@@ -560,36 +564,58 @@ class Handler(BaseHTTPRequestHandler):
             ref = (qs.get('ref') or [''])[0]
             if not url.startswith(('http://', 'https://')):
                 return self._send(400, 'invalid url', 'text/plain')
+            cache_dir = os.path.join(OUT, 'cover_cache')
+            key = hashlib.sha1(url.encode('utf-8')).hexdigest()
             try:
-                cache_dir = os.path.join(OUT, 'cover_cache')
                 os.makedirs(cache_dir, exist_ok=True)
-                import hashlib
-                key = hashlib.sha1(url.encode('utf-8')).hexdigest()
                 # try cache
-                for ext in ('.img', '.jpg', '.png', '.webp'):
+                for ext in ('.jpg', '.png', '.webp', '.gif', '.img'):
                     cp = os.path.join(cache_dir, key + ext)
                     if os.path.isfile(cp) and os.path.getsize(cp) > 0:
                         ctype = mimetypes.guess_type(cp)[0] or 'image/jpeg'
-                        return self._send(200, open(cp, 'rb').read(), ctype)
-                h = dict(HEADERS)
-                if ref.startswith(('http://', 'https://')):
+                        return self._send(200, open(cp, 'rb').read(), ctype, 'public, max-age=86400')
+                fail_path = os.path.join(cache_dir, key + '.fail')
+                if os.path.isfile(fail_path) and time.time() - os.path.getmtime(fail_path) < 3600:
+                    return self._send(404, 'not found', 'text/plain')
+                is_md = urlparse(url).hostname in ('uploads.mangadex.org', 'mangadex.org')
+                h = {'User-Agent': 'Manga2PDF/1.0'} if is_md else dict(HEADERS)
+                if not is_md and ref.startswith(('http://', 'https://')):
                     h['Referer'] = ref
-                r = requests.get(requote_uri(url), headers=h, timeout=30)
+                r = requests.get(requote_uri(url), headers=h, timeout=20)
                 r.raise_for_status()
-                ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0].strip()
+                ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0].strip().lower()
                 if not ctype.startswith('image/') or len(r.content) > 15 * 1024 * 1024:
-                    return self._send(404, 'not an image', 'text/plain')
-                ext = '.jpg'
-                if 'png' in ctype: ext = '.png'
-                elif 'webp' in ctype: ext = '.webp'
-                elif 'gif' in ctype: ext = '.gif'
+                    raise ValueError(f'not an image ({ctype or "unknown type"})')
+                data, ext, out_type = r.content, '.jpg', 'image/jpeg'
                 try:
-                    with open(os.path.join(cache_dir, key + ext), 'wb') as f: f.write(r.content)
+                    im = Image.open(io.BytesIO(r.content))
+                    if im.mode in ('RGBA', 'LA', 'P'):
+                        im = im.convert('RGBA')
+                        bg = Image.new('RGB', im.size, 'white')
+                        bg.paste(im, mask=im.split()[-1])
+                        im = bg
+                    else:
+                        im = im.convert('RGB')
+                    if im.width > 500:
+                        im = im.resize((500, max(1, round(im.height * 500 / im.width))), Image.LANCZOS)
+                    bio = io.BytesIO()
+                    im.save(bio, format='JPEG', quality=82, optimize=True)
+                    data = bio.getvalue()
+                except Exception:
+                    ext = {'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif'}.get(ctype, '.jpg')
+                    out_type = ctype
+                try:
+                    with open(os.path.join(cache_dir, key + ext), 'wb') as f: f.write(data)
+                    if os.path.exists(fail_path): os.remove(fail_path)
                 except Exception:
                     pass
-                return self._send(200, r.content, ctype)
+                return self._send(200, data, out_type, 'public, max-age=86400')
             except Exception as e:
                 log_event('warning', 'cover fetch failed', url=url, error=str(e))
+                try:
+                    with open(os.path.join(cache_dir, key + '.fail'), 'w') as f: f.write(str(e))
+                except Exception:
+                    pass
                 return self._send(404, 'not found', 'text/plain')
         if p.path.startswith('/pdfs/'):
             rel = unquote(p.path[len('/pdfs/'):])
