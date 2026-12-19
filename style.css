@@ -48,15 +48,22 @@ h1{margin:0;line-height:.86;letter-spacing:2px;transform:skew(-5deg) rotate(-1.5
 .mascot-kitty{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:block;width:100%;overflow:visible;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mascot-kitty:focus-visible{outline:3px solid var(--yellow);outline-offset:6px;border-radius:16px}
 .kitty-svg{width:100%;height:auto;display:block;transform-origin:50% 90%;filter:drop-shadow(0 10px 0 rgba(0,0,0,.32))}
-.kitty-wing-left,.kitty-wing-right,.kitty-mouth,.kitty-eyes,.kitty-tears{transform-box:fill-box;transform-origin:center}
+.kitty-wing-left,.kitty-wing-right,.kitty-mouth,.kitty-eyes,.kitty-tears,.kitty-paw-wave,.kitty-paw-arcs,.kitty-heart{transform-box:fill-box;transform-origin:center}
 .kitty-wing-left,.kitty-wing-right{transform-origin:88% 78%}
 .kitty-mouth{transform-origin:50% 20%}
+.kitty-paw-wave{transform-origin:88% 88%}
+.mascot-left .kitty-svg{transform:rotate(3deg)}
+.mascot-left .kitty-paw-wave{animation:paw-wave 2.4s ease-in-out infinite}
+.mascot-left .kitty-paw-arcs{animation:arc-pulse 2.4s ease-in-out infinite}
+.kitty-heart{animation:heart-float 2.8s ease-in-out infinite}
 .mascot-kitty.laughing .kitty-svg{animation:kitty-laugh .46s ease-in-out infinite}
 .mascot-kitty.laughing .kitty-wing-left{animation:wing-flap-left .3s ease-in-out infinite}
 .mascot-kitty.laughing .kitty-wing-right{animation:wing-flap-right .3s ease-in-out infinite}
 .mascot-kitty.laughing .kitty-mouth{animation:mouth-laugh .26s ease-in-out infinite}
 .mascot-kitty.laughing .kitty-eyes{animation:eyes-squint .5s ease-in-out infinite}
 .mascot-kitty.laughing .kitty-tears{animation:tear-fly .38s ease-out infinite}
+.mascot-kitty.laughing .kitty-paw-wave{animation:paw-wave-big .3s ease-in-out infinite}
+.mascot-kitty.laughing .kitty-heart{animation-duration:.6s}
 .mascot-kitty.laughing .speech{animation:speech-pop .32s ease-in-out infinite}
 .laugh-pop{position:absolute;z-index:3;pointer-events:none;white-space:nowrap;font-family:'Bangers',cursive;font-size:18px;letter-spacing:1px;color:var(--yellow);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);animation:laugh-pop .82s ease-out forwards}
 .floaties{position:absolute;inset:0;pointer-events:none}
@@ -392,6 +399,10 @@ body.no-scroll{overflow:hidden}
 @keyframes eyes-squint{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.8)}}
 @keyframes tear-fly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(0,-16px) scale(1.25);opacity:.15}}
 @keyframes speech-pop{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(-2deg) scale(1.08)}}
+@keyframes paw-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
+@keyframes paw-wave-big{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(18deg) scale(1.06)}}
+@keyframes arc-pulse{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:.95;transform:scale(1.06)}}
+@keyframes heart-float{0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}50%{transform:translateY(-10px) rotate(6deg) scale(1.08)}}
 @keyframes laugh-pop{0%{opacity:0;transform:translate(-50%,0) rotate(var(--rot,-8deg)) scale(.5)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)), var(--dy,-56px)) rotate(var(--rot,-8deg)) scale(1.12)}}
 @keyframes shine{0%{left:-35%}100%{left:135%}}
 

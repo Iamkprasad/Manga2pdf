@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=7">
+  <link rel="stylesheet" href="/style.css?v=8">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -24,31 +24,214 @@
       </div>
       <div class="eyebrow">⚡ MANGA / MANHWA → PDF ⚡</div>
       <div class="hero-row">
-        <div class="mascot mascot-left" aria-hidden="true">
-          <svg viewBox="0 0 180 180" class="chibi bob">
-            <defs>
-              <linearGradient id="hair1" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="#8b5cff"/><stop offset="100%" stop-color="#4b2fb8"/>
-              </linearGradient>
-            </defs>
-            <g class="blink">
-              <ellipse cx="90" cy="98" rx="52" ry="50" fill="#ffe2c8"/>
-              <path d="M40 88 C40 40 60 28 90 28 C120 28 140 40 140 88 C135 70 120 60 90 58 C60 60 45 70 40 88Z" fill="url(#hair1)"/>
-              <path d="M38 92 C30 70 45 35 90 30 C135 35 150 70 142 95 L132 82 C125 65 110 58 90 58 C70 58 55 65 48 82Z" fill="url(#hair1)"/>
-              <circle cx="52" cy="90" r="10" fill="url(#hair1)"/>
-              <circle cx="128" cy="90" r="10" fill="url(#hair1)"/>
-              <circle cx="72" cy="98" r="6" fill="#2b2340"/><circle cx="108" cy="98" r="6" fill="#2b2340"/>
-              <circle cx="74" cy="96" r="2.2" fill="#fff"/><circle cx="110" cy="96" r="2.2" fill="#fff"/>
-              <path d="M64 90 Q72 84 80 90" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-              <path d="M100 90 Q108 84 116 90" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-              <circle cx="62" cy="112" r="6" fill="#ffb3c7" opacity=".7"/>
-              <circle cx="118" cy="112" r="6" fill="#ffb3c7" opacity=".7"/>
-              <path d="M82 118 Q90 126 98 118" stroke="#d45b7a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-              <path d="M58 145 L90 158 L122 145 L130 180 L50 180 Z" fill="#ff3d8b"/>
-              <path d="M82 145 L90 160 L98 145" fill="#ffd23f"/>
-            </g>
-          </svg>
-          <div class="speech">let's go!</div>
+        <div class="mascot mascot-left">
+          <button id="kittyMascotLeft" class="mascot-kitty" type="button" aria-label="Demonic kitty mascot waving hello — tap to make it laugh">
+            <svg viewBox="0 0 520 540" class="kitty-svg" aria-hidden="true" focusable="false">
+              <g transform="translate(520 0) scale(-1 1)">
+                <defs>
+                  <linearGradient id="wingGradL" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#767892"/>
+                    <stop offset="20%" stop-color="#343544"/>
+                    <stop offset="55%" stop-color="#15151d"/>
+                    <stop offset="100%" stop-color="#060609"/>
+                  </linearGradient>
+                  <linearGradient id="hornGradL" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0%" stop-color="#08080d"/>
+                    <stop offset="55%" stop-color="#1c1c27"/>
+                    <stop offset="100%" stop-color="#4a4b61"/>
+                  </linearGradient>
+                  <linearGradient id="bodyGradL" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="70%" stop-color="#f4f0ff"/>
+                    <stop offset="100%" stop-color="#ddd4ef"/>
+                  </linearGradient>
+                  <linearGradient id="headGradL" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="68%" stop-color="#f6f2ff"/>
+                    <stop offset="100%" stop-color="#e2d9f4"/>
+                  </linearGradient>
+                  <linearGradient id="bellyGradL" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#ebe4fa"/>
+                  </linearGradient>
+                  <radialGradient id="eyeGradL" cx="45%" cy="35%" r="75%">
+                    <stop offset="0%" stop-color="#fff8e3"/>
+                    <stop offset="55%" stop-color="#ffe6b4"/>
+                    <stop offset="100%" stop-color="#f3bf73"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- little sparkling accents -->
+                <g fill="#ffe27a" stroke="#2b1b4d" stroke-width="4" stroke-linejoin="round">
+                  <path d="M448 118 L456 138 L476 146 L456 154 L448 174 L440 154 L420 146 L440 138 Z"/>
+                  <path d="M86 132 L91 145 L104 150 L91 155 L86 168 L81 155 L68 150 L81 145 Z" fill="#ff8fc4"/>
+                </g>
+                <g fill="#fff3c4">
+                  <circle cx="470" cy="214" r="5"/>
+                  <circle cx="58" cy="216" r="4"/>
+                  <circle cx="486" cy="428" r="5" fill="#ff9aca"/>
+                  <circle cx="36" cy="410" r="4" fill="#ff9aca"/>
+                </g>
+
+                <!-- fluffy white tail -->
+                <g fill="none" stroke-linecap="round">
+                  <path d="M378 436 C440 456 492 418 482 366 C475 332 440 326 430 348 C423 364 438 376 453 365" stroke="#241540" stroke-width="34"/>
+                  <path d="M378 436 C440 456 492 418 482 366 C475 332 440 326 430 348 C423 364 438 376 453 365" stroke="#faf7ff" stroke-width="19"/>
+                  <path d="M402 437 C444 446 473 424 474 392" stroke="#d9d0ee" stroke-width="6" opacity=".65"/>
+                </g>
+
+                <!-- shiny black bat wings -->
+                <g>
+                  <g class="kitty-wing-left">
+                  <path d="M195 332 C160 294 114 252 42 208 C57 242 45 271 22 285 C55 299 65 331 58 361 C93 353 117 367 131 395 C149 367 171 347 195 332 Z" fill="url(#wingGradL)" stroke="#0d0a16" stroke-width="9" stroke-linejoin="round"/>
+                  <path d="M186 326 L42 208 M184 327 L22 285 M183 329 L58 361 M184 331 L131 395" stroke="#c8c9e2" stroke-width="4" stroke-linecap="round" opacity=".32"/>
+                  <path d="M181 317 C146 283 100 246 50 215" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".74"/>
+                  <path d="M152 299 C130 279 106 260 82 241" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+                  <circle cx="70" cy="228" r="5" fill="#ffffff" opacity=".85"/>
+                  </g>
+                  <g transform="translate(520 0) scale(-1 1)">
+                    <g class="kitty-wing-right">
+                    <path d="M195 332 C160 294 114 252 42 208 C57 242 45 271 22 285 C55 299 65 331 58 361 C93 353 117 367 131 395 C149 367 171 347 195 332 Z" fill="url(#wingGradL)" stroke="#0d0a16" stroke-width="9" stroke-linejoin="round"/>
+                    <path d="M186 326 L42 208 M184 327 L22 285 M183 329 L58 361 M184 331 L131 395" stroke="#c8c9e2" stroke-width="4" stroke-linecap="round" opacity=".32"/>
+                    <path d="M181 317 C146 283 100 246 50 215" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".74"/>
+                    <path d="M152 299 C130 279 106 260 82 241" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+                    <circle cx="70" cy="228" r="5" fill="#ffffff" opacity=".85"/>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- chubby white body -->
+                <g>
+                  <path d="M260 268 C336 268 396 314 398 380 C400 446 346 492 260 492 C174 492 120 446 122 380 C124 314 184 268 260 268 Z" fill="url(#bodyGradL)" stroke="#241540" stroke-width="9" stroke-linejoin="round"/>
+                  <ellipse cx="260" cy="398" rx="102" ry="78" fill="url(#bellyGradL)" opacity=".95"/>
+                  <!-- soft fur shading -->
+                  <path d="M150 410 C160 448 190 472 226 482" fill="none" stroke="#cdc2e8" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+                  <path d="M370 410 C360 448 330 472 294 482" fill="none" stroke="#cdc2e8" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+                  <!-- soft tummy fluff -->
+                  <path d="M206 448 Q222 462 238 452 Q250 466 262 452 Q274 466 286 452 Q302 462 318 448" fill="none" stroke="#cdc2e8" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+                  <!-- feet -->
+                  <g fill="#f7f3ff" stroke="#241540" stroke-width="8" stroke-linejoin="round">
+                    <path d="M162 462 C176 440 222 440 238 462 C248 486 228 506 200 506 C172 506 148 488 162 462 Z"/>
+                    <path d="M358 462 C344 440 298 440 282 462 C272 486 292 506 320 506 C348 506 372 488 358 462 Z"/>
+                  </g>
+                  <g stroke="#241540" stroke-width="4" stroke-linecap="round" opacity=".75">
+                    <path d="M186 484 L186 498 M204 482 L204 500 M324 482 L324 500 M342 484 L342 498"/>
+                  </g>
+                  <!-- fluffy chest bib -->
+                  <path d="M224 346 Q238 378 260 356 Q282 378 298 346 Q320 372 300 394 Q280 414 260 396 Q240 414 220 394 Q198 372 224 346 Z" fill="#ffffff" stroke="#241540" stroke-width="7" stroke-linejoin="round"/>
+                  <path d="M230 372 Q246 388 260 378 Q274 388 290 372" fill="none" stroke="#cfc4ea" stroke-width="4" stroke-linecap="round"/>
+                  <!-- little white paw resting on belly (other paw waves above) -->
+                  <g fill="#f7f3ff" stroke="#241540" stroke-width="8">
+                    <ellipse cx="330" cy="424" rx="33" ry="24" transform="rotate(-18 330 424)"/>
+                  </g>
+                  <g fill="none" stroke="#241540" stroke-width="4" stroke-linecap="round" opacity=".75">
+                    <path d="M342 432 L346 444 M326 434 L328 448"/>
+                  </g>
+                </g>
+
+                <!-- raised waving paw with cute pink toe beans -->
+                <g class="kitty-paw-wave">
+                  <path d="M170 370 C142 352 110 326 84 300" fill="none" stroke="#241540" stroke-width="42" stroke-linecap="round"/>
+                  <path d="M170 370 C142 352 110 326 84 300" fill="none" stroke="#f7f3ff" stroke-width="27" stroke-linecap="round"/>
+                  <g transform="rotate(-22 72 284)">
+                    <ellipse cx="72" cy="284" rx="34" ry="29" fill="#f7f3ff" stroke="#241540" stroke-width="8"/>
+                    <ellipse cx="72" cy="295" rx="12" ry="9" fill="#ff8fc4" opacity=".92"/>
+                    <circle cx="53" cy="279" r="5" fill="#ff8fc4" opacity=".92"/>
+                    <circle cx="67" cy="270" r="5" fill="#ff8fc4" opacity=".92"/>
+                    <circle cx="81" cy="276" r="5" fill="#ff8fc4" opacity=".92"/>
+                  </g>
+                </g>
+                <g class="kitty-paw-arcs" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".95">
+                  <path d="M42 252 Q28 268 34 288"/>
+                  <path d="M24 262 Q12 276 18 294"/>
+                </g>
+
+                <!-- white head -->
+                <g>
+                  <!-- ears -->
+                  <path d="M148 122 C126 86 108 54 103 34 C133 43 176 63 212 84 Z" fill="#f8f5ff" stroke="#241540" stroke-width="9" stroke-linejoin="round"/>
+                  <path d="M143 106 C130 82 121 64 118 53 C137 60 161 73 182 86 Z" fill="#ff8cc2"/>
+                  <g transform="translate(520 0) scale(-1 1)">
+                    <path d="M148 122 C126 86 108 54 103 34 C133 43 176 63 212 84 Z" fill="#f8f5ff" stroke="#241540" stroke-width="9" stroke-linejoin="round"/>
+                    <path d="M143 106 C130 82 121 64 118 53 C137 60 161 73 182 86 Z" fill="#ff8cc2"/>
+                  </g>
+
+                  <!-- shiny little black horns -->
+                  <g fill="url(#hornGradL)" stroke="#0d0a16" stroke-width="7" stroke-linejoin="round">
+                    <path d="M184 92 C162 72 154 42 170 18 C188 38 208 54 230 62 C212 70 196 80 184 92 Z"/>
+                    <path d="M336 92 C358 72 366 42 350 18 C332 38 312 54 290 62 C308 70 324 80 336 92 Z"/>
+                  </g>
+                  <path d="M178 78 C168 62 166 46 172 32" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+                  <path d="M342 78 C352 62 354 46 348 32" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+                  <circle cx="176" cy="43" r="3.5" fill="#ffffff" opacity=".9"/>
+                  <circle cx="344" cy="43" r="3.5" fill="#ffffff" opacity=".9"/>
+
+                  <!-- fluffy cheeks / head shape -->
+                  <path d="M260 64 C344 64 396 122 400 198 L430 212 L402 232 L434 254 L402 270 L418 298 L376 300 C344 334 306 346 260 346 C214 346 176 334 144 300 L102 298 L118 270 L86 254 L118 232 L90 212 L120 198 C124 122 176 64 260 64 Z" fill="url(#headGradL)" stroke="#241540" stroke-width="9" stroke-linejoin="round"/>
+                  <!-- cheek fur shading -->
+                  <path d="M138 288 C158 314 178 324 202 332" fill="none" stroke="#cfc4ea" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+                  <path d="M382 288 C362 314 342 324 318 332" fill="none" stroke="#cfc4ea" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+                  <!-- forehead tuft -->
+                  <path d="M242 72 C246 44 262 34 282 42 C268 50 264 62 270 76 Z" fill="#f8f5ff" stroke="#241540" stroke-width="7" stroke-linejoin="round"/>
+
+                  <!-- eyes: one big warm beige eye + a cute happy wink -->
+                  <g class="kitty-eyes">
+                    <path d="M160 218 Q194 176 228 218" fill="none" stroke="#241540" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M158 214 L144 204 M166 203 L155 190" fill="none" stroke="#241540" stroke-width="6" stroke-linecap="round"/>
+
+                    <ellipse cx="326" cy="212" rx="42" ry="50" fill="url(#eyeGradL)" stroke="#241540" stroke-width="8"/>
+                    <ellipse cx="317" cy="218" rx="23" ry="31" fill="#2a174d"/>
+                    <circle cx="299" cy="196" r="12" fill="#ffffff"/>
+                    <circle cx="328" cy="236" r="6" fill="#ffffff" opacity=".85"/>
+                    <circle cx="328" cy="204" r="4" fill="#ffb8d8" opacity=".9"/>
+                    <path d="M290 190 Q326 172 362 190" fill="none" stroke="#241540" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+                  </g>
+
+                  <!-- happy tears at outer eye corners -->
+                  <g class="kitty-tears" fill="#a9e9ff" stroke="#241540" stroke-width="4">
+                    <path d="M140 242 C132 252 130 262 138 268 C146 262 148 252 140 242 Z"/>
+                    <path d="M380 242 C388 252 390 262 382 268 C374 262 372 252 380 242 Z"/>
+                  </g>
+
+                  <!-- extra rosy blush cheeks -->
+                  <ellipse cx="146" cy="268" rx="31" ry="17" fill="#ff6fae" opacity=".86"/>
+                  <ellipse cx="374" cy="268" rx="31" ry="17" fill="#ff6fae" opacity=".86"/>
+                  <path d="M132 262 L128 270 M142 261 L138 269 M360 262 L356 270 M370 261 L366 269" fill="none" stroke="#ff3d8b" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+
+                  <!-- nose -->
+                  <path d="M251 242 Q260 236 269 242 Q266 253 260 256 Q254 253 251 242 Z" fill="#ff7fb5" stroke="#241540" stroke-width="5" stroke-linejoin="round"/>
+
+                  <!-- laughing mouth with tiny vampire fangs -->
+                  <g class="kitty-mouth">
+                  <path d="M224 264 Q260 278 296 264 Q304 316 260 334 Q216 316 224 264 Z" fill="#3a0f2e" stroke="#241540" stroke-width="7" stroke-linejoin="round"/>
+                  <path d="M234 310 Q260 290 286 310 Q276 330 260 330 Q244 330 234 310 Z" fill="#ff6fa5"/>
+                  <path d="M246 319 Q260 309 274 319 Q268 328 260 328 Q252 328 246 319 Z" fill="#ff9bc2" opacity=".85"/>
+                  <!-- two tiny vampire fangs -->
+                  <path d="M232 267 L245 265 L240 287 Z" fill="#ffffff" stroke="#241540" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M288 267 L275 265 L280 287 Z" fill="#ffffff" stroke="#241540" stroke-width="4" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- whiskers -->
+                  <g fill="none" stroke="#241540" stroke-width="4" stroke-linecap="round" opacity=".65">
+                    <path d="M112 262 L84 254 M112 276 L82 280 M408 262 L436 254 M408 276 L438 280"/>
+                  </g>
+
+                  <!-- laugh motion arcs -->
+                  <g fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" opacity=".95">
+                    <path d="M176 300 Q166 312 176 324"/>
+                    <path d="M344 300 Q354 312 344 324"/>
+                  </g>
+                </g>
+              </g>
+              <g transform="translate(388 84) rotate(12)">
+                <g class="kitty-heart">
+                  <path d="M0 9 C-5 -3 -22 0 -22 14 C-22 28 -4 38 0 46 C4 38 22 28 22 14 C22 0 5 -3 0 9 Z" fill="#ff8fc4" stroke="#2b1b4d" stroke-width="5" stroke-linejoin="round"/>
+                  <path d="M-12 14 C-12 8 -6 6 -2 9" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+                </g>
+              </g>
+            </svg>
+            <span id="kittySpeechLeft" class="speech right" aria-live="polite">hiya!</span>
+          </button>
         </div>
 
         <div class="hero-title">
@@ -5151,6 +5334,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=4"></script>
+  <script src="/app.js?v=5"></script>
 </body>
 </html>

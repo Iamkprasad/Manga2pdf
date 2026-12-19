@@ -1250,41 +1250,43 @@ $('preview').addEventListener('keydown', e => {
 });
 
 (() => {
-  const kitty = $('kittyMascot');
-  if (!kitty) return;
-  const speech = $('kittySpeech');
-  const words = ['hehe~', 'haha!', 'HAHAHA!', 'AHAHAHA!', 'HA HA HA!!'];
-  const pops = ['hehe', 'ha!', 'HA!', 'HAHA!', 'HA HA!'];
-  let level = 0;
-  let stopTimer = null;
-  let decayTimer = null;
-  kitty.addEventListener('click', () => {
-    level = Math.min(words.length - 1, level + 1);
-    if (speech) speech.textContent = words[level];
-    kitty.classList.remove('laughing');
-    void kitty.offsetWidth;
-    kitty.classList.add('laughing');
-    for (let i = 0; i < level + 1; i++) {
-      const pop = document.createElement('span');
-      pop.className = 'laugh-pop';
-      pop.setAttribute('aria-hidden', 'true');
-      pop.textContent = pops[Math.min(level, pops.length - 1)];
-      pop.style.left = (26 + Math.random() * 48) + '%';
-      pop.style.top = (18 + Math.random() * 28) + '%';
-      pop.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 96) + 'px');
-      pop.style.setProperty('--dy', -(38 + Math.random() * 48) + 'px');
-      pop.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 36) + 'deg');
-      pop.style.animationDelay = (i * 65) + 'ms';
-      kitty.appendChild(pop);
-      setTimeout(() => pop.remove(), 900 + i * 65);
-    }
-    clearTimeout(stopTimer);
-    clearTimeout(decayTimer);
-    stopTimer = setTimeout(() => kitty.classList.remove('laughing'), 900 + level * 260);
-    decayTimer = setTimeout(() => {
-      level = 0;
-      if (speech) speech.textContent = 'tap me!';
-    }, 2600);
+  const setups = [
+    { kitty: $('kittyMascot'), speech: $('kittySpeech'), words: ['hehe~', 'haha!', 'HAHAHA!', 'AHAHAHA!', 'HA HA HA!!'], pops: ['hehe', 'ha!', 'HA!', 'HAHA!', 'HA HA!'], idle: 'tap me!' },
+    { kitty: $('kittyMascotLeft'), speech: $('kittySpeechLeft'), words: ['hehe~', 'hihi!', 'HAHAHA!', 'AHAHAHA!', 'HA HA HA!!'], pops: ['hehe', 'hi!', 'HIHI!', 'HAHA!', 'HA HA!'], idle: 'hiya!' },
+  ];
+  setups.forEach(({ kitty, speech, words, pops, idle }) => {
+    if (!kitty) return;
+    let level = 0;
+    let stopTimer = null;
+    let decayTimer = null;
+    kitty.addEventListener('click', () => {
+      level = Math.min(words.length - 1, level + 1);
+      if (speech) speech.textContent = words[level];
+      kitty.classList.remove('laughing');
+      void kitty.offsetWidth;
+      kitty.classList.add('laughing');
+      for (let i = 0; i < level + 1; i++) {
+        const pop = document.createElement('span');
+        pop.className = 'laugh-pop';
+        pop.setAttribute('aria-hidden', 'true');
+        pop.textContent = pops[Math.min(level, pops.length - 1)];
+        pop.style.left = (26 + Math.random() * 48) + '%';
+        pop.style.top = (18 + Math.random() * 28) + '%';
+        pop.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 96) + 'px');
+        pop.style.setProperty('--dy', -(38 + Math.random() * 48) + 'px');
+        pop.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 36) + 'deg');
+        pop.style.animationDelay = (i * 65) + 'ms';
+        kitty.appendChild(pop);
+        setTimeout(() => pop.remove(), 900 + i * 65);
+      }
+      clearTimeout(stopTimer);
+      clearTimeout(decayTimer);
+      stopTimer = setTimeout(() => kitty.classList.remove('laughing'), 900 + level * 260);
+      decayTimer = setTimeout(() => {
+        level = 0;
+        if (speech) speech.textContent = idle;
+      }, 2600);
+    });
   });
 })();
 
