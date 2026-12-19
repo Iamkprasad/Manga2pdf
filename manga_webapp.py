@@ -31,6 +31,8 @@ def get(url, session, referer=None):
     return r
 
 def chapter_num(url):
+    m = re.search(r'[?&]num=([0-9]+(?:[.\-][0-9]+)?)', url, re.I)
+    if m: return m.group(1)
     m = re.search(r'chapter[-=/]([0-9]+(?:[.\-][0-9]+)?)', url, re.I)
     return m.group(1) if m else None
 
@@ -110,7 +112,74 @@ def list_chapters(series_url, session):
     title, out, _ = parse_series(series_url, html)
     return title, out
 
+def _mangadex_id(url):
+    m = re.search(r'mangadex\.org/title/([a-f0-9-]+)', url, re.I)
+    return m.group(1) if m else None
+
+def _mangadex_chapter_id(url):
+    m = re.search(r'mangadex\.org/chapter/([a-f0-9-]+)', url, re.I)
+    return m.group(1) if m else None
+
+def _mangadex_series_info(md_id, session):
+    mdh = {'User-Agent': 'Manga2PDF/1.0'}
+    r = session.get(f'https://api.mangadex.org/manga/{md_id}', params={'includes[]': 'cover_art'}, headers=mdh, timeout=30)
+    r.raise_for_status()
+    data = r.json().get('data', {}).get('attributes', {})
+    titles = data.get('title', {})
+    title = titles.get('en') or next(iter(titles.values()), 'MangaDex Series')
+    cover = ''
+    for rel in r.json().get('data', {}).get('relationships', []):
+        if rel.get('type') == 'cover_art':
+            fn = rel.get('attributes', {}).get('fileName')
+            if fn:
+                cover = f'https://uploads.mangadex.org/covers/{md_id}/{fn}.256.jpg'
+            break
+    chapters = []
+    offset = 0
+    while True:
+        rr = session.get(f'https://api.mangadex.org/manga/{md_id}/feed', params={
+            'translatedLanguage[]': 'en', 'order[chapter]': 'asc', 'limit': 500, 'offset': offset,
+            'contentRating[]': ['safe','suggestive','erotica','pornographic'],
+        }, headers=mdh, timeout=30)
+        rr.raise_for_status()
+        payload = rr.json()
+        items = payload.get('data', [])
+        for it in items:
+            attrs = it.get('attributes', {})
+            if attrs.get('externalUrl'): continue
+            cid = it.get('id')
+            num = (attrs.get('chapter') or '').strip()
+            if not cid: continue
+            name_num = num or '0'
+            url = f'https://mangadex.org/chapter/{cid}?num={quote(name_num, safe=".-")}'
+            chapters.append({'url': url, 'name': chapter_name(url), 'number': num})
+        total = payload.get('total', 0)
+        offset += len(items)
+        if not items or offset >= total:
+            break
+    seen = set(); out = []
+    for c in chapters:
+        k = c['number'] or c['url']
+        if k in seen: continue
+        seen.add(k); out.append(c)
+    return {'title': title, 'cover': cover, 'chapters': out}
+
+def _mangadex_chapter_images(cid, session):
+    r = session.get(f'https://api.mangadex.org/at-home/server/{cid}', headers={'User-Agent': 'Manga2PDF/1.0'}, timeout=30)
+    r.raise_for_status()
+    d = r.json()
+    base = d.get('baseUrl', '').rstrip('/')
+    ch = d.get('chapter', {})
+    h = ch.get('hash', '')
+    data = ch.get('data', [])
+    if not base or not h or not data:
+        return []
+    return [f'{base}/data/{h}/{fn}' for fn in data]
+
 def get_series_info(series_url, session):
+    md = _mangadex_id(series_url)
+    if md:
+        return _mangadex_series_info(md, session)
     html = get(series_url, session).text
     title, out, cover = parse_series(series_url, html)
     return {
@@ -205,6 +274,9 @@ def build_library():
     return items
 
 def chapter_images(url, session):
+    md = _mangadex_chapter_id(url)
+    if md:
+        return _mangadex_chapter_images(md, session)
     html = get(url, session).text
     tags = re.findall(r'<img[^>]+>', html, re.I)
     # trust explicit reader-page markers so site chrome images are ignored

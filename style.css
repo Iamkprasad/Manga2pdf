@@ -203,38 +203,41 @@ pre{margin:0;background:#0a0719;color:#9ff5c7;border:3px solid var(--ink);border
 .pdf-actions{display:flex;gap:6px;flex-wrap:wrap}
 .empty-stash{grid-column:1/-1;padding:26px 14px;text-align:center;color:var(--muted);font-weight:700;font-size:13px;background:#120d2b;border:2px dashed #3a2f68;border-radius:12px}
 
-/* ---------- SAMPLES ---------- */
-.samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:4px}
+/* ---------- SAMPLES / SHELVES ---------- */
+.shelf{margin-top:18px}
+.shelf:first-of-type{margin-top:6px}
+.shelf-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px}
+.shelf-title{margin:0;font-size:18px;font-weight:900;color:#fff;letter-spacing:.2px}
+.shelf-count{font-size:11px;font-weight:800;color:var(--muted)}
+.shelf-row{
+  display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 4px 10px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+}
+.shelf-row::-webkit-scrollbar{height:8px}
+.shelf-row::-webkit-scrollbar-thumb{background:#3a2f68;border-radius:999px}
+.shelf-row::-webkit-scrollbar-track{background:#120d2b;border-radius:999px}
 .sample-card{
-  display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;cursor:pointer;font-family:inherit;overflow:hidden;
-  background:linear-gradient(180deg,#241a4e,#181137);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--hard);
-  transition:transform .15s, box-shadow .15s;
+  flex:0 0 168px;width:168px;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;cursor:pointer;font-family:inherit;overflow:hidden;
+  background:linear-gradient(180deg,#241a4e,#181137);border:2px solid #2e245f;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);
+  transition:transform .15s, box-shadow .15s, border-color .15s;scroll-snap-align:start;
 }
-.sample-card:nth-child(odd){transform:rotate(-.4deg)}
-.sample-card:nth-child(even){transform:rotate(.4deg)}
-.sample-card:hover{transform:translate(-2px,-4px) rotate(0deg);box-shadow:6px 7px 0 var(--ink)}
-.sample-card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.sample-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.35);border-color:#6d5bd6}
+.sample-card:active{transform:translateY(0)}
 .sample-cover{
-  position:relative;width:100%;aspect-ratio:3/4;border-bottom:3px solid var(--ink);
-  overflow:hidden;background:linear-gradient(160deg,#8b5cff,#ff3d8b);
+  position:relative;width:100%;aspect-ratio:2/3;flex:none;border-bottom:2px solid #2e245f;
+  overflow:hidden;background:linear-gradient(160deg,#3a2d72,#1a1338);
 }
-.sample-card[data-theme="pink"] .sample-cover{background:linear-gradient(160deg,#ff9bc4,#ff3d8b)}
-.sample-card[data-theme="violet"] .sample-cover{background:linear-gradient(160deg,#c4b5fd,#7c5cff)}
-.sample-card[data-theme="cyan"] .sample-cover{background:linear-gradient(160deg,#a5f3fc,#06b6d4)}
-.sample-card[data-theme="gold"] .sample-cover{background:linear-gradient(160deg,#fde68a,#ffd23f)}
-.sample-card[data-theme="mint"] .sample-cover{background:linear-gradient(160deg,#bbf7d0,#3ddc97)}
-.sample-card[data-theme="orange"] .sample-cover{background:linear-gradient(160deg,#fed7aa,#fb923c)}
-.sample-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sample-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .sample-poster-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:42px}
-.sample-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:10px 10px 12px}
+.sample-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:10px 10px 12px;flex:1}
 .sample-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.sample-tag{display:inline-block;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 7px;border-radius:999px;border:2px solid var(--ink);color:var(--ink)}
-.sample-tag.manhwa{background:var(--pink);color:#fff}
-.sample-tag.manga{background:var(--cyan);color:var(--ink)}
-.sample-source{font-size:9px;font-weight:900;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
-.sample-name{font-weight:900;color:#fff;font-size:14px;line-height:1.2}
+.sample-tag{display:inline-block;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 7px;border-radius:999px;border:1px solid #3a2f68;color:var(--ink)}
+.sample-tag.manhwa{background:var(--pink);color:#fff;border-color:transparent}
+.sample-tag.manga{background:var(--cyan);color:var(--ink);border-color:transparent}
+.sample-source{font-size:9px;font-weight:800;letter-spacing:.4px;color:#a89ed0;text-transform:uppercase}
+.sample-name{font-weight:900;color:#fff;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sample-card:hover .sample-name{color:var(--yellow)}
-.sample-desc{font-size:10.5px;font-weight:700;color:#cfc6ef;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sample-desc{font-size:10.5px;font-weight:600;color:#bdb5dc;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sample-site{display:none}
 
 .footer{text-align:center;color:#a79ed0;font-size:12px;font-weight:700;margin-top:10px;padding:12px}
