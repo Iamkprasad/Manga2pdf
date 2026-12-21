@@ -23,6 +23,7 @@ document.querySelectorAll('.sample-card[data-url]').forEach(btn => {
   if (!url) return;
   const nameEl = btn.querySelector('.sample-name');
   const title = nameEl ? nameEl.textContent.trim() : '';
+  const alias = btn.dataset.alias || '';
   const desc = btn.dataset.desc || '';
   const rating = btn.dataset.rating || '';
   const tagEl = btn.querySelector('.sample-tag');
@@ -32,13 +33,14 @@ document.querySelectorAll('.sample-card[data-url]').forEach(btn => {
   const cur = CATALOG.get(url);
   if (!cur) {
     CATALOG.set(url, {
-      title, desc, rating, names: new Set(title ? [title] : []),
+      title, desc, rating, names: new Set([title, alias].filter(Boolean)),
       tag: tagEl ? tagEl.textContent.trim().toLowerCase() : '',
       source: sourceEl ? sourceEl.textContent.trim() : '',
       cover
     });
   } else {
     if (title) cur.names.add(title);
+    if (alias) cur.names.add(alias);
     if (!cur.desc && desc) cur.desc = desc;
     if (!cur.rating && rating) cur.rating = rating;
     if (!cur.tag && tagEl) cur.tag = tagEl.textContent.trim().toLowerCase();
