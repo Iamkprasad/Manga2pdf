@@ -232,10 +232,94 @@ def _mangadex_chapter_images(cid, session):
         return []
     return [f'{base}/data/{h}/{fn}' for fn in data]
 
+def _weebcentral_id(url):
+    m = re.search(r'weebcentral\.com/series/([A-Za-z0-9]+)', url, re.I)
+    return m.group(1) if m else None
+
+def _weebcentral_chapter_id(url):
+    m = re.search(r'weebcentral\.com/chapters/([A-Za-z0-9]+)', url, re.I)
+    return m.group(1) if m else None
+
+def _weebcentral_series_info(series_url, wc_id, session):
+    r = get(series_url, session)
+    html = r.text
+    mh = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.I | re.S)
+    title = unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', mh.group(1))).strip()) if mh else 'WeebCentral Series'
+    cover = page_cover(html, series_url)
+    description = page_description(html)
+    rc = get(f'https://weebcentral.com/series/{wc_id}/full-chapter-list', session)
+    chapters = []
+    seen = set()
+    for href, body in re.findall(r'<a[^>]+href=["\']([^"\']*?/chapters/[^"\']+)["\'][^>]*>(.*?)</a>', rc.text, re.I | re.S):
+        cm = re.search(r'/chapters/([A-Za-z0-9]+)', href)
+        if not cm:
+            continue
+        cid = cm.group(1)
+        if cid in seen:
+            continue
+        seen.add(cid)
+        label = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', body)).strip()
+        nm = re.search(r'(?:chapter|episode|ep\.?|ch\.?)\s*([0-9]+(?:[.\-][0-9]+)?)', label, re.I)
+        if not nm:
+            nm = re.search(r'\b([0-9]+(?:\.[0-9]+)?)\b', label)
+        num = nm.group(1) if nm else ''
+        ch_url = f'https://weebcentral.com/chapters/{cid}' + (f'?num={quote(num, safe=".-")}' if num else '')
+        chapters.append({'url': ch_url, 'name': chapter_name(ch_url) if num else (label or cid), 'number': num})
+    chapters.sort(key=lambda c: chapter_key(c['url']))
+    return {'title': title, 'cover': cover, 'description': description, 'chapters': chapters}
+
+def _weebcentral_chapter_images(cid, session):
+    r = get(f'https://weebcentral.com/chapters/{cid}/images?is_prev=False&current_page=1&reading_style=long_strip', session)
+    out = []
+    seen = set()
+    for tag in re.findall(r'<img\b[^>]*>', r.text, re.I):
+        mm = re.search(r'(?:^|\s)src=["\'](https?://[^"\']+)["\']', tag, re.I)
+        if not mm:
+            continue
+        src = mm.group(1)
+        if '/static/' in src or src.lower().endswith('.svg') or src in seen:
+            continue
+        seen.add(src)
+        out.append(src)
+    return out
+
+def _mgeko_slug(url):
+    m = re.search(r'mgeko\.cc/manga/([^/?#]+)', url, re.I)
+    return m.group(1) if m else None
+
+def _mgeko_series_info(series_url, slug, session):
+    r = get(series_url, session)
+    html = r.text
+    mh = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.I | re.S)
+    title = unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', mh.group(1))).strip()) if mh else slug.replace('-', ' ').title()
+    cover = page_cover(html, series_url)
+    description = page_description(html)
+    rc = get(f'https://www.mgeko.cc/manga/{slug}/all-chapters/', session)
+    links = []
+    seen = set()
+    for href in re.findall(r'href=["\']([^"\']*?/reader/en/[^"\']+)["\']', rc.text, re.I):
+        u = urljoin('https://www.mgeko.cc', href.split('#')[0])
+        if u not in seen:
+            seen.add(u)
+            links.append(u)
+    links.sort(key=chapter_key)
+    return {
+        'title': title,
+        'cover': cover,
+        'description': description,
+        'chapters': [{'url': u, 'name': chapter_name(u), 'number': chapter_num(u) or ''} for u in links],
+    }
+
 def get_series_info(series_url, session):
     md = _mangadex_id(series_url)
     if md:
         return _mangadex_series_info(md, session)
+    wc = _weebcentral_id(series_url)
+    if wc:
+        return _weebcentral_series_info(series_url, wc, session)
+    mg = _mgeko_slug(series_url)
+    if mg:
+        return _mgeko_series_info(series_url, mg, session)
     r = get(series_url, session)
     req_path = urlparse(series_url).path.rstrip('/') or '/'
     fin_path = urlparse(r.url).path.rstrip('/') or '/'
@@ -338,6 +422,9 @@ def chapter_images(url, session):
     md = _mangadex_chapter_id(url)
     if md:
         return _mangadex_chapter_images(md, session)
+    wc = _weebcentral_chapter_id(url)
+    if wc:
+        return _weebcentral_chapter_images(wc, session)
     html = get(url, session).text
     tags = re.findall(r'<img[^>]+>', html, re.I)
     # trust explicit reader-page markers so site chrome images are ignored
