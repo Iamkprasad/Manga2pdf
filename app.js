@@ -18,50 +18,199 @@ let jobState = { running: false, stopping: false };
 let sawRunning = false;
 
 const CATALOG = new Map();
-document.querySelectorAll('.sample-card[data-url]').forEach((btn, idx) => {
-  const url = btn.dataset.url || '';
-  if (!url) return;
-  const nameEl = btn.querySelector('.sample-name');
-  const title = nameEl ? nameEl.textContent.trim() : '';
-  const alias = btn.dataset.alias || '';
-  const desc = btn.dataset.desc || '';
-  const rating = btn.dataset.rating || '';
-  const rank = btn.dataset.idx !== undefined ? Number(btn.dataset.idx) : idx;
-  const tagEl = btn.querySelector('.sample-tag');
-  const sourceEl = btn.querySelector('.sample-source');
-  const img = btn.querySelector('.sample-poster');
-  const cover = img ? (img.dataset.src || img.getAttribute('src') || '') : '';
-  const cur = CATALOG.get(url);
-  if (!cur) {
-    CATALOG.set(url, {
-      title, desc, rating, rank, names: new Set([title, alias].filter(Boolean)),
-      tag: tagEl ? tagEl.textContent.trim().toLowerCase() : '',
-      source: sourceEl ? sourceEl.textContent.trim() : '',
-      cover
-    });
-  } else {
-    if (title) cur.names.add(title);
-    if (alias) cur.names.add(alias);
-    if (!cur.desc && desc) cur.desc = desc;
-    if (!cur.rating && rating) cur.rating = rating;
-    if (!cur.tag && tagEl) cur.tag = tagEl.textContent.trim().toLowerCase();
-    if (!cur.source && sourceEl) cur.source = sourceEl.textContent.trim();
-    if (!cur.cover && cover) cur.cover = cover;
-  }
-});
-
 const normTitle = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const SEARCH_INDEX = [];
-CATALOG.forEach((info, url) => {
-  const names = Array.from(info.names).filter(Boolean);
-  const primary = (names[0] || 'Untitled').replace(/\s+Manhwa$/i, '');
-  const normNames = Array.from(new Set(names.map(normTitle).concat(normTitle(primary)).filter(Boolean)));
-  SEARCH_INDEX.push({
-    url, desc: info.desc || '', rating: info.rating || '', rank: info.rank || 0,
-    tag: info.tag || '', source: info.source || '', cover: info.cover || '',
-    title: primary, normPrimary: normTitle(primary), normNames, normAll: normNames.join(' ')
+let posterObserver = null;
+const SHELF_INITIAL = 12;
+const SHELF_STEP = 24;
+
+function observePoster(img) {
+  if (!img || !img.dataset.src) return;
+  if (posterObserver) posterObserver.observe(img);
+  else {
+    const src = img.dataset.src;
+    img.removeAttribute('data-src');
+    img.src = src;
+  }
+}
+
+function makeSampleCard(item) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'sample-card';
+  btn.dataset.url = item.u;
+  btn.dataset.desc = item.d || '';
+  btn.dataset.rating = item.r || '';
+
+  const coverWrap = document.createElement('span');
+  coverWrap.className = 'sample-cover';
+  coverWrap.setAttribute('aria-hidden', 'true');
+  if (item.c) {
+    const img = document.createElement('img');
+    img.className = 'sample-poster';
+    img.dataset.src = item.c;
+    img.alt = (item.t || '') + ' poster';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.onerror = () => img.remove();
+    coverWrap.appendChild(img);
+    observePoster(img);
+  }
+
+  const body = document.createElement('span');
+  body.className = 'sample-body';
+  const meta = document.createElement('span');
+  meta.className = 'sample-meta';
+  const tag = document.createElement('span');
+  tag.className = 'sample-tag ' + (item.g || 'manga');
+  tag.textContent = (item.g || 'manga').toUpperCase();
+  const src = document.createElement('span');
+  src.className = 'sample-source';
+  src.textContent = item.s || '';
+  meta.appendChild(tag);
+  meta.appendChild(src);
+
+  const name = document.createElement('span');
+  name.className = 'sample-name';
+  name.textContent = item.t || 'Untitled';
+  const desc = document.createElement('span');
+  desc.className = 'sample-desc';
+  desc.textContent = item.d || '';
+
+  body.appendChild(meta);
+  body.appendChild(name);
+  body.appendChild(desc);
+  btn.appendChild(coverWrap);
+  btn.appendChild(body);
+  return btn;
+}
+
+function renderTopPicks(shelves) {
+  const host = $('topPicksShelves');
+  if (!host) return;
+  host.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  shelves.forEach(sh => {
+    const shelf = document.createElement('div');
+    shelf.className = 'shelf';
+
+    const head = document.createElement('div');
+    head.className = 'shelf-head';
+    const h3 = document.createElement('h3');
+    h3.className = 'shelf-title';
+    h3.textContent = sh.title;
+    const cnt = document.createElement('span');
+    cnt.className = 'shelf-count';
+    cnt.textContent = `${sh.items.length} titles`;
+    head.appendChild(h3);
+    head.appendChild(cnt);
+
+    const row = document.createElement('div');
+    row.className = 'shelf-row';
+    let shown = 0;
+
+    const appendChunk = (count) => {
+      const next = sh.items.slice(shown, shown + count);
+      if (!next.length) return;
+      const oldMore = row.querySelector('.shelf-more-card');
+      if (oldMore) oldMore.remove();
+      const cf = document.createDocumentFragment();
+      next.forEach(item => cf.appendChild(makeSampleCard(item)));
+      row.appendChild(cf);
+      shown += next.length;
+      const left = sh.items.length - shown;
+      if (left > 0) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'shelf-more-card';
+        const s1 = document.createElement('span');
+        s1.textContent = `+${left}`;
+        const s2 = document.createElement('span');
+        s2.textContent = 'LOAD MORE';
+        more.appendChild(s1);
+        more.appendChild(s2);
+        more.addEventListener('click', () => appendChunk(SHELF_STEP));
+        row.appendChild(more);
+      }
+    };
+
+    appendChunk(SHELF_INITIAL);
+    row.addEventListener('scroll', () => {
+      if (shown >= sh.items.length) return;
+      if (row.scrollLeft + row.clientWidth >= row.scrollWidth - 280) {
+        appendChunk(SHELF_STEP);
+      }
+    }, { passive: true });
+
+    shelf.appendChild(head);
+    shelf.appendChild(row);
+    frag.appendChild(shelf);
   });
-});
+  host.appendChild(frag);
+}
+
+async function loadCatalog() {
+  try {
+    const res = await fetch('/catalog.json?v=1');
+    const data = await res.json();
+    const shelves = Array.isArray(data && data.shelves) ? data.shelves : [];
+    CATALOG.clear();
+    SEARCH_INDEX.length = 0;
+    let totalCards = 0;
+    shelves.forEach(sh => {
+      (sh.items || []).forEach(it => {
+        totalCards++;
+        const url = it.u || '';
+        if (!url) return;
+        const title = it.t || '';
+        const cur = CATALOG.get(url);
+        if (!cur) {
+          CATALOG.set(url, {
+            title, desc: it.d || '', rating: it.r || '', rank: it.i || 0,
+            names: new Set([title].filter(Boolean)),
+            tag: (it.g || 'manga').toLowerCase(),
+            source: it.s || '',
+            cover: it.c || ''
+          });
+        } else {
+          if (title) cur.names.add(title);
+          if (!cur.desc && it.d) cur.desc = it.d;
+          if (!cur.cover && it.c) cur.cover = it.c;
+        }
+      });
+    });
+    CATALOG.forEach((info, url) => {
+      const names = Array.from(info.names).filter(Boolean);
+      const primary = (names[0] || 'Untitled').replace(/\s+Manhwa$/i, '');
+      const normNames = Array.from(new Set(names.map(normTitle).concat(normTitle(primary)).filter(Boolean)));
+      SEARCH_INDEX.push({
+        url, desc: info.desc || '', rating: info.rating || '', rank: info.rank || 0,
+        tag: info.tag || '', source: info.source || '', cover: info.cover || '',
+        title: primary, normPrimary: normTitle(primary), normNames, normAll: normNames.join(' ')
+      });
+    });
+    renderTopPicks(shelves);
+    browseItemMap.clear();
+    SEARCH_INDEX.forEach(item => browseItemMap.set(item.url, item));
+    const srcSel = $('browseSource');
+    if (srcSel && srcSel.options.length <= 1) {
+      const sources = Array.from(new Set(SEARCH_INDEX.map(e => e.source).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+      sources.forEach(src => {
+        const opt = document.createElement('option');
+        opt.value = src;
+        opt.textContent = src;
+        srcSel.appendChild(opt);
+      });
+    }
+    const countEl = $('browseCount');
+    if (countEl) countEl.textContent = String(SEARCH_INDEX.length);
+    if (!$('tab-browse').classList.contains('hidden')) renderBrowse(true);
+    if ($('titleSearch') && $('titleSearch').value.trim()) renderSearchResults();
+  } catch (e) {
+    const host = $('topPicksShelves');
+    if (host) host.innerHTML = '<div class="browse-empty">Could not load catalog.</div>';
+  }
+}
 
 function hostOf(url) {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; }
@@ -1341,20 +1490,25 @@ $('selInvert').addEventListener('click', () => setSelectionFor((ch, isShown) => 
 $('pickShown').addEventListener('click', () => setSelectionFor((ch, isShown) => isShown));
 $('chapterFilter').addEventListener('input', applyFilter);
 
-document.querySelectorAll('.sample-card[data-url]').forEach(btn => btn.addEventListener('click', () => {
-  const url = btn.dataset.url || '';
-  const nameEl = btn.querySelector('.sample-name');
-  const srcEl = btn.querySelector('.sample-source');
-  const imgEl = btn.querySelector('.sample-poster');
-  loadPreview({
-    url,
-    title: nameEl ? nameEl.textContent.trim() : '',
-    desc: btn.dataset.desc || '',
-    rating: btn.dataset.rating || '',
-    source: srcEl ? srcEl.textContent.trim() : '',
-    cover: imgEl ? (imgEl.dataset.src || imgEl.getAttribute('src') || '') : ''
+const topShelvesHost = $('topPicksShelves');
+if (topShelvesHost) {
+  topShelvesHost.addEventListener('click', e => {
+    const btn = e.target.closest('.sample-card[data-url]');
+    if (!btn || !topShelvesHost.contains(btn)) return;
+    const url = btn.dataset.url || '';
+    const nameEl = btn.querySelector('.sample-name');
+    const srcEl = btn.querySelector('.sample-source');
+    const imgEl = btn.querySelector('.sample-poster');
+    loadPreview({
+      url,
+      title: nameEl ? nameEl.textContent.trim() : '',
+      desc: btn.dataset.desc || '',
+      rating: btn.dataset.rating || '',
+      source: srcEl ? srcEl.textContent.trim() : '',
+      cover: imgEl ? (imgEl.dataset.src || imgEl.getAttribute('src') || '') : ''
+    });
   });
-}));
+}
 
 /* ================= BROWSE TAB ================= */
 const browseState = { sort: 'trending', type: '', source: '', letter: '', query: '', limit: 36 };
@@ -1621,26 +1775,17 @@ $('preview').addEventListener('keydown', e => {
   });
 })();
 
-const lazyPosters = document.querySelectorAll('.sample-poster[data-src]');
-function loadPoster(img) {
-  const src = img.dataset.src;
-  if (!src) return;
-  img.removeAttribute('data-src');
-  img.src = src;
-}
-if (lazyPosters.length) {
-  if ('IntersectionObserver' in window) {
-    const posterObserver = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (!en.isIntersecting) return;
-        posterObserver.unobserve(en.target);
-        loadPoster(en.target);
-      });
-    }, { rootMargin: '300px 200px' });
-    lazyPosters.forEach(img => posterObserver.observe(img));
-  } else {
-    lazyPosters.forEach(loadPoster);
-  }
+if ('IntersectionObserver' in window) {
+  posterObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      posterObserver.unobserve(en.target);
+      const src = en.target.dataset.src;
+      if (!src) return;
+      en.target.removeAttribute('data-src');
+      en.target.src = src;
+    });
+  }, { rootMargin: '240px 160px' });
 }
 
 $('seriesClose').addEventListener('click', closeSeries);
@@ -1700,6 +1845,9 @@ document.addEventListener('keydown', e => {
   else if (e.key === '-') { e.preventDefault(); zoomReader(-1); }
 });
 
-setInterval(poll, 2000);
+setInterval(() => {
+  if (document.visibilityState === 'visible') poll();
+}, 2500);
 poll();
 loadLibrary();
+loadCatalog();

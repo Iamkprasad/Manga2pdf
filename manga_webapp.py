@@ -640,7 +640,7 @@ def static_file(name):
     path = os.path.join(ROOT, name)
     if not os.path.isfile(path):
         return None
-    ctype = {'html':'text/html; charset=utf-8','css':'text/css; charset=utf-8','js':'application/javascript; charset=utf-8'}.get(name.rsplit('.',1)[-1], 'application/octet-stream')
+    ctype = {'html':'text/html; charset=utf-8','css':'text/css; charset=utf-8','js':'application/javascript; charset=utf-8','json':'application/json; charset=utf-8'}.get(name.rsplit('.',1)[-1], 'application/octet-stream')
     return open(path,'rb').read(), ctype
 
 class Handler(BaseHTTPRequestHandler):
@@ -664,11 +664,12 @@ class Handler(BaseHTTPRequestHandler):
         p = urlparse(self.path)
         if p.path == '/':
             p = type('x', (), {'path':'/index.html'})()
-        if p.path in ('/index.html','/style.css','/app.js'):
+        if p.path in ('/index.html','/style.css','/app.js','/catalog.json'):
             f = static_file(p.path.lstrip('/'))
             if f:
                 body, ctype = f
-                return self._send(200, body, ctype)
+                cache = 'public, max-age=300' if p.path == '/catalog.json' else 'no-store'
+                return self._send(200, body, ctype, cache)
             return self._send(404, 'not found', 'text/plain')
         if p.path == '/api/status':
             return self._send(200, json.dumps(state))
