@@ -1,40 +1,81 @@
-# Manga2PDF
+<div align="center">
 
-A small local web app that downloads manga/manhwa chapters from a series URL and saves them as PDFs (one PDF per chapter + an optional merged book PDF).
+# ⚡ Manga2PDF
+
+**A colorful comic-themed localhost web app to browse 1,100+ manga, manhwa & manhua titles, stream chapters live, or download clean per-chapter PDFs with an offline reader.**
+
+![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Catalog](https://img.shields.io/badge/Catalog-1%2C134%20Titles-FFD23F?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20Termux-FF3D8B?style=for-the-badge)
+![Localhost](https://img.shields.io/badge/Runs%20Locally-127.0.0.1%3A8787-3DDC97?style=for-the-badge)
+
+<br>
+
+<img src="docs/screenshots/home.png" alt="Manga2PDF Home Screen" width="880">
+
+</div>
 
 > **Responsible use:** This project is for personal/educational use only. Do not use it to infringe copyright, bypass paywalls, or redistribute downloaded content. Only download content you have the right to access, and follow the source website's terms and applicable laws.
 
+---
+
+## Preview
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Browse 1,134 Titles</b><br>
+      <sub>Filter by Source, Type (Manga / Manhwa / Manhua), Genre, Sort &amp; A–Z</sub><br><br>
+      <img src="docs/screenshots/browse.png" alt="Browse Catalog">
+    </td>
+    <td width="50%" align="center">
+      <b>Series Preview &amp; Chapter Picker</b><br>
+      <sub>Netflix-style poster hero, synopsis, Wishlist/Completed pills &amp; paged chapters</sub><br><br>
+      <img src="docs/screenshots/preview.png" alt="Series Preview">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>Library, Wishlist &amp; JSON Backup</b><br>
+      <sub>Track Wishlist, Viewed, Half-Read &amp; Completed series + cross-device JSON export/import</sub><br><br>
+      <img src="docs/screenshots/library.png" alt="Library Tab">
+    </td>
+    <td width="50%" align="center">
+      <b>Offline Series &amp; Chapter Manager</b><br>
+      <sub>Downloaded count out of total chapters, View Title shortcut &amp; per-chapter progress</sub><br><br>
+      <img src="docs/screenshots/series-modal.png" alt="Downloaded Series Modal">
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Features
 
-- Colorful manga/comic-themed localhost web UI (HTML/CSS/JS)
-- Paste a series URL, preview the cover and chapter list before downloading
-- Pick chapters (all/none/invert, text filter, ranges like `1-20`, "pick shown")
-- Per-chapter page range (From/To) and PDF size presets (Original, Balanced, Compact)
-- One PDF per chapter by default; merged book PDF is opt-in
-- Stop button, live status, progress bar, page progress, and log
-- **Library** of downloaded series with numbered cards, covers, sizes, and read progress
-- Click a series to see its downloaded chapters, then open one in the built-in **manga reader**
-- Reader: vertical scroll, lazy page rendering, fit-width/zoom, page counter, progress bar, next/previous chapter, and keyboard shortcuts
-- Per-chapter reading progress and read/unread badges stored in the browser (`localStorage`)
-- Delete individual chapters or whole series from the library
-- Resumable downloads: skips chapters already downloaded
-- Linux/Termux launcher (`.sh`) and Windows launcher (`.bat`)
+### Discovery & Browsing
+- **1,134 curated titles** across **10 Top Picks shelves** in [`catalog.json`](catalog.json), with instant live search on Home.
+- **Browse Catalog tab**: Filter by **Manga / Manhwa / Manhua**, **Genre** pills, **Source**, **A–Z** letter bar, and sort by **Trending**, **Latest**, **A–Z**, or **Z–A**.
+- **Paste any compatible URL** directly into **Mission Brief** to inspect chapters on demand.
 
-## Project files
+### Stream Live or Download PDFs
+- **📖 READ MANGA (Live Stream)**: Buffer and read chapter pages on the fly inside the vertical comic reader without saving PDFs to disk.
+- **⬇ START DOWNLOAD**: Save one clean PDF per chapter (`Chapter-001.pdf`, `Chapter-002.pdf`, ...) with optional merged book PDF.
+- **Smart Chapter Picker**: Select **All / None / Invert**, filter by text or ranges (`1-20`), paginate cleanly in sets of 50, choose page sub-ranges (`From`–`To`), and pick **Original**, **Balanced**, or **Compact** compression presets.
+- **Resumable downloads & live controls**: Already-downloaded chapters are skipped automatically; watch real-time page progress, battle log, and cancel safely with **Stop**.
 
-- `manga_webapp.py` — local server + download/PDF API
-- `index.html` — UI markup
-- `style.css` — UI styles
-- `app.js` — UI logic + library + manga reader
-- `vendor/pdfjs/` — bundled PDF.js 3.11.174 (Apache-2.0) for offline reading
-- `run_manga_webapp.sh` — Linux/Termux launcher
-- `run_manga_webapp.bat` — Windows launcher
-- `requirements.txt` — Python dependencies
+### Library, Wishlist & Portable Backup
+- **★ Wishlist**: Tag any series with **`☆ WISHLIST`** in Series Preview and organize saved picks in a dedicated **Library → Wishlist** shelf.
+- **Viewed, Half-Read & Completed**: Automatically logs opened titles, exact reading percentages, and marks series **`✓ COMPLETED`** when you finish the last chapter (or toggle **`✓ MARK COMPLETED`** manually).
+- **Offline Reader**: Powered by bundled **PDF.js 3.11.174** (`vendor/pdfjs/`) with vertical scroll, lazy canvas rendering, zoom (`+`/`-`), chapter navigation (`←`/`→`), and `Esc` to close.
+- **⬇ SAVE JSON / ⬆ LOAD JSON**: Export your **Wishlist**, **Viewed/Completed** list, and chapter progress into a portable `.json` file and merge it onto another device or browser.
 
-## Requirements
+---
 
-- Python 3.9+
-- Python packages: `requests`, `Pillow`, `pypdf`
+## Quick Start
+
+### Requirements
+- **Python 3.9+**
+- Packages listed in [`requirements.txt`](requirements.txt): `requests`, `Pillow`, `pypdf`
 
 Install dependencies:
 
@@ -42,106 +83,93 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-## Run
+### Run Locally
 
-### Linux / Termux
-
+**Linux / Termux:**
 ```bash
 python3 manga_webapp.py
-```
-
-Or:
-
-```bash
+# or
 ./run_manga_webapp.sh
 ```
 
-### Windows
-
+**Windows:**
 Double-click `run_manga_webapp.bat`, or run:
-
 ```bat
 python manga_webapp.py
 ```
 
-Then open:
+Then open **`http://127.0.0.1:8787`** in your browser.
 
-```text
-http://127.0.0.1:8787
-```
+---
 
-## How it works
+## How It Works
 
-1. Open the web app in your browser.
-2. Paste a series URL and click **Load Series** (or click a Quick Start card).
-3. Preview the poster/title, pick chapters, optionally set a page range and PDF size. Leave "Also build merged book PDF" unchecked to keep disk usage low.
-4. Click **Start Download**; use **Stop** to cancel after the current page.
-5. Downloaded series appear in the **Library**. Click a series card to choose a chapter, or hit **Continue** to resume.
-6. The reader scrolls continuously, saves your place per chapter, and marks a chapter read near the end. Use `←`/`→` for previous/next chapter, `+`/`-` to zoom, and `Esc` to exit.
+1. Pick any title from **Home** or **Browse**, or paste a series URL and click **Load Series**.
+2. In **Series Preview**, read the synopsis, toggle **`☆ WISHLIST`** or **`✓ MARK COMPLETED`**, and pick chapters (`1-20`, All/None/Invert, Pick Shown).
+3. Click **`📖 READ MANGA`** to stream chapters immediately, or **`⬇ START DOWNLOAD`** to build offline PDFs in `./manga_downloads/<series-name>/`.
+4. Open the **Library** tab to manage your **Wishlist**, **Viewed / Half-Read / Completed**, and **Downloaded** series, or export/import a `.json` backup.
+5. In the reader: `←` / `→` switches chapters, `+` / `-` zooms, and `Esc` exits.
 
-Output folder (default):
+Output structure (default):
 
 ```text
 ./manga_downloads/<series-name>/
+├── _cover.jpg
+├── _meta.json
+├── Chapter-001.pdf
+├── Chapter-002.pdf
+└── ...
 ```
 
-Each chapter is saved as:
+---
 
-```text
-Chapter-001.pdf
-Chapter-002.pdf
-...
-```
+## Project Files
 
-A merged book PDF is only created if **Also build merged book PDF** is checked.
+| File / Folder | Purpose |
+|---|---|
+| `manga_webapp.py` | Local HTTP server, scrapers, cover proxy, streaming & PDF builder API |
+| `catalog.json` | Curated catalog (10 shelves, 1,134 unique series with genres & metadata) |
+| `index.html` | App layout, Home / Browse / Library tabs, Series Preview & Reader modals |
+| `style.css` | Comic-themed responsive desktop & mobile styles |
+| `app.js` | Catalog search/filtering, chapter pagination, Library, Wishlist, JSON backup & Reader |
+| `vendor/pdfjs/` | Bundled PDF.js 3.11.174 (`Apache-2.0`) for offline PDF rendering |
+| `docs/screenshots/` | Showcase screenshots displayed in this README |
+| `run_manga_webapp.sh` / `.bat` | Convenience launchers for Linux/Termux and Windows |
+
+---
 
 ## Compatibility
 
-The scraper looks for chapter links in `<a>` tags and in embedded page data (`slug:"chapter-..."`), prefers links under the series URL path when a page also lists other series, and extracts chapter images from reader-marked `<img>` tags (or lazy-load attributes when `src` is a placeholder).
+The scraper detects site layouts automatically across MangaDex's public API and static HTML/JSON-embedded series pages, resolving cover art, descriptions, chapter lists, and page images.
 
-### Tested compatible sites (chapter discovery + image extraction)
+### Tested compatible sources
 
-| Title | Type | URL | Status |
+| Source | Type | Example URL | Notes |
 |---|---|---|---|
-| The Greatest Estate Developer | Manhwa | https://greatest-estate-developer.online/ | Confirmed (full download tested) |
-| Solo Leveling | Manhwa | https://solo-leveling-manhwa.com/ | Compatible (discovery/images tested) |
-| Berserk | Manga | https://berserk-manga.com/ | Compatible (discovery/images tested) |
-| Demon Slayer | Manga | https://demonslayermanga.com/ | Compatible (discovery/images tested) |
-| One-Punch Man | Manga | https://ww7.readopm.com/ | Compatible (discovery/images tested) |
-| One Piece | Manga | https://ww13.readonepiece.com/manga/one-piece/ | Compatible (series page tested; 1200+ chapters discovered, image/PDF tested) |
-| Absolute Regression | Manhwa | https://vortexscans.org/series/absolute-regression | Confirmed (127 chapters discovered, PDF tested; mirror: `vortexcomics.org`; note: `vortexscan.org` is a parked domain) |
-| Red Shirt | Manhwa | https://hivetoons.org/series/red-shirt | Compatible (78 chapters discovered, image list verified; image CDN was very slow during testing, full PDF timed out; mirrors: `hivetoon.com`, `void-scans.com`) |
-| Arcane Sniper | Manhwa | https://toonily.com/serie/arcane-sniper-05eaf495/ | Confirmed (186 chapters discovered, PDF tested) |
-| Absolute Regression | Manhwa | https://demonicscans.org/manga/Absolute-Regression | Confirmed (132+ chapters discovered, PDF tested) |
-| Apotheosis | Manhua | https://manhuaplus.com/manga/apotheosis/ | Confirmed (chapter discovery + PDF tested; site lists chapters 500–1301) |
-| The Senior Disciple | Manhwa | https://www.mangaread.org/manga/the-senior-disciple/ | Confirmed (49 chapters discovered, PDF tested) |
-| The Senior Disciple | Manhwa | https://manhwaz.com/manga/the-senior-disciple/ | Compatible (same layout/catalog as `mangaread.org`; discovery/images tested) |
-| MangaPill (various manga) | Manga | https://mangapill.com/ | Compatible (chapter links + CDN images in static HTML; tested with Berserk/OPM/Kagurabachi) |
+| **MangaPill** | Manga | `https://mangapill.com/` | Fast static chapter & CDN extraction |
+| **MangaDex** | Manga / Manhwa / Manhua | `https://mangadex.org/` | Public API chapter & cover resolution |
+| **Vortex Scans** | Manhwa | `https://vortexscans.org/` | Chapter discovery & PDF/streaming (`vortexcomics.org` mirror) |
+| **Hive Toons** | Manhwa | `https://hivetoons.org/` | Also aliased at `hivetoon.com` / `void-scans.com` |
+| **Demonic Scans** | Manhwa | `https://demonicscans.org/` | Direct chapter & image extraction |
+| **MangaRead / Manhwaz** | Manhwa | `https://www.mangaread.org/` | Shared catalog layout (`manhwaz.com` mirror) |
+| **ManhuaPlus** | Manhua | `https://manhuaplus.com/` | Long-running manhua chapters |
+| **Toonily** | Manhwa | `https://toonily.com/` | Confirmed series discovery & PDF generation |
+| **WeebCentral** | Manga / Manhwa | `https://weebcentral.com/` | Chapter list & image extraction |
+| **Standalone Series Mirrors** | Manga / Manhwa | `readonepiece.com`, `ww7.readopm.com`, `berserk-manga.com`, `solo-leveling-manhwa.com`, `greatest-estate-developer.online` | Single-series static sites |
 
-Other sites may work if they use a similar structure. If a site uses a different layout, JavaScript rendering, or anti-bot protection, the scraper selectors may need adjustment. Some sites (e.g. manhwatop.com) load their chapter list via JavaScript/AJAX and are not supported by this static scraper.
+Other sites with standard `<a>` chapter links or embedded chapter slugs may also work; JavaScript/AJAX-only sites, login gates, paywalls, and anti-bot challenges are not supported.
 
-### Mirrors / backup domains
+---
 
-Some of these sites rotate domains. Verified redirects / aliases:
+## Notes & Limits
 
-- `vortexcomics.org` → `vortexscans.org`
-- `hivetoon.com` and `void-scans.com` → `hivetoons.org`
-- `manhwaz.com` mirrors the same catalog as `mangaread.org`
-
-## Notes / limits
-
-- One download job at a time
-- No login/CAPTCHA/paywall/JavaScript-rendered site support
-- Existing chapter PDFs are skipped, even if a different page range or size preset is chosen (delete the old PDF first to rebuild it)
-- Site HTML changes can break scraping
-- Large series can take time and disk space; Balanced/Compact presets reduce PDF size
-- After updating the app code, **restart the server** (Ctrl+C, then run it again) and refresh the browser so new backend routes like `/api/library` load
-- Reading progress is stored in the browser's `localStorage` (clearing browser data resets it)
-- Merged book PDFs stay on disk but are hidden from the chapter list
-- Covers are saved when a download starts; old downloads without a saved cover use generated initial posters
+- One download job runs at a time (live streaming reads work independently).
+- Existing chapter PDFs on disk are skipped during re-downloads; delete a chapter in Library to rebuild it with a different page range or compression preset.
+- Wishlist, reading history, and per-chapter progress are stored in browser `localStorage` — use **`⬇ SAVE JSON`** regularly if you want a cross-device backup.
+- After updating backend files (`manga_webapp.py`), restart the server and refresh the browser tab.
 
 ## Disclaimer
 
-This repository does not host manga/manhwa content. It only provides source code. Users are responsible for how they use it.
+This repository does not host manga, manhwa, or manhua content — it only provides local tool source code and links discovered by users or public catalog metadata. Users are solely responsible for how they use it.
 
-Any recommendation and updation open a issue
+For recommendations or bug reports, please open an issue.
