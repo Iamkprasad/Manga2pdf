@@ -143,6 +143,22 @@ function clearPoster() {
   img.removeAttribute('src');
 }
 
+function decodeEntities(str) {
+  let s = String(str || '');
+  if (!s.includes('&')) return s;
+  const el = document.createElement('textarea');
+  for (let i = 0; i < 2; i++) {
+    el.innerHTML = s;
+    const next = el.value;
+    if (next === s) break;
+    s = next;
+  }
+  return s;
+}
+
+const CHAPTER_PAGE = 50;
+let chapterPage = 1;
+
 async function loadPreview(cardInfo = null) {
   const input = $('url');
   const url = ((cardInfo && cardInfo.url) || input.value || '').trim();
@@ -189,12 +205,15 @@ async function loadPreview(cardInfo = null) {
   selected = new Set();
   $('go').disabled = true;
   setPreviewBadge('running', 'LOADING');
+  chapterPage = 1;
   $('seriesTitle').textContent = (cardInfo && cardInfo.title) || 'Scanning series…';
-  $('previewDesc').textContent = previewMeta.desc || '';
+  $('previewDesc').textContent = decodeEntities(previewMeta.desc || '');
   $('chapterCountPill').textContent = 'Scanning…';
   $('selectedCount').textContent = '0 selected';
   $('sourcePill').textContent = (cardInfo && cardInfo.source) || hostOf(url);
   $('chapterList').innerHTML = '<div class="chapter-empty">Loading chapters…</div>';
+  const pager = $('chapterPager');
+  if (pager) pager.innerHTML = '';
   const img = $('posterImg');
   const fb = $('posterFallback');
   if (cardInfo && cardInfo.cover) {
@@ -272,7 +291,7 @@ function renderPreview() {
   $('posterInitials').textContent = twoInitials(preview.title);
 
   const descEl = $('previewDesc');
-  if (descEl) descEl.textContent = previewMeta.desc || '';
+  if (descEl) descEl.textContent = decodeEntities(previewMeta.desc || '');
   const ratingEl = $('previewRating');
   if (ratingEl) {
     ratingEl.textContent = previewMeta.rating ? `★ ${previewMeta.rating}` : '';
@@ -298,19 +317,99 @@ function renderPreview() {
   updateButtons();
 }
 
+function getFilteredChapters() {
+  if (!preview || !preview.chapters.length) return [];
+  const v = ($('chapterFilter') ? $('chapterFilter').value : '').trim();
+  if (!v) return preview.chapters;
+  const range = rangeFromFilter(v);
+  const low = v.toLowerCase();
+  return preview.chapters.filter(ch => {
+    if (range) {
+      const num = parseFloat(String(ch.number || '').replace('-', '.'));
+      return Number.isFinite(num) && num >= range[0] && num <= range[1];
+    }
+    const label = String(ch.name || ch.url).replace(/^Chapter-/, 'Chapter ').toLowerCase();
+    return label.includes(low);
+  });
+}
+
+function renderChapterPager(totalPages) {
+  const pager = $('chapterPager');
+  if (!pager) return;
+  pager.innerHTML = '';
+  if (totalPages <= 1) return;
+
+  const addBtn = (text, page, { disabled = false, active = false } = {}) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pager-btn' + (active ? ' active' : '');
+    b.textContent = text;
+    b.disabled = disabled;
+    if (!disabled && !active) {
+      b.addEventListener('click', () => {
+        chapterPage = page;
+        renderChapters();
+      });
+    }
+    pager.appendChild(b);
+  };
+
+  const addDots = () => {
+    const s = document.createElement('span');
+    s.className = 'pager-ellipsis';
+    s.textContent = '…';
+    pager.appendChild(s);
+  };
+
+  addBtn('‹', chapterPage - 1, { disabled: chapterPage <= 1 });
+
+  // Always show: 1, 2, 3 (or around current), ellipsis, and last page
+  const pages = new Set([1, totalPages]);
+  if (chapterPage <= 3) {
+    pages.add(2);
+    pages.add(3);
+  } else if (chapterPage >= totalPages - 2) {
+    pages.add(totalPages - 2);
+    pages.add(totalPages - 1);
+  } else {
+    pages.add(chapterPage - 1);
+    pages.add(chapterPage);
+    pages.add(chapterPage + 1);
+  }
+
+  const sorted = Array.from(pages).filter(p => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+  let prev = 0;
+  sorted.forEach(p => {
+    if (prev && p - prev > 1) addDots();
+    addBtn(String(p), p, { active: p === chapterPage });
+    prev = p;
+  });
+
+  addBtn('›', chapterPage + 1, { disabled: chapterPage >= totalPages });
+}
+
 function renderChapters() {
   const list = $('chapterList');
   list.innerHTML = '';
-  if (!preview || !preview.chapters.length) {
+  const filtered = getFilteredChapters();
+  if (!filtered.length) {
     const d = document.createElement('div');
     d.className = 'chapter-empty';
-    d.textContent = 'No chapters found for this URL.';
+    d.textContent = preview && preview.chapters.length ? 'No chapters match your filter.' : 'No chapters found for this URL.';
     list.appendChild(d);
+    renderChapterPager(0);
     updateCounts();
     return;
   }
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / CHAPTER_PAGE));
+  if (chapterPage > totalPages) chapterPage = totalPages;
+  if (chapterPage < 1) chapterPage = 1;
+  const start = (chapterPage - 1) * CHAPTER_PAGE;
+  const slice = filtered.slice(start, start + CHAPTER_PAGE);
+
   const frag = document.createDocumentFragment();
-  preview.chapters.forEach(ch => {
+  slice.forEach(ch => {
     const label = document.createElement('label');
     label.className = 'chapter-item';
     label.dataset.url = ch.url;
@@ -339,7 +438,7 @@ function renderChapters() {
     frag.appendChild(label);
   });
   list.appendChild(frag);
-  applyFilter();
+  renderChapterPager(totalPages);
 }
 
 function rangeFromFilter(v) {
@@ -352,33 +451,19 @@ function rangeFromFilter(v) {
 }
 
 function applyFilter() {
-  const v = $('chapterFilter').value.trim();
-  const range = rangeFromFilter(v);
-  const low = v.toLowerCase();
-  document.querySelectorAll('#chapterList .chapter-item').forEach(label => {
-    let show = true;
-    if (v) {
-      if (range) {
-        const num = label.dataset.num === '' ? NaN : parseFloat(label.dataset.num);
-        show = Number.isFinite(num) && num >= range[0] && num <= range[1];
-      } else {
-        show = label.textContent.toLowerCase().includes(low);
-      }
-    }
-    label.classList.toggle('hidden', !show);
-  });
+  chapterPage = 1;
+  renderChapters();
 }
 
 function setSelectionFor(pred) {
-  document.querySelectorAll('#chapterList .chapter-item').forEach(label => {
-    const cb = label.querySelector('input');
-    const url = label.dataset.url;
-    const on = pred(label, cb);
-    cb.checked = on;
-    if (on) selected.add(url);
-    else selected.delete(url);
-    label.classList.toggle('checked', on);
+  if (!preview || !preview.chapters.length) return;
+  const filteredSet = new Set(getFilteredChapters().map(c => c.url));
+  preview.chapters.forEach(ch => {
+    const on = pred(ch, filteredSet.has(ch.url));
+    if (on) selected.add(ch.url);
+    else selected.delete(ch.url);
   });
+  renderChapters();
   updateCounts();
   updateButtons();
 }
@@ -1252,11 +1337,8 @@ const stopStatus = $('stopDownloadStatus');
 if (stopStatus) stopStatus.addEventListener('click', stopDownload);
 $('selAll').addEventListener('click', () => setSelectionFor(() => true));
 $('selNone').addEventListener('click', () => setSelectionFor(() => false));
-$('selInvert').addEventListener('click', () => setSelectionFor(label => {
-  const isHidden = label.classList.contains('hidden');
-  return isHidden ? selected.has(label.dataset.url) : !selected.has(label.dataset.url);
-}));
-$('pickShown').addEventListener('click', () => setSelectionFor(label => !label.classList.contains('hidden')));
+$('selInvert').addEventListener('click', () => setSelectionFor((ch, isShown) => isShown ? !selected.has(ch.url) : selected.has(ch.url)));
+$('pickShown').addEventListener('click', () => setSelectionFor((ch, isShown) => isShown));
 $('chapterFilter').addEventListener('input', applyFilter);
 
 document.querySelectorAll('.sample-card[data-url]').forEach(btn => btn.addEventListener('click', () => {

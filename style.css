@@ -181,9 +181,22 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:inset 2px 2px 0 rgb
 .btn-mini.danger{background:#ff4d6d;color:#fff}
 .btn-mini.danger:hover{background:#ff6b85}
 .chapter-list{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;max-height:290px;overflow:auto;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px;
   padding:10px;background:#0e0a24;border:3px solid var(--ink);border-radius:12px;box-shadow:inset 2px 2px 0 rgba(0,0,0,.4);
 }
+.chapter-pager{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:10px;
+}
+.chapter-pager:empty{display:none}
+.pager-btn{
+  min-width:34px;height:32px;padding:0 10px;border:2px solid var(--ink);border-radius:9px;
+  background:var(--panel2);color:#e8e2ff;font:800 12px 'Nunito',sans-serif;cursor:pointer;
+  box-shadow:2px 2px 0 var(--ink);transition:transform .12s,background .12s;
+}
+.pager-btn:hover:not(:disabled){background:#2f2361;transform:translateY(-1px)}
+.pager-btn.active{background:var(--yellow);color:var(--ink)}
+.pager-btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.pager-ellipsis{color:var(--muted);font-weight:900;font-size:13px;padding:0 2px;user-select:none}
 .chapter-item{
   display:flex;align-items:center;gap:7px;padding:7px 9px;border:2px solid #352b66;border-radius:9px;background:#191238;
   font-size:12.5px;font-weight:700;color:#e6e0ff;cursor:pointer;user-select:none;transition:background .12s,border-color .12s;
@@ -541,16 +554,13 @@ body.no-scroll{overflow:hidden}
 .preview-card .meta-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .preview-card .preview-desc{
   font-size:14.5px;
-  line-height:1.6;
+  line-height:1.62;
   color:#eee9ff;
   background:rgba(11,6,22,.48);
   border:2px solid var(--line);
-  border-left:4px solid var(--cyan);
   border-radius:12px;
-  padding:12px 14px;
+  padding:12px 15px;
   margin:0 0 16px;
-  max-height:150px;
-  overflow-y:auto;
   white-space:pre-line;
 }
 .preview-card .preview-desc:empty{display:none}
