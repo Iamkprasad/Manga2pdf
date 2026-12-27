@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=20">
+  <link rel="stylesheet" href="/style.css?v=21">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -517,13 +517,25 @@
           <h2>LIBRARY</h2>
           <div class="library-tools">
             <input id="librarySearch" class="mini-input" placeholder="Search series" autocomplete="off">
+            <button id="exportLibraryJson" class="btn-small" type="button" title="Save library history &amp; wishlist as JSON">⬇ SAVE JSON</button>
+            <button id="importLibraryJson" class="btn-small" type="button" title="Load library backup JSON from another device">⬆ LOAD JSON</button>
+            <input id="importLibraryFile" type="file" accept=".json,application/json" class="hidden">
             <button id="refresh" class="btn-small" type="button">↻ REFRESH</button>
           </div>
         </div>
 
         <div class="library-section-head">
           <div class="library-section-title">
-            <span class="lib-badge viewed">VIEWED &amp; HALF-READ</span>
+            <span class="lib-badge wishlist">★ WISHLIST</span>
+            <span id="wishlistCount" class="panel-note">0 series</span>
+          </div>
+          <button id="clearWishlist" class="btn-mini danger hidden" type="button">CLEAR WISHLIST</button>
+        </div>
+        <div id="wishlistLibrary" class="library-grid"></div>
+
+        <div class="library-section-head downloaded-head">
+          <div class="library-section-title">
+            <span class="lib-badge viewed">VIEWED, HALF-READ &amp; COMPLETED</span>
             <span id="viewedCount" class="panel-note">0 series</span>
           </div>
           <button id="clearViewed" class="btn-mini danger hidden" type="button">CLEAR VIEWED</button>
@@ -567,6 +579,8 @@
               <span id="chapterCountPill" class="pill">0 chapters</span>
               <span id="selectedCount" class="pill pink">0 selected</span>
               <span id="previewRating" class="pill" style="display:none"></span>
+              <button id="wishlistBtn" class="pill pill-btn" type="button">☆ WISHLIST</button>
+              <button id="completedBtn" class="pill pill-btn" type="button">✓ MARK COMPLETED</button>
             </div>
             <p id="previewDesc" class="preview-desc"></p>
           </div>
@@ -703,6 +717,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=15"></script>
+  <script src="/app.js?v=16"></script>
 </body>
 </html>

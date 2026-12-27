@@ -334,8 +334,19 @@ body.no-scroll{overflow:hidden}
   display:inline-block;font-family:'Bangers',cursive;font-size:15px;letter-spacing:1px;
   padding:3px 10px;border:2px solid var(--ink);border-radius:8px;box-shadow:2px 2px 0 var(--ink);
 }
+.lib-badge.wishlist{background:var(--cyan);color:var(--ink)}
 .lib-badge.viewed{background:var(--pink);color:#fff}
 .lib-badge.downloaded{background:var(--yellow);color:var(--ink)}
+.series-badges-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.series-serial.completed{background:var(--mint);color:var(--ink)}
+.series-serial.wish-tag{background:var(--cyan);color:var(--ink)}
+.pill-btn{
+  cursor:pointer;background:rgba(36,26,78,.85);color:#fff;border:2px solid var(--ink);
+  transition:transform .12s,background .12s,color .12s;
+}
+.pill-btn:hover{transform:translateY(-1px);background:#33246c}
+.pill-btn.active-wish{background:var(--cyan);color:var(--ink)}
+.pill-btn.active-done{background:var(--mint);color:var(--ink)}
 .library-grid{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;
   padding:10px 2px 6px;
