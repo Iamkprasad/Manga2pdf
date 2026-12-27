@@ -220,8 +220,19 @@ def _mangadex_series_info(md_id, session):
         seen.add(k); out.append(c)
     return {'title': title, 'cover': cover, 'description': description, 'chapters': out}
 
+_CHAPTER_IMG_CACHE = {}
+
 def _mangadex_chapter_images(cid, session):
-    r = session.get(f'https://api.mangadex.org/at-home/server/{cid}', headers={'User-Agent': 'Manga2PDF/1.0'}, timeout=30)
+    try:
+        r = session.get(
+            f'https://api.mangadex.org/at-home/server/{cid}',
+            headers={'User-Agent': 'Manga2PDF/1.0', 'Connection': 'close'},
+            timeout=(5, 12),
+        )
+    except requests.exceptions.Timeout:
+        raise RuntimeError('MangaDex image server timed out (rate-limited). Try again in a moment, or pick a MangaRead/MangaPill/WeebCentral source.')
+    if 'edge/challenge' in r.url or 'text/html' in r.headers.get('Content-Type', '').lower():
+        raise RuntimeError('MangaDex requested browser verification for this chapter. Try again later or use a MangaRead/MangaPill/WeebCentral source.')
     r.raise_for_status()
     d = r.json()
     base = d.get('baseUrl', '').rstrip('/')
@@ -419,12 +430,22 @@ def build_library():
     return items
 
 def chapter_images(url, session):
+    now = time.time()
+    cached = _CHAPTER_IMG_CACHE.get(url)
+    if cached and now - cached[0] < 1800:
+        return list(cached[1])
     md = _mangadex_chapter_id(url)
     if md:
-        return _mangadex_chapter_images(md, session)
+        res = _mangadex_chapter_images(md, session)
+        if res:
+            _CHAPTER_IMG_CACHE[url] = (now, res)
+        return res
     wc = _weebcentral_chapter_id(url)
     if wc:
-        return _weebcentral_chapter_images(wc, session)
+        res = _weebcentral_chapter_images(wc, session)
+        if res:
+            _CHAPTER_IMG_CACHE[url] = (now, res)
+        return res
     html = get(url, session).text
     tags = re.findall(r'<img[^>]+>', html, re.I)
     # trust explicit reader-page markers so site chrome images are ignored

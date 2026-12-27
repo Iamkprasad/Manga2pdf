@@ -151,7 +151,7 @@ function renderTopPicks(shelves) {
 
 async function loadCatalog() {
   try {
-    const res = await fetch('/catalog.json?v=1');
+    const res = await fetch('/catalog.json?v=2');
     const data = await res.json();
     const shelves = Array.isArray(data && data.shelves) ? data.shelves : [];
     CATALOG.clear();
@@ -1359,8 +1359,26 @@ async function openStreamReader(series, chapterIndex) {
     if (!images.length) throw new Error('No pages found for this chapter.');
   } catch (e) {
     if (readerState && readerState.token === token) {
-      loading.textContent = 'Could not stream chapter: ' + (e.message || e);
-      loading.classList.add('error-text');
+      pagesEl.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'reader-error-card';
+      const msg = document.createElement('p');
+      msg.textContent = e.message || String(e);
+      const actions = document.createElement('div');
+      actions.className = 'reader-error-actions';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn-read';
+      retry.textContent = '↻ RETRY';
+      retry.addEventListener('click', () => openStreamReader(series, chapterIndex));
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'btn-stop';
+      back.textContent = '← BACK';
+      back.addEventListener('click', closeReader);
+      actions.append(retry, back);
+      box.append(msg, actions);
+      pagesEl.appendChild(box);
     }
     return;
   }
