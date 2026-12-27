@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=8">
+  <link rel="stylesheet" href="/style.css?v=9">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -468,108 +468,6 @@
         <span id="titleSearchCount" class="title-search-count" aria-live="polite"></span>
       </div>
       <div id="titleSearchResults" class="title-search-results hidden" role="listbox" aria-label="Matching catalog titles"></div>
-    </section>
-
-    <section id="preview" class="modal preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="seriesTitle" aria-live="polite">
-      <div class="modal-backdrop" data-close-preview></div>
-      <div class="panel preview-panel modal-card preview-card">
-        <button id="previewClose" class="modal-close" type="button" aria-label="Close title details">✕</button>
-        <div class="preview-scroll">
-        <div class="panel-head">
-          <h2>SERIES PREVIEW</h2>
-          <div class="status-head-right">
-            <span id="previewBadge" class="badge idle">LOADING</span>
-          </div>
-        </div>
-        <div class="preview-body">
-        <div class="poster-col">
-          <div class="poster-wrap" id="posterWrap">
-            <img id="posterImg" class="poster-img hidden" alt="Series cover">
-            <div id="posterFallback" class="poster-fallback"><span id="posterInitials">M</span></div>
-            <span class="poster-sticker">POSTER</span>
-          </div>
-          <div id="sourcePill" class="poster-caption">—</div>
-        </div>
-        <div class="preview-info">
-          <h3 id="seriesTitle">Loading series…</h3>
-          <div class="meta-pills">
-            <span id="chapterCountPill" class="pill">0 chapters</span>
-            <span id="selectedCount" class="pill pink">0 selected</span>
-            <span id="previewRating" class="pill" style="display:none"></span>
-          </div>
-          <p id="previewDesc" class="preview-desc"></p>
-
-          <div class="controls-grid">
-            <div class="control-block">
-              <div class="control-label">CHAPTERS</div>
-              <div class="picker-tools">
-                <button id="selAll" class="btn-mini" type="button">ALL</button>
-                <button id="selNone" class="btn-mini" type="button">NONE</button>
-                <button id="selInvert" class="btn-mini" type="button">INVERT</button>
-                <input id="chapterFilter" class="mini-input" placeholder="Filter or range 1-20" autocomplete="off">
-                <button id="pickShown" class="btn-mini accent" type="button">PICK SHOWN</button>
-              </div>
-              <div id="chapterList" class="chapter-list"></div>
-              <p class="control-hint">Type a chapter range like <b>1-20</b> or filter text, then hit <b>PICK SHOWN</b>.</p>
-            </div>
-
-            <div class="option-cards">
-              <div class="option-card">
-                <div class="control-label">PAGES PER CHAPTER</div>
-                <div class="page-range">
-                  <input id="pageFrom" type="number" min="1" inputmode="numeric" placeholder="From">
-                  <span class="range-sep">–</span>
-                  <input id="pageTo" type="number" min="1" inputmode="numeric" placeholder="To">
-                </div>
-                <p class="control-hint">Leave blank for all pages.</p>
-              </div>
-              <div class="option-card">
-                <div class="control-label">PDF SIZE</div>
-                <select id="quality" class="select">
-                  <option value="balanced" selected>Balanced · ≤1000px · JPEG 72</option>
-                  <option value="original">Original · full quality</option>
-                  <option value="compact">Compact · ≤700px · JPEG 62</option>
-                </select>
-              </div>
-              <label class="option-card toggle-row" for="makeBook">
-                <input id="makeBook" type="checkbox">
-                <span><b>Also build merged book PDF</b><span class="control-hint">Off by default — book PDF duplicates disk space.</span></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="action-row">
-            <button id="startDownload" class="btn-main big" type="button" disabled>
-              <span class="btn-icon">⬇</span> START DOWNLOAD
-            </button>
-            <button id="stopDownload" class="btn-stop" type="button" disabled>■ STOP</button>
-          </div>
-
-          <div class="inline-status">
-            <div class="panel-head">
-              <h2>LIVE STATUS</h2>
-              <div class="status-head-right">
-                <span id="badge" class="badge idle">IDLE</span>
-                <button id="stopDownloadStatus" class="btn-stop btn-stop-small" type="button" disabled>■ STOP</button>
-              </div>
-            </div>
-            <div id="statusText" class="status-text">Waiting for a mission...</div>
-            <div class="bar-bg">
-              <div id="bar" class="bar"></div>
-              <div class="bar-glow"></div>
-            </div>
-            <div class="progress-row">
-              <span id="progress" class="progress-text">0 / 0 chapters</span>
-              <span id="percent" class="percent">0%</span>
-            </div>
-            <div class="log-wrap">
-              <div class="log-label">BATTLE LOG</div>
-              <pre id="log">No activity yet.</pre>
-            </div>
-          </div>
-        </div>
-        </div>
-      </div>
     </section>
 
     <section class="panel samples-panel">
@@ -15696,6 +15594,108 @@
     <footer class="footer">Manga2PDF • local tool • download only what you have rights to access</footer>
   </main>
 
+    <section id="preview" class="modal preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="seriesTitle" aria-live="polite">
+      <div class="modal-backdrop" data-close-preview></div>
+      <div class="panel preview-panel modal-card preview-card">
+        <button id="previewClose" class="modal-close" type="button" aria-label="Close title details">✕</button>
+        <div class="preview-scroll">
+        <div class="panel-head">
+          <h2>SERIES PREVIEW</h2>
+          <div class="status-head-right">
+            <span id="previewBadge" class="badge idle">LOADING</span>
+          </div>
+        </div>
+        <div class="preview-body">
+        <div class="poster-col">
+          <div class="poster-wrap" id="posterWrap">
+            <img id="posterImg" class="poster-img hidden" alt="Series cover">
+            <div id="posterFallback" class="poster-fallback"><span id="posterInitials">M</span></div>
+            <span class="poster-sticker">POSTER</span>
+          </div>
+          <div id="sourcePill" class="poster-caption">—</div>
+        </div>
+        <div class="preview-info">
+          <h3 id="seriesTitle">Loading series…</h3>
+          <div class="meta-pills">
+            <span id="chapterCountPill" class="pill">0 chapters</span>
+            <span id="selectedCount" class="pill pink">0 selected</span>
+            <span id="previewRating" class="pill" style="display:none"></span>
+          </div>
+          <p id="previewDesc" class="preview-desc"></p>
+
+          <div class="controls-grid">
+            <div class="control-block">
+              <div class="control-label">CHAPTERS</div>
+              <div class="picker-tools">
+                <button id="selAll" class="btn-mini" type="button">ALL</button>
+                <button id="selNone" class="btn-mini" type="button">NONE</button>
+                <button id="selInvert" class="btn-mini" type="button">INVERT</button>
+                <input id="chapterFilter" class="mini-input" placeholder="Filter or range 1-20" autocomplete="off">
+                <button id="pickShown" class="btn-mini accent" type="button">PICK SHOWN</button>
+              </div>
+              <div id="chapterList" class="chapter-list"></div>
+              <p class="control-hint">Type a chapter range like <b>1-20</b> or filter text, then hit <b>PICK SHOWN</b>.</p>
+            </div>
+
+            <div class="option-cards">
+              <div class="option-card">
+                <div class="control-label">PAGES PER CHAPTER</div>
+                <div class="page-range">
+                  <input id="pageFrom" type="number" min="1" inputmode="numeric" placeholder="From">
+                  <span class="range-sep">–</span>
+                  <input id="pageTo" type="number" min="1" inputmode="numeric" placeholder="To">
+                </div>
+                <p class="control-hint">Leave blank for all pages.</p>
+              </div>
+              <div class="option-card">
+                <div class="control-label">PDF SIZE</div>
+                <select id="quality" class="select">
+                  <option value="balanced" selected>Balanced · ≤1000px · JPEG 72</option>
+                  <option value="original">Original · full quality</option>
+                  <option value="compact">Compact · ≤700px · JPEG 62</option>
+                </select>
+              </div>
+              <label class="option-card toggle-row" for="makeBook">
+                <input id="makeBook" type="checkbox">
+                <span><b>Also build merged book PDF</b><span class="control-hint">Off by default — book PDF duplicates disk space.</span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="startDownload" class="btn-main big" type="button" disabled>
+              <span class="btn-icon">⬇</span> START DOWNLOAD
+            </button>
+            <button id="stopDownload" class="btn-stop" type="button" disabled>■ STOP</button>
+          </div>
+
+          <div class="inline-status">
+            <div class="panel-head">
+              <h2>LIVE STATUS</h2>
+              <div class="status-head-right">
+                <span id="badge" class="badge idle">IDLE</span>
+                <button id="stopDownloadStatus" class="btn-stop btn-stop-small" type="button" disabled>■ STOP</button>
+              </div>
+            </div>
+            <div id="statusText" class="status-text">Waiting for a mission...</div>
+            <div class="bar-bg">
+              <div id="bar" class="bar"></div>
+              <div class="bar-glow"></div>
+            </div>
+            <div class="progress-row">
+              <span id="progress" class="progress-text">0 / 0 chapters</span>
+              <span id="percent" class="percent">0%</span>
+            </div>
+            <div class="log-wrap">
+              <div class="log-label">BATTLE LOG</div>
+              <pre id="log">No activity yet.</pre>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
   <div id="seriesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="seriesModalTitle">
     <div class="modal-backdrop" data-close-series></div>
     <div class="modal-card series-modal-card">
@@ -15749,6 +15749,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=6"></script>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>

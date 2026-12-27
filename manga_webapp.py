@@ -134,6 +134,46 @@ def _mangadex_chapter_id(url):
     m = re.search(r'mangadex\.org/chapter/([a-f0-9-]+)', url, re.I)
     return m.group(1) if m else None
 
+def clean_synopsis(text, max_len=1400):
+    if not text:
+        return ''
+    t = unescape(unescape(str(text)))
+    t = re.sub(r'<br\s*/?>', '\n', t, flags=re.I)
+    t = re.sub(r'</p\s*>', '\n', t, flags=re.I)
+    t = re.sub(r'<[^>]+>', ' ', t)
+    t = re.sub(r'\[([^\]]+)\]\([^\)]+\)', r'\1', t)
+    t = re.sub(r'\*\*|\*|__|_', '', t)
+    lines = [re.sub(r'[ \t]+', ' ', ln).strip() for ln in t.splitlines()]
+    t = '\n'.join(ln for ln in lines if ln)
+    if len(t) > max_len:
+        t = t[:max_len - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
+    return t
+
+def page_description(html):
+    # Prefer rich Madara / theme summary blocks first
+    for pat in (
+        r'<div[^>]+class=["\'][^"\']*summary__content[^"\']*["\'][^>]*>(.*?)</div>',
+        r'<div[^>]+class=["\'][^"\']*entry-content[^"\']*["\'][^>]*>(.*?)</div>',
+        r'<div[^>]+class=["\'][^"\']*description-summary[^"\']*["\'][^>]*>(.*?)</div>',
+        r'<p[^>]+class=["\'][^"\']*text-sm[^"\']*text-secondary[^"\']*["\'][^>]*>(.*?)</p>',
+    ):
+        mm = re.search(pat, html, re.I | re.S)
+        if mm:
+            d = clean_synopsis(mm.group(1))
+            if len(d) >= 40:
+                return d
+    for pat in (
+        r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:)?description["\']',
+    ):
+        mm = re.search(pat, html, re.I)
+        if mm:
+            d = clean_synopsis(mm.group(1))
+            if len(d) >= 20:
+                return d
+    return ''
+
 def _mangadex_series_info(md_id, session):
     mdh = {'User-Agent': 'Manga2PDF/1.0'}
     r = session.get(f'https://api.mangadex.org/manga/{md_id}', params={'includes[]': 'cover_art'}, headers=mdh, timeout=30)
@@ -141,6 +181,8 @@ def _mangadex_series_info(md_id, session):
     data = r.json().get('data', {}).get('attributes', {})
     titles = data.get('title', {})
     title = titles.get('en') or next(iter(titles.values()), 'MangaDex Series')
+    desc_map = data.get('description') or {}
+    description = clean_synopsis(desc_map.get('en') or next(iter(desc_map.values()), ''))
     cover = ''
     for rel in r.json().get('data', {}).get('relationships', []):
         if rel.get('type') == 'cover_art':
@@ -176,7 +218,7 @@ def _mangadex_series_info(md_id, session):
         k = c['number'] or c['url']
         if k in seen: continue
         seen.add(k); out.append(c)
-    return {'title': title, 'cover': cover, 'chapters': out}
+    return {'title': title, 'cover': cover, 'description': description, 'chapters': out}
 
 def _mangadex_chapter_images(cid, session):
     r = session.get(f'https://api.mangadex.org/at-home/server/{cid}', headers={'User-Agent': 'Manga2PDF/1.0'}, timeout=30)
@@ -203,6 +245,7 @@ def get_series_info(series_url, session):
     return {
         'title': title,
         'cover': cover,
+        'description': page_description(r.text),
         'chapters': [{'url': u, 'name': chapter_name(u), 'number': chapter_num(u) or ''} for u in out],
     }
 

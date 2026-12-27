@@ -143,17 +143,25 @@ function clearPoster() {
   img.removeAttribute('src');
 }
 
-async function loadPreview() {
+async function loadPreview(cardInfo = null) {
   const input = $('url');
-  const url = input.value.trim();
+  const url = ((cardInfo && cardInfo.url) || input.value || '').trim();
   if (!/^https?:\/\//i.test(url)) {
-    input.setCustomValidity('Enter a full http:// or https:// series URL.');
-    input.reportValidity();
-    input.focus();
+    if (input && input.offsetParent !== null) {
+      input.setCustomValidity('Enter a full http:// or https:// series URL.');
+      input.reportValidity();
+      input.focus();
+    }
     return;
   }
+  input.value = url;
   input.setCustomValidity('');
-  previewMetaFor(url);
+  if (cardInfo) {
+    previewMeta = { desc: cardInfo.desc || '', rating: cardInfo.rating || '' };
+    previewMetaUrl = url;
+  } else {
+    previewMetaFor(url);
+  }
   openPreviewModal();
 
   const cached = previewCache.get(url);
@@ -162,6 +170,9 @@ async function loadPreview() {
     previewRequest++;
     previewLoading = false;
     $('go').disabled = false;
+    if (cached.data.description && cached.data.description.length > (previewMeta.desc || '').length) {
+      previewMeta.desc = cached.data.description;
+    }
     preview = { url, title: cached.data.title, cover: cached.data.cover, chapters: cached.data.chapters };
     selected = new Set(preview.chapters.map(c => c.url));
     renderPreview();
@@ -177,16 +188,25 @@ async function loadPreview() {
   preview = null;
   selected = new Set();
   $('go').disabled = true;
-  setPreviewBadge('running', 'SCANNING');
-  $('seriesTitle').textContent = 'Scanning series…';
-  $('previewDesc').textContent = '';
-  $('chapterCountPill').textContent = '…';
+  setPreviewBadge('running', 'LOADING');
+  $('seriesTitle').textContent = (cardInfo && cardInfo.title) || 'Scanning series…';
+  $('previewDesc').textContent = previewMeta.desc || '';
+  $('chapterCountPill').textContent = 'Scanning…';
   $('selectedCount').textContent = '0 selected';
-  $('sourcePill').textContent = hostOf(url);
+  $('sourcePill').textContent = (cardInfo && cardInfo.source) || hostOf(url);
   $('chapterList').innerHTML = '<div class="chapter-empty">Loading chapters…</div>';
-  clearPoster();
-  $('posterFallback').classList.remove('hidden');
-  $('posterInitials').textContent = '…';
+  const img = $('posterImg');
+  const fb = $('posterFallback');
+  if (cardInfo && cardInfo.cover) {
+    img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
+    img.onerror = () => { img.classList.add('hidden'); fb.classList.remove('hidden'); };
+    img.decoding = 'async';
+    img.src = cardInfo.cover;
+  } else {
+    clearPoster();
+    fb.classList.remove('hidden');
+    $('posterInitials').textContent = (cardInfo && cardInfo.title) ? twoInitials(cardInfo.title) : '…';
+  }
   const ratingEl = $('previewRating');
   if (ratingEl) {
     ratingEl.textContent = previewMeta.rating ? `★ ${previewMeta.rating}` : '';
@@ -204,15 +224,19 @@ async function loadPreview() {
     const data = await res.json().catch(() => ({}));
     if (reqId !== previewRequest) return;
     if (!res.ok || data.error) throw new Error(data.error || `Preview failed (${res.status})`);
+    const fullDesc = (data.description || '').trim();
+    if (fullDesc && fullDesc.length >= (previewMeta.desc || '').length) {
+      previewMeta.desc = fullDesc;
+    }
     preview = {
       url,
-      title: data.title || 'Untitled',
+      title: data.title || (cardInfo && cardInfo.title) || 'Untitled',
       cover: data.cover || '',
       chapters: Array.isArray(data.chapters) ? data.chapters : []
     };
     previewCache.set(url, {
       t: Date.now(),
-      data: { title: preview.title, cover: preview.cover, chapters: preview.chapters }
+      data: { title: preview.title, cover: preview.cover, description: fullDesc, chapters: preview.chapters }
     });
     selected = new Set(preview.chapters.map(c => c.url));
     renderPreview();
@@ -1237,23 +1261,44 @@ $('chapterFilter').addEventListener('input', applyFilter);
 
 document.querySelectorAll('.sample-card[data-url]').forEach(btn => btn.addEventListener('click', () => {
   const url = btn.dataset.url || '';
-  $('url').value = url;
-  $('url').setCustomValidity('');
-  previewMeta = { desc: btn.dataset.desc || '', rating: btn.dataset.rating || '' };
-  previewMetaUrl = url;
-  loadPreview();
+  const nameEl = btn.querySelector('.sample-name');
+  const srcEl = btn.querySelector('.sample-source');
+  const imgEl = btn.querySelector('.sample-poster');
+  loadPreview({
+    url,
+    title: nameEl ? nameEl.textContent.trim() : '',
+    desc: btn.dataset.desc || '',
+    rating: btn.dataset.rating || '',
+    source: srcEl ? srcEl.textContent.trim() : '',
+    cover: imgEl ? (imgEl.dataset.src || imgEl.getAttribute('src') || '') : ''
+  });
 }));
 
 /* ================= BROWSE TAB ================= */
-const browseState = { sort: 'trending', type: '', source: '', letter: '', query: '', limit: 60 };
-const BROWSE_PAGE = 60;
+const browseState = { sort: 'trending', type: '', source: '', letter: '', query: '', limit: 36 };
+const BROWSE_PAGE = 36;
 let browseInited = false;
+let lastBrowseKey = '';
+let browseSearchTimer = null;
+const browseItemMap = new Map();
 
 function initBrowse() {
   if (browseInited) return;
   browseInited = true;
+  SEARCH_INDEX.forEach(item => browseItemMap.set(item.url, item));
   const countEl = $('browseCount');
   if (countEl) countEl.textContent = String(SEARCH_INDEX.length);
+
+  // Single delegated click listener for the entire Browse grid (fast!)
+  const grid = $('browseGrid');
+  if (grid) {
+    grid.addEventListener('click', e => {
+      const btn = e.target.closest('.sample-card[data-url]');
+      if (!btn || !grid.contains(btn)) return;
+      const item = browseItemMap.get(btn.dataset.url || '');
+      loadPreview(item || { url: btn.dataset.url || '', desc: btn.dataset.desc || '', rating: btn.dataset.rating || '' });
+    });
+  }
 
   const srcSel = $('browseSource');
   if (srcSel) {
@@ -1293,9 +1338,12 @@ function initBrowse() {
   const searchIn = $('browseSearch');
   if (searchIn) {
     searchIn.addEventListener('input', () => {
-      browseState.query = searchIn.value;
-      browseState.limit = BROWSE_PAGE;
-      renderBrowse();
+      clearTimeout(browseSearchTimer);
+      browseSearchTimer = setTimeout(() => {
+        browseState.query = searchIn.value;
+        browseState.limit = BROWSE_PAGE;
+        renderBrowse();
+      }, 180);
     });
   }
 
@@ -1356,8 +1404,12 @@ function getBrowseItems() {
   return items;
 }
 
-function renderBrowse() {
+function renderBrowse(force = false) {
   initBrowse();
+  const key = JSON.stringify(browseState);
+  if (!force && key === lastBrowseKey) return;
+  lastBrowseKey = key;
+
   const grid = $('browseGrid');
   const note = $('browseResultNote');
   const moreBtn = $('browseMore');
@@ -1382,13 +1434,6 @@ function renderBrowse() {
       btn.dataset.url = item.url;
       btn.dataset.desc = item.desc;
       btn.dataset.rating = item.rating;
-      btn.addEventListener('click', () => {
-        $('url').value = item.url;
-        $('url').setCustomValidity('');
-        previewMeta = { desc: item.desc, rating: item.rating };
-        previewMetaUrl = item.url;
-        loadPreview();
-      });
 
       const coverWrap = document.createElement('span');
       coverWrap.className = 'sample-cover';
@@ -1399,6 +1444,7 @@ function renderBrowse() {
         img.src = item.cover;
         img.alt = item.title + ' poster';
         img.loading = 'lazy';
+        img.decoding = 'async';
         img.onerror = () => img.remove();
         coverWrap.appendChild(img);
       }

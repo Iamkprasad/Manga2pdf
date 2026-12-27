@@ -501,9 +501,68 @@ body.no-scroll{overflow:hidden}
 .browse-grid{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px
 }
-.browse-grid .sample-card{flex:none;width:100%;max-width:none;min-width:0}
+.browse-grid .sample-card{
+  flex:none;width:100%;max-width:none;min-width:0;
+  content-visibility:auto;contain-intrinsic-size:185px 310px
+}
 .browse-more-wrap{display:flex;justify-content:center;margin-top:18px}
 .browse-empty{grid-column:1 / -1;text-align:center;color:var(--muted);font-weight:800;padding:40px 16px}
 @media (max-width:680px){
   .browse-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+
+/* ---------- POLISHED PREVIEW POPUP ---------- */
+.preview-modal .preview-card{
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255,61,139,.18), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(34,211,238,.14), transparent 34%),
+    linear-gradient(175deg,#211748 0%,#161031 60%,#120b28 100%);
+  border:3px solid var(--ink);
+  box-shadow:10px 10px 0 var(--ink);
+  border-radius:20px;
+}
+.preview-body{align-items:flex-start;gap:24px}
+.preview-card .poster-wrap{
+  border-radius:14px;
+  border:3px solid var(--ink);
+  box-shadow:6px 6px 0 var(--pink), 10px 10px 0 var(--ink);
+  overflow:hidden;
+  background:#110a26;
+}
+.preview-card #seriesTitle{
+  font-family:'Bangers',cursive;
+  font-size:clamp(26px,3.2vw,38px);
+  letter-spacing:1.2px;
+  line-height:1.05;
+  color:var(--yellow);
+  text-shadow:3px 3px 0 var(--ink);
+  margin:0 0 10px;
+}
+.preview-card .meta-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.preview-card .preview-desc{
+  font-size:14.5px;
+  line-height:1.6;
+  color:#eee9ff;
+  background:rgba(11,6,22,.48);
+  border:2px solid var(--line);
+  border-left:4px solid var(--cyan);
+  border-radius:12px;
+  padding:12px 14px;
+  margin:0 0 16px;
+  max-height:150px;
+  overflow-y:auto;
+  white-space:pre-line;
+}
+.preview-card .preview-desc:empty{display:none}
+.preview-card .poster-caption{
+  margin-top:10px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.4px;
+  color:var(--cyan);
+  background:rgba(11,6,22,.55);
+  border:1.5px solid var(--line);
+  border-radius:999px;
+  padding:4px 10px;
+  text-align:center;
 }
