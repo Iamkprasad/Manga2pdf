@@ -1,17 +1,14 @@
 <div align="center">
 
-# ⚡ Manga2PDF
+# MANGA2PDF
 
 **A colorful comic-themed localhost web app to browse 1,100+ manga, manhwa & manhua titles, stream chapters live, or download clean per-chapter PDFs with an offline reader.**
 
-![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Catalog](https://img.shields.io/badge/Catalog-1%2C134%20Titles-FFD23F?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20Termux-FF3D8B?style=for-the-badge)
-![Localhost](https://img.shields.io/badge/Runs%20Locally-127.0.0.1%3A8787-3DDC97?style=for-the-badge)
+<img src="docs/badges/python.svg" alt="Python 3.9+" height="28"> <img src="docs/badges/catalog.svg" alt="Catalog 1,134 Titles" height="28"> <img src="docs/badges/platforms.svg" alt="Windows, Linux & Termux" height="28"> <img src="docs/badges/reader.svg" alt="Localhost 127.0.0.1:8787" height="28">
 
-<br>
+<br><br>
 
-<img src="docs/screenshots/home.png" alt="Manga2PDF Home Screen" width="880">
+<img src="docs/screenshots/home.png" alt="MANGA2PDF Home Screen" width="880">
 
 </div>
 
