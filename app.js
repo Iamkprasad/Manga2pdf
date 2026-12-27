@@ -151,7 +151,7 @@ function renderTopPicks(shelves) {
 
 async function loadCatalog() {
   try {
-    const res = await fetch('/catalog.json?v=2');
+    const res = await fetch('/catalog.json?v=3');
     const data = await res.json();
     const shelves = Array.isArray(data && data.shelves) ? data.shelves : [];
     CATALOG.clear();
@@ -169,6 +169,7 @@ async function loadCatalog() {
             title, desc: it.d || '', rating: it.r || '', rank: it.i || 0,
             names: new Set([title].filter(Boolean)),
             tag: (it.g || 'manga').toLowerCase(),
+            genres: Array.isArray(it.k) ? it.k : [],
             source: it.s || '',
             cover: it.c || ''
           });
@@ -176,6 +177,9 @@ async function loadCatalog() {
           if (title) cur.names.add(title);
           if (!cur.desc && it.d) cur.desc = it.d;
           if (!cur.cover && it.c) cur.cover = it.c;
+          if (Array.isArray(it.k) && it.k.length) {
+            it.k.forEach(g => { if (!cur.genres.includes(g)) cur.genres.push(g); });
+          }
         }
       });
     });
@@ -185,13 +189,14 @@ async function loadCatalog() {
       const normNames = Array.from(new Set(names.map(normTitle).concat(normTitle(primary)).filter(Boolean)));
       SEARCH_INDEX.push({
         url, desc: info.desc || '', rating: info.rating || '', rank: info.rank || 0,
-        tag: info.tag || '', source: info.source || '', cover: info.cover || '',
+        tag: info.tag || '', genres: info.genres || [], source: info.source || '', cover: info.cover || '',
         title: primary, normPrimary: normTitle(primary), normNames, normAll: normNames.join(' ')
       });
     });
     renderTopPicks(shelves);
     browseItemMap.clear();
     SEARCH_INDEX.forEach(item => browseItemMap.set(item.url, item));
+    renderBrowseGenres();
     const srcSel = $('browseSource');
     if (srcSel && srcSel.options.length <= 1) {
       const sources = Array.from(new Set(SEARCH_INDEX.map(e => e.source).filter(Boolean))).sort((a, b) => a.localeCompare(b));
@@ -1745,12 +1750,39 @@ if (topShelvesHost) {
 }
 
 /* ================= BROWSE TAB ================= */
-const browseState = { sort: 'trending', type: '', source: '', letter: '', query: '', limit: 36 };
+const browseState = { sort: 'trending', type: '', genre: '', source: '', letter: '', query: '', limit: 36 };
 const BROWSE_PAGE = 36;
 let browseInited = false;
 let lastBrowseKey = '';
 let browseSearchTimer = null;
 const browseItemMap = new Map();
+
+function renderBrowseGenres() {
+  const wrap = $('browseGenres');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const counts = new Map();
+  SEARCH_INDEX.forEach(e => {
+    (e.genres || []).forEach(g => counts.set(g, (counts.get(g) || 0) + 1));
+  });
+  const genres = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
+  const addChip = (label, value) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'genre-chip' + (browseState.genre === value ? ' active' : '');
+    b.dataset.genre = value;
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      browseState.genre = value;
+      browseState.limit = BROWSE_PAGE;
+      wrap.querySelectorAll('.genre-chip').forEach(x => x.classList.toggle('active', x.dataset.genre === value));
+      renderBrowse();
+    });
+    wrap.appendChild(b);
+  };
+  addChip('All Genres', '');
+  genres.forEach(g => addChip(`${g} (${counts.get(g)})`, g));
+}
 
 function initBrowse() {
   if (browseInited) return;
@@ -1786,6 +1818,26 @@ function initBrowse() {
     });
   }
 
+  const typeSel = $('browseType');
+  if (typeSel) {
+    typeSel.addEventListener('change', () => {
+      browseState.type = typeSel.value;
+      browseState.limit = BROWSE_PAGE;
+      renderBrowse();
+    });
+  }
+
+  const sortSel = $('browseSort');
+  if (sortSel) {
+    sortSel.addEventListener('change', () => {
+      browseState.sort = sortSel.value;
+      browseState.limit = BROWSE_PAGE;
+      renderBrowse();
+    });
+  }
+
+  renderBrowseGenres();
+
   const alphaWrap = $('browseAlpha');
   if (alphaWrap) {
     const letters = ['', '#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
@@ -1817,24 +1869,6 @@ function initBrowse() {
     });
   }
 
-  document.querySelectorAll('[data-sort]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      browseState.sort = btn.dataset.sort;
-      browseState.limit = BROWSE_PAGE;
-      document.querySelectorAll('[data-sort]').forEach(b => b.classList.toggle('active', b === btn));
-      renderBrowse();
-    });
-  });
-
-  document.querySelectorAll('[data-type]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      browseState.type = btn.dataset.type;
-      browseState.limit = BROWSE_PAGE;
-      document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('active', b === btn));
-      renderBrowse();
-    });
-  });
-
   const moreBtn = $('browseMore');
   if (moreBtn) {
     moreBtn.addEventListener('click', () => {
@@ -1849,6 +1883,7 @@ function getBrowseItems() {
   const tokens = q ? q.split(' ') : [];
   let items = SEARCH_INDEX.filter(e => {
     if (browseState.type && e.tag !== browseState.type) return false;
+    if (browseState.genre && !(e.genres || []).includes(browseState.genre)) return false;
     if (browseState.source && e.source !== browseState.source) return false;
     if (browseState.letter) {
       const ch = (e.normPrimary[0] || '').toUpperCase();

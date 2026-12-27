@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=17">
+  <link rel="stylesheet" href="/style.css?v=18">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -489,19 +489,20 @@
           <select id="browseSource" class="mini-input browse-select" aria-label="Filter by source">
             <option value="">All Sources</option>
           </select>
-          <div class="browse-sort" role="group" aria-label="Sort titles">
-            <button class="chip-btn active" data-sort="trending" type="button">Trending</button>
-            <button class="chip-btn" data-sort="latest" type="button">Latest</button>
-            <button class="chip-btn" data-sort="az" type="button">A–Z</button>
-            <button class="chip-btn" data-sort="za" type="button">Z–A</button>
-          </div>
-          <div class="browse-types" role="group" aria-label="Filter by type">
-            <button class="chip-btn active" data-type="" type="button">All</button>
-            <button class="chip-btn" data-type="manga" type="button">Manga</button>
-            <button class="chip-btn" data-type="manhwa" type="button">Manhwa</button>
-            <button class="chip-btn" data-type="manhua" type="button">Manhua</button>
-          </div>
+          <select id="browseType" class="mini-input browse-select" aria-label="Filter by type">
+            <option value="">All Types</option>
+            <option value="manga">Manga</option>
+            <option value="manhwa">Manhwa</option>
+            <option value="manhua">Manhua (Donghua)</option>
+          </select>
+          <select id="browseSort" class="mini-input browse-select" aria-label="Sort titles">
+            <option value="trending">Sort: Trending</option>
+            <option value="latest">Sort: Latest</option>
+            <option value="az">Sort: A–Z</option>
+            <option value="za">Sort: Z–A</option>
+          </select>
         </div>
+        <div id="browseGenres" class="browse-genres" aria-label="Filter by genre"></div>
         <div id="browseAlpha" class="browse-alpha" aria-label="Filter alphabetically"></div>
         <div id="browseGrid" class="browse-grid"></div>
         <div class="browse-more-wrap">
@@ -686,6 +687,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=11"></script>
+  <script src="/app.js?v=12"></script>
 </body>
 </html>
