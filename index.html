@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=10">
+  <link rel="stylesheet" href="/style.css?v=11">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -15599,30 +15599,31 @@
       <div class="panel preview-panel modal-card preview-card">
         <button id="previewClose" class="modal-close" type="button" aria-label="Close title details">✕</button>
         <div class="preview-scroll">
-        <div class="panel-head">
-          <h2>SERIES PREVIEW</h2>
-          <div class="status-head-right">
-            <span id="previewBadge" class="badge idle">LOADING</span>
+        <div class="preview-hero">
+          <div class="hero-backdrop" id="posterWrap" aria-hidden="true">
+            <img id="posterImg" class="hero-poster hidden" alt="Series cover">
+            <div id="posterFallback" class="hero-fallback"><span id="posterInitials">M</span></div>
+          </div>
+          <div class="hero-scrim" aria-hidden="true"></div>
+          <div class="hero-content">
+            <div class="panel-head hero-head">
+              <h2>SERIES PREVIEW</h2>
+              <div class="status-head-right">
+                <span id="previewBadge" class="badge idle">LOADING</span>
+              </div>
+            </div>
+            <h3 id="seriesTitle">Loading series…</h3>
+            <div class="meta-pills hero-pills">
+              <span id="sourcePill" class="pill source-pill">—</span>
+              <span id="chapterCountPill" class="pill">0 chapters</span>
+              <span id="selectedCount" class="pill pink">0 selected</span>
+              <span id="previewRating" class="pill" style="display:none"></span>
+            </div>
+            <p id="previewDesc" class="preview-desc"></p>
           </div>
         </div>
-        <div class="preview-body">
-        <div class="poster-col">
-          <div class="poster-wrap" id="posterWrap">
-            <img id="posterImg" class="poster-img hidden" alt="Series cover">
-            <div id="posterFallback" class="poster-fallback"><span id="posterInitials">M</span></div>
-            <span class="poster-sticker">POSTER</span>
-          </div>
-          <div id="sourcePill" class="poster-caption">—</div>
-        </div>
-        <div class="preview-info">
-          <h3 id="seriesTitle">Loading series…</h3>
-          <div class="meta-pills">
-            <span id="chapterCountPill" class="pill">0 chapters</span>
-            <span id="selectedCount" class="pill pink">0 selected</span>
-            <span id="previewRating" class="pill" style="display:none"></span>
-          </div>
-          <p id="previewDesc" class="preview-desc"></p>
 
+        <div class="preview-main">
           <div class="controls-grid">
             <div class="control-block">
               <div class="control-label">CHAPTERS</div>
