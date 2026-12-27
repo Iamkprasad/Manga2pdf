@@ -881,7 +881,7 @@ const WISHLIST_STORAGE_KEY = 'manga2pdf.wishlist.v1';
 
 function toCoverProxyUrl(cover, refUrl) {
   if (!cover) return '';
-  if (String(cover).startsWith('/api/cover')) return cover;
+  if (String(cover).startsWith('/')) return cover;
   return `/api/cover?url=${encodeURIComponent(cover)}&ref=${encodeURIComponent(refUrl || '')}`;
 }
 
@@ -1514,16 +1514,76 @@ function closeSeries() {
   if ($('reader').classList.contains('hidden')) document.body.classList.remove('no-scroll');
 }
 
+const seriesTotalFetch = new Set();
+
+function resolveDownloadedMeta(s) {
+  const nt = normTitle((s && s.title) || '');
+  const vHit = nt ? getViewedList().find(v => normTitle(v.title) === nt) : null;
+  const wHit = nt ? getWishlist().find(w => normTitle(w.title) === nt) : null;
+  const cHit = nt ? SEARCH_INDEX.find(e => e.normPrimary === nt || e.normNames.includes(nt) || (nt.length >= 12 && (e.normPrimary.includes(nt) || nt.includes(e.normPrimary)))) : null;
+  const url = (s && s.url) || (vHit && vHit.url) || (wHit && wHit.url) || (cHit && cHit.url) || '';
+  const cachedPv = url ? previewCache.get(url) : null;
+  const totalChapters = Number(
+    (s && s.totalChapters)
+    || (cachedPv && cachedPv.data && Array.isArray(cachedPv.data.chapters) && cachedPv.data.chapters.length)
+    || (vHit && vHit.chaptersTotal)
+    || (wHit && wHit.chaptersTotal)
+    || 0
+  );
+  return {
+    url,
+    totalChapters,
+    desc: (cHit && cHit.desc) || '',
+    rating: (cHit && cHit.rating) || '',
+    cover: (s && s.cover) || (cHit && cHit.cover) || (vHit && vHit.cover) || (wHit && wHit.cover) || ''
+  };
+}
+
+function maybeHydrateDownloadedTotal(s, url) {
+  if (!url || !s || seriesTotalFetch.has(url)) return;
+  seriesTotalFetch.add(url);
+  fetch('/api/preview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url })
+  })
+    .then(r => r.json().catch(() => ({})))
+    .then(data => {
+      const chs = Array.isArray(data.chapters) ? data.chapters : [];
+      if (!chs.length) return;
+      previewCache.set(url, {
+        t: Date.now(),
+        data: { title: data.title || s.title, cover: data.cover || '', description: data.description || '', chapters: chs }
+      });
+      s.totalChapters = chs.length;
+      if (currentSeriesKey === s.key) renderSeriesModal();
+    })
+    .catch(() => {});
+}
+
 function renderSeriesModal() {
   const s = library.find(x => x.key === currentSeriesKey);
   if (!s) { closeSeries(); return; }
+  const dlMeta = resolveDownloadedMeta(s);
   $('seriesModalTitle').textContent = s.title;
   $('seriesMeta').textContent = `${s.chapters.length} chapter${s.chapters.length === 1 ? '' : 's'} · ${fmtBytes(s.size)}`;
   const stats = seriesReadStats(s);
   const pct = s.chapters.length ? Math.round((stats.read / s.chapters.length) * 100) : 0;
   $('seriesProgressPill').textContent = `${pct}% read`;
   $('seriesBar').style.width = pct + '%';
-  $('chapterListCount').textContent = `${s.chapters.length} downloaded chapter${s.chapters.length === 1 ? '' : 's'}`;
+
+  const dlCount = s.chapters.length;
+  const totalOut = dlMeta.totalChapters;
+  $('chapterListCount').textContent = totalOut > 0
+    ? `${dlCount} downloaded chapter${dlCount === 1 ? '' : 's'} out of ${totalOut} chapters`
+    : `${dlCount} downloaded chapter${dlCount === 1 ? '' : 's'}`;
+  if (!totalOut && dlMeta.url) maybeHydrateDownloadedTotal(s, dlMeta.url);
+
+  const viewBtn = $('seriesViewTitle');
+  if (viewBtn) {
+    viewBtn.disabled = !dlMeta.url;
+    viewBtn.title = dlMeta.url ? 'View full title page & all chapters' : 'Title URL unavailable for this downloaded series';
+  }
 
   const coverWrap = $('seriesCover');
   coverWrap.replaceChildren();
@@ -2734,6 +2794,22 @@ $('seriesContinue').addEventListener('click', () => {
   const ch = chapterToResume(s);
   const idx = s.chapters.indexOf(ch);
   if (idx >= 0) openReader(s, idx);
+});
+const seriesViewTitleBtn = $('seriesViewTitle');
+if (seriesViewTitleBtn) seriesViewTitleBtn.addEventListener('click', () => {
+  const s = library.find(x => x.key === currentSeriesKey);
+  if (!s) return;
+  const dlMeta = resolveDownloadedMeta(s);
+  if (!dlMeta.url) return;
+  closeSeries();
+  loadPreview({
+    url: dlMeta.url,
+    title: s.title,
+    cover: dlMeta.cover,
+    source: hostOf(dlMeta.url),
+    desc: dlMeta.desc,
+    rating: dlMeta.rating
+  });
 });
 $('seriesDelete').addEventListener('click', async () => {
   const s = library.find(x => x.key === currentSeriesKey);

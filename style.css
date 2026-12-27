@@ -406,7 +406,23 @@ body.no-scroll{overflow:hidden}
 .series-detail-info{min-width:0}
 .series-detail-info h2{margin:0 0 9px;font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.15;color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.4)}
 .bar-bg.small{height:13px;margin:4px 0 12px}
-.detail-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.detail-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.detail-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:38px;padding:0 15px;border:2px solid var(--ink);border-radius:10px;
+  box-shadow:3px 3px 0 var(--ink);font-family:inherit;font-size:12px;font-weight:900;
+  letter-spacing:.7px;white-space:nowrap;cursor:pointer;line-height:1;
+  transition:transform .1s,box-shadow .1s,background .15s;
+}
+.detail-btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.detail-btn:active:not(:disabled){transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.detail-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.detail-btn.primary{background:var(--yellow);color:var(--ink)}
+.detail-btn.primary:hover:not(:disabled){background:#ffe07a}
+.detail-btn.secondary{background:#2d2360;color:#fff}
+.detail-btn.secondary:hover:not(:disabled){background:#3d2f80}
+.detail-btn.danger{background:#ff4d6d;color:#fff}
+.detail-btn.danger:hover:not(:disabled){background:#ff6b85}
 .chapter-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 2px 8px;font-size:12px;font-weight:900;letter-spacing:1px;color:var(--cyan);flex-wrap:wrap}
 .chapter-toolbar-note{color:var(--muted);font-weight:700;letter-spacing:0}
 .series-chapters{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;padding:2px 4px 4px 2px}
@@ -501,6 +517,8 @@ body.no-scroll{overflow:hidden}
   .modal-card{padding:14px}
   .series-detail-head{grid-template-columns:92px minmax(0,1fr);gap:12px;padding-right:34px}
   .detail-poster{width:92px;box-shadow:4px 4px 0 var(--pink)}
+  .detail-actions{gap:8px}
+  .detail-btn{height:36px;padding:0 12px;font-size:11px;flex:1 1 auto}
   .series-chapters{max-height:48vh}
   .chapter-row{gap:8px;padding:8px}
   .chapter-row-actions{flex-direction:column;gap:5px}

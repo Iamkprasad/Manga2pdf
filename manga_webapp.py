@@ -358,8 +358,12 @@ def _is_valid_image_file(path):
     except Exception:
         return False
 
-def save_series_meta(series_dir, title, cover_url, session):
+def save_series_meta(series_dir, title, cover_url, session, series_url=None, total_chapters=None):
     meta = {'title': title, 'cover': ''}
+    if series_url:
+        meta['url'] = series_url
+    if total_chapters:
+        meta['total_chapters'] = int(total_chapters)
     if cover_url:
         try:
             is_md = urlparse(cover_url).hostname in ('uploads.mangadex.org', 'mangadex.org')
@@ -390,10 +394,29 @@ def save_series_meta(series_dir, title, cover_url, session):
     except OSError:
         pass
 
+def _log_series_hints():
+    hints = {}
+    if not os.path.isfile(LOG_FILE):
+        return hints
+    try:
+        with open(LOG_FILE, encoding='utf-8', errors='replace') as f:
+            for line in f:
+                m = re.search(r'preview ok \| url=(\S+)\s+title=(.+?)\s+chapters=(\d+)', line)
+                if not m:
+                    continue
+                u, t, ch = m.group(1), m.group(2).strip(), int(m.group(3))
+                nk = re.sub(r'[^a-z0-9]+', ' ', t.lower()).strip()
+                if nk:
+                    hints[nk] = {'url': u, 'total_chapters': ch}
+    except OSError:
+        pass
+    return hints
+
 def build_library():
     items = []
     if not os.path.isdir(OUT):
         return items
+    hints = _log_series_hints()
     for d in sorted(os.listdir(OUT)):
         full_dir = os.path.join(OUT, d)
         if d.startswith('.') or not os.path.isdir(full_dir):
@@ -431,10 +454,21 @@ def build_library():
         if cover and not _is_valid_image_file(os.path.join(full_dir, os.path.basename(cover))):
             cover = ''
         title = meta.get('title') if isinstance(meta.get('title'), str) and meta.get('title') else d.replace('-', ' ')
+        series_url = meta.get('url') if isinstance(meta.get('url'), str) else ''
+        total_chapters = int(meta.get('total_chapters') or 0)
+        if not series_url or not total_chapters:
+            nk = re.sub(r'[^a-z0-9]+', ' ', title.lower()).strip()
+            hint = hints.get(nk) or {}
+            if not series_url:
+                series_url = hint.get('url', '')
+            if not total_chapters:
+                total_chapters = int(hint.get('total_chapters') or 0)
         items.append({
             'key': d,
             'title': title,
             'cover': ('/files/' + quote(d) + '/' + quote(os.path.basename(cover))) if cover else '',
+            'url': series_url,
+            'totalChapters': total_chapters,
             'chapters': chapters,
             'size': total,
             'mtime': newest,
@@ -600,7 +634,8 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
         with requests.Session() as s:
             info = get_series_info(series_url, s)
             title = info['title']
-            chapters = [c['url'] for c in info['chapters']]
+            all_chapters = [c['url'] for c in info['chapters']]
+            chapters = list(all_chapters)
             if selected:
                 picked = set(selected)
                 chapters = [u for u in chapters if u in picked]
@@ -610,7 +645,7 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
                 raise RuntimeError('no chapters selected or found')
             series_dir = os.path.join(OUT, re.sub(r'[^A-Za-z0-9._-]+', '-', title).strip('-') or 'series')
             os.makedirs(series_dir, exist_ok=True)
-            save_series_meta(series_dir, title, info['cover'], s)
+            save_series_meta(series_dir, title, info['cover'], s, series_url=series_url, total_chapters=len(all_chapters))
         log_event('info', 'chapters resolved', title=title, count=len(chapters))
         with requests.Session() as s:
             for i, url in enumerate(chapters, 1):
