@@ -197,6 +197,7 @@ async function loadCatalog() {
     browseItemMap.clear();
     SEARCH_INDEX.forEach(item => browseItemMap.set(item.url, item));
     renderBrowseGenres();
+    renderLibrary();
     const srcSel = $('browseSource');
     if (srcSel && srcSel.options.length <= 1) {
       const sources = Array.from(new Set(SEARCH_INDEX.map(e => e.source).filter(Boolean))).sort((a, b) => a.localeCompare(b));
@@ -347,6 +348,7 @@ async function loadPreview(cardInfo = null) {
     }
     preview = { url, title: cached.data.title, cover: cached.data.cover, chapters: cached.data.chapters };
     selected = new Set(preview.chapters.map(c => c.url));
+    markViewedFromPreview(preview);
     renderPreview();
     return;
   }
@@ -414,6 +416,7 @@ async function loadPreview(cardInfo = null) {
       data: { title: preview.title, cover: preview.cover, description: fullDesc, chapters: preview.chapters }
     });
     selected = new Set(preview.chapters.map(c => c.url));
+    markViewedFromPreview(preview);
     renderPreview();
   } catch (e) {
     if (reqId !== previewRequest || (e && e.name === 'AbortError')) return;
@@ -782,20 +785,30 @@ function chapterToResume(series) {
   return series.chapters.find(ch => !chapterRead(series.key, ch)) || series.chapters[0];
 }
 
-function makeCover(coverUrl, title, cls) {
+function makeCover(coverUrl, title, cls, fallbackUrl = '') {
   const wrap = document.createElement('div');
   wrap.className = cls;
   const fb = document.createElement('div');
   fb.className = 'cover-fallback';
   fb.textContent = twoInitials(title);
-  if (coverUrl) {
+  const first = coverUrl || fallbackUrl;
+  let triedFallback = !coverUrl;
+  if (first) {
     const img = document.createElement('img');
     img.alt = title + ' cover';
     img.loading = 'lazy';
     img.decoding = 'async';
     img.onload = () => { fb.classList.add('hidden'); };
-    img.onerror = () => { img.remove(); fb.classList.remove('hidden'); };
-    img.src = coverUrl;
+    img.onerror = () => {
+      if (!triedFallback && fallbackUrl && fallbackUrl !== first) {
+        triedFallback = true;
+        img.src = fallbackUrl;
+        return;
+      }
+      img.remove();
+      fb.classList.remove('hidden');
+    };
+    img.src = first;
     wrap.append(img, fb);
   } else {
     wrap.append(fb);
@@ -821,9 +834,220 @@ async function loadLibrary() {
   if (currentSeriesKey) renderSeriesModal();
 }
 
+const VIEWED_STORAGE_KEY = 'manga2pdf.viewed.v1';
+
+function getViewedList() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(VIEWED_STORAGE_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function setViewedList(arr) {
+  try { localStorage.setItem(VIEWED_STORAGE_KEY, JSON.stringify(arr.slice(0, 100))); } catch (e) {}
+}
+
+function upsertViewedEntry(patch) {
+  if (!patch || !patch.url) return;
+  const list = getViewedList();
+  const idx = list.findIndex(x => x.url === patch.url);
+  const prev = idx >= 0 ? list[idx] : {};
+  const merged = Object.assign({}, prev, patch, { updated: Date.now() });
+  if (idx >= 0) list.splice(idx, 1);
+  list.unshift(merged);
+  setViewedList(list);
+  renderLibrary();
+}
+
+function removeViewedEntry(url) {
+  const list = getViewedList().filter(x => x.url !== url);
+  setViewedList(list);
+  renderLibrary();
+}
+
+function clearViewedEntries() {
+  setViewedList([]);
+  renderLibrary();
+}
+
+function markViewedFromPreview(pv) {
+  if (!pv || !pv.url) return;
+  const coverUrl = pv.cover
+    ? `/api/cover?url=${encodeURIComponent(pv.cover)}&ref=${encodeURIComponent(pv.url)}`
+    : '';
+  upsertViewedEntry({
+    url: pv.url,
+    title: pv.title || 'Untitled',
+    cover: coverUrl,
+    source: hostOf(pv.url),
+    chaptersTotal: Array.isArray(pv.chapters) ? pv.chapters.length : 0
+  });
+}
+
+async function openViewedInStream(entry) {
+  if (!entry || !entry.url) return;
+  $('url').value = entry.url;
+  const cached = previewCache.get(entry.url);
+  let pv = cached && Date.now() - cached.t < PREVIEW_TTL
+    ? { url: entry.url, title: cached.data.title, cover: cached.data.cover, chapters: cached.data.chapters }
+    : null;
+  if (!pv) {
+    try {
+      const res = await fetch('/api/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: entry.url })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || `Preview failed (${res.status})`);
+      pv = {
+        url: entry.url,
+        title: data.title || entry.title || 'Untitled',
+        cover: data.cover || '',
+        chapters: Array.isArray(data.chapters) ? data.chapters : []
+      };
+      previewCache.set(entry.url, {
+        t: Date.now(),
+        data: { title: pv.title, cover: pv.cover, description: data.description || '', chapters: pv.chapters }
+      });
+    } catch (e) {
+      alert(e.message || 'Could not load series chapters.');
+      return;
+    }
+  }
+  if (!pv.chapters.length) { alert('No chapters found for this series.'); return; }
+  preview = pv;
+  selected = new Set(pv.chapters.map(c => c.url));
+  let idx = 0;
+  if (entry.lastChapterUrl) {
+    const found = pv.chapters.findIndex(c => c.url === entry.lastChapterUrl);
+    if (found >= 0) idx = found;
+  } else if (Number.isFinite(entry.lastChapterIdx) && entry.lastChapterIdx >= 0 && entry.lastChapterIdx < pv.chapters.length) {
+    idx = entry.lastChapterIdx;
+  }
+  openStreamReader(pv, idx);
+}
+
+function resolveSeriesCover(series) {
+  if (series && series.cover) return series.cover;
+  const nt = normTitle((series && series.title) || '');
+  if (!nt) return '';
+  const vHit = getViewedList().find(v => v.cover && normTitle(v.title) === nt);
+  if (vHit) return vHit.cover;
+  const cHit = SEARCH_INDEX.find(e => e.cover && (e.normPrimary === nt || e.normNames.includes(nt) || e.normPrimary.includes(nt.slice(0, 18))));
+  return cHit ? cHit.cover : '';
+}
+
 function renderLibrary() {
+  const viewed = getViewedList();
   const count = $('libCount');
-  if (count) count.textContent = String(library.length);
+  if (count) count.textContent = String(library.length + viewed.length);
+
+  const q = librarySearch.trim().toLowerCase();
+
+  // 1. Render Viewed & Half-Read section
+  const vGrid = $('viewedLibrary');
+  const vCount = $('viewedCount');
+  const clearBtn = $('clearViewed');
+  if (vCount) vCount.textContent = `${viewed.length} series`;
+  if (clearBtn) clearBtn.classList.toggle('hidden', viewed.length === 0);
+  if (vGrid) {
+    vGrid.innerHTML = '';
+    const vList = q ? viewed.filter(v => (v.title || '').toLowerCase().includes(q)) : viewed;
+    if (!viewed.length) {
+      const d = document.createElement('div');
+      d.className = 'empty-stash';
+      d.textContent = 'No viewed or half-read manga yet. Open any title or click 📖 READ MANGA to track your reading here.';
+      vGrid.appendChild(d);
+    } else if (!vList.length) {
+      const d = document.createElement('div');
+      d.className = 'empty-stash';
+      d.textContent = 'No viewed series match your search.';
+      vGrid.appendChild(d);
+    } else {
+      vList.forEach(v => {
+        const pct = Math.min(100, Math.max(0, Math.round(v.percent || 0)));
+        const isDone = !!(v.read || pct >= 95);
+        const isHalf = !isDone && ((v.page || 0) > 0 || pct > 0);
+
+        const card = document.createElement('article');
+        card.className = 'series-card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Resume ${v.title}`);
+
+        const main = document.createElement('div');
+        main.className = 'series-card-main';
+
+        const badge = document.createElement('span');
+        badge.className = 'series-serial ' + (isHalf ? 'half' : 'viewed');
+        badge.textContent = isDone ? 'READ' : (isHalf ? `HALF-READ · ${pct}%` : 'VIEWED');
+
+        const body = document.createElement('div');
+        body.className = 'series-body';
+        const h3 = document.createElement('h3');
+        h3.textContent = v.title || 'Untitled';
+        const meta = document.createElement('p');
+        meta.className = 'series-meta';
+        const chTotal = v.chaptersTotal ? `${v.chaptersTotal} chapters` : '';
+        meta.textContent = [v.source || hostOf(v.url), chTotal].filter(Boolean).join(' · ');
+
+        const bar = document.createElement('div');
+        bar.className = 'mini-bar';
+        const fill = document.createElement('i');
+        fill.style.width = pct + '%';
+        bar.appendChild(fill);
+
+        const ptxt = document.createElement('p');
+        ptxt.className = 'series-progress-text';
+        if (v.lastChapterName) {
+          const pgPart = v.pages ? ` · Page ${v.page || 1} / ${v.pages}` : '';
+          ptxt.textContent = `${v.lastChapterName}${pgPart} (${pct}%)`;
+        } else {
+          ptxt.textContent = 'Viewed · Not started reading';
+        }
+        body.append(badge, h3, meta, bar, ptxt);
+
+        const cover = resolveSeriesCover(v);
+        main.append(makeCover(cover, v.title || 'M', 'series-cover'), body);
+
+        const footer = document.createElement('div');
+        footer.className = 'series-card-footer';
+        const contBtn = document.createElement('button');
+        contBtn.type = 'button';
+        contBtn.className = 'lib-btn primary';
+        contBtn.textContent = isHalf ? '▶ CONTINUE' : (isDone ? '↻ REREAD' : '📖 READ');
+        contBtn.addEventListener('click', e => { e.stopPropagation(); openViewedInStream(v); });
+
+        const pvBtn = document.createElement('button');
+        pvBtn.type = 'button';
+        pvBtn.className = 'lib-btn secondary';
+        pvBtn.textContent = 'PREVIEW';
+        pvBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          loadPreview({ url: v.url, title: v.title, cover, source: v.source });
+        });
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'lib-btn icon-del';
+        rmBtn.textContent = '✕';
+        rmBtn.setAttribute('aria-label', `Remove ${v.title} from viewed`);
+        rmBtn.addEventListener('click', e => { e.stopPropagation(); removeViewedEntry(v.url); });
+        footer.append(contBtn, pvBtn, rmBtn);
+
+        card.append(main, footer);
+        const go = () => openViewedInStream(v);
+        card.addEventListener('click', go);
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+        vGrid.appendChild(card);
+      });
+    }
+  }
+
+  // 2. Render Downloaded PDF section
+  const dCount = $('downloadedCount');
+  if (dCount) dCount.textContent = `${library.length} series`;
   const grid = $('library');
   grid.innerHTML = '';
   if (libraryError) {
@@ -836,16 +1060,15 @@ function renderLibrary() {
   if (!library.length) {
     const d = document.createElement('div');
     d.className = 'empty-stash';
-    d.textContent = 'No downloaded series yet. Load a series above and start your first download!';
+    d.textContent = 'No downloaded PDF series yet. Load any title and click START DOWNLOAD to save PDFs offline!';
     grid.appendChild(d);
     return;
   }
-  const q = librarySearch.trim().toLowerCase();
   const list = q ? library.filter(s => s.title.toLowerCase().includes(q)) : library;
   if (!list.length) {
     const d = document.createElement('div');
     d.className = 'empty-stash';
-    d.textContent = 'No series match your search.';
+    d.textContent = 'No downloaded series match your search.';
     grid.appendChild(d);
     return;
   }
@@ -858,6 +1081,9 @@ function renderLibrary() {
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', `Open ${s.title}`);
+
+    const main = document.createElement('div');
+    main.className = 'series-card-main';
 
     const serialEl = document.createElement('span');
     serialEl.className = 'series-serial';
@@ -878,13 +1104,32 @@ function renderLibrary() {
     const ptxt = document.createElement('p');
     ptxt.className = 'series-progress-text';
     ptxt.textContent = stats.read ? `${stats.read} / ${s.chapters.length} read` : (stats.started ? 'In progress' : 'Not started');
-    body.append(h3, meta, bar, ptxt);
+    body.append(serialEl, h3, meta, bar, ptxt);
 
-    const cta = document.createElement('span');
-    cta.className = 'series-cta';
-    cta.textContent = 'READ →';
+    const catalogCover = resolveSeriesCover({ title: s.title });
+    const cover = s.cover || catalogCover;
+    main.append(makeCover(cover, s.title, 'series-cover', catalogCover), body);
 
-    card.append(serialEl, makeCover(s.cover, s.title, 'series-cover'), body, cta);
+    const footer = document.createElement('div');
+    footer.className = 'series-card-footer';
+    const readBtn = document.createElement('button');
+    readBtn.type = 'button';
+    readBtn.className = 'lib-btn primary';
+    readBtn.textContent = '▶ READ OFFLINE';
+    readBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const ch = chapterToResume(s);
+      const idx = s.chapters.indexOf(ch);
+      openReader(s, Math.max(0, idx));
+    });
+    const chBtn = document.createElement('button');
+    chBtn.type = 'button';
+    chBtn.className = 'lib-btn secondary';
+    chBtn.textContent = 'CHAPTERS';
+    chBtn.addEventListener('click', e => { e.stopPropagation(); openSeries(s.key); });
+    footer.append(readBtn, chBtn);
+
+    card.append(main, footer);
     const open = () => openSeries(s.key);
     card.addEventListener('click', open);
     card.addEventListener('keydown', e => {
@@ -921,7 +1166,8 @@ function renderSeriesModal() {
 
   const coverWrap = $('seriesCover');
   coverWrap.replaceChildren();
-  coverWrap.appendChild(makeCover(s.cover, s.title, 'cover-fit'));
+  const fallbackCover = resolveSeriesCover({ title: s.title });
+  coverWrap.appendChild(makeCover(s.cover || fallbackCover, s.title, 'cover-fit', fallbackCover));
 
   const list = $('seriesChapters');
   list.innerHTML = '';
@@ -1011,12 +1257,32 @@ function saveReaderProgress() {
   const chId = ch.name || ch.url;
   const prev = getProgress(key, chId);
   const percent = Math.min(100, Math.round(readerState.percent || 0));
+  const readDone = !!(prev.read || percent >= 95);
   setProgress(key, chId, {
     page: readerState.currentPage || 1,
     percent,
-    read: !!(prev.read || percent >= 95),
+    read: readDone,
     updated: Date.now()
   });
+  if (readerState.mode === 'stream' && s.url) {
+    const coverUrl = s.cover
+      ? `/api/cover?url=${encodeURIComponent(s.cover)}&ref=${encodeURIComponent(s.url)}`
+      : '';
+    upsertViewedEntry({
+      url: s.url,
+      title: s.title || 'Untitled',
+      cover: coverUrl,
+      source: hostOf(s.url),
+      chaptersTotal: Array.isArray(s.chapters) ? s.chapters.length : 0,
+      lastChapterIdx: readerState.chapterIndex,
+      lastChapterUrl: ch.url,
+      lastChapterName: prettyChapter(ch.name || ch.title || ch.url),
+      page: readerState.currentPage || 1,
+      pages: readerState.pages || 0,
+      percent,
+      read: readDone
+    });
+  }
 }
 
 function scheduleReaderSave() {
@@ -1716,6 +1982,10 @@ $('go').addEventListener('click', loadPreview);
 $('url').addEventListener('keydown', e => { if (e.key === 'Enter') loadPreview(); });
 $('url').addEventListener('input', e => e.target.setCustomValidity(''));
 $('refresh').addEventListener('click', loadLibrary);
+const clearViewedBtn = $('clearViewed');
+if (clearViewedBtn) clearViewedBtn.addEventListener('click', () => {
+  if (confirm('Clear all viewed & half-read history from Library?')) clearViewedEntries();
+});
 $('librarySearch').addEventListener('input', e => { librarySearch = e.target.value; renderLibrary(); });
 $('startDownload').addEventListener('click', startDownload);
 const readMangaBtn = $('readManga');

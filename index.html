@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=18">
+  <link rel="stylesheet" href="/style.css?v=20">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -520,6 +520,22 @@
             <button id="refresh" class="btn-small" type="button">↻ REFRESH</button>
           </div>
         </div>
+
+        <div class="library-section-head">
+          <div class="library-section-title">
+            <span class="lib-badge viewed">VIEWED &amp; HALF-READ</span>
+            <span id="viewedCount" class="panel-note">0 series</span>
+          </div>
+          <button id="clearViewed" class="btn-mini danger hidden" type="button">CLEAR VIEWED</button>
+        </div>
+        <div id="viewedLibrary" class="library-grid"></div>
+
+        <div class="library-section-head downloaded-head">
+          <div class="library-section-title">
+            <span class="lib-badge downloaded">DOWNLOADED</span>
+            <span id="downloadedCount" class="panel-note">0 series</span>
+          </div>
+        </div>
         <div id="library" class="library-grid"></div>
       </section>
     </div>
@@ -687,6 +703,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=12"></script>
+  <script src="/app.js?v=15"></script>
 </body>
 </html>

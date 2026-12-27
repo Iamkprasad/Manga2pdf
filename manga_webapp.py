@@ -344,31 +344,44 @@ def get_series_info(series_url, session):
         'chapters': [{'url': u, 'name': chapter_name(u), 'number': chapter_num(u) or ''} for u in out],
     }
 
+def _is_valid_image_file(path):
+    try:
+        if not os.path.isfile(path) or os.path.getsize(path) < 64:
+            return False
+        with open(path, 'rb') as f:
+            head = f.read(64).lstrip().lower()
+        if head.startswith((b'<html', b'<!doctype', b'<?xml', b'{')):
+            return False
+        with Image.open(path) as im:
+            im.verify()
+        return True
+    except Exception:
+        return False
+
 def save_series_meta(series_dir, title, cover_url, session):
     meta = {'title': title, 'cover': ''}
     if cover_url:
         try:
-            r = session.get(requote_uri(cover_url), headers=HEADERS, timeout=30)
+            is_md = urlparse(cover_url).hostname in ('uploads.mangadex.org', 'mangadex.org')
+            h = {'User-Agent': 'Manga2PDF/1.0'} if is_md else dict(HEADERS)
+            r = session.get(requote_uri(cover_url), headers=h, timeout=30)
             r.raise_for_status()
             ctype = r.headers.get('Content-Type', '').split(';')[0].strip().lower()
-            ext = {'image/webp': '.webp', 'image/png': '.png', 'image/gif': '.gif'}.get(ctype, '.jpg')
-            fn = '_cover' + ext
-            try:
-                img = Image.open(io.BytesIO(r.content))
-                img = img.convert('RGB')
-                if img.width > 480:
-                    img = img.resize((480, max(1, round(img.height * 480 / img.width))), Image.LANCZOS)
-                fn = '_cover.jpg'
-                img.save(os.path.join(series_dir, fn), quality=85)
-            except Exception:
-                with open(os.path.join(series_dir, fn), 'wb') as f:
-                    f.write(r.content)
+            if not ctype.startswith('image/'):
+                raise ValueError(f'cover not an image ({ctype})')
+            img = Image.open(io.BytesIO(r.content))
+            img = img.convert('RGB')
+            if img.width > 480:
+                img = img.resize((480, max(1, round(img.height * 480 / img.width))), Image.LANCZOS)
+            fn = '_cover.jpg'
+            img.save(os.path.join(series_dir, fn), quality=85)
             meta['cover'] = fn
         except Exception as e:
             log(f'Cover skipped: {e}')
     if not meta['cover']:
         for ext in ('.jpg', '.webp', '.png', '.gif'):
-            if os.path.isfile(os.path.join(series_dir, '_cover' + ext)):
+            cp = os.path.join(series_dir, '_cover' + ext)
+            if _is_valid_image_file(cp):
                 meta['cover'] = '_cover' + ext
                 break
     try:
@@ -415,7 +428,7 @@ def build_library():
             continue
         chapters.sort(key=lambda c: chapter_key(c['name']))
         cover = meta.get('cover') if isinstance(meta.get('cover'), str) else ''
-        if cover and not os.path.isfile(os.path.join(full_dir, os.path.basename(cover))):
+        if cover and not _is_valid_image_file(os.path.join(full_dir, os.path.basename(cover))):
             cover = ''
         title = meta.get('title') if isinstance(meta.get('title'), str) and meta.get('title') else d.replace('-', ' ')
         items.append({
