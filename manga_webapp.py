@@ -94,7 +94,6 @@ def parse_series(series_url, html):
         l = href
         if l.startswith('/'): l = base + l
         l = l.split('#')[0]
-        if not l.endswith('/'): l = l + '/'
         label = re.sub(r'<[^>]+>', ' ', text)
         label = re.sub(r'\s+', ' ', label).strip()
         # if URL has no chapter number, derive from anchor text
