@@ -263,6 +263,8 @@ function setStopDisabled(v) {
 }
 
 function updateButtons() {
+  const readBtn = $('readManga');
+  if (readBtn) readBtn.disabled = previewLoading || !preview || !preview.chapters || !preview.chapters.length;
   $('startDownload').disabled = previewLoading || jobState.running || !preview || selected.size === 0;
   setStopDisabled(!jobState.running || jobState.stopping);
 }
@@ -1000,9 +1002,11 @@ function saveReaderProgress() {
   const s = readerState.series;
   const ch = s.chapters[readerState.chapterIndex];
   if (!ch) return;
-  const prev = getProgress(s.key, ch.name);
+  const key = s.key || ('stream:' + (s.url || s.title));
+  const chId = ch.name || ch.url;
+  const prev = getProgress(key, chId);
   const percent = Math.min(100, Math.round(readerState.percent || 0));
-  setProgress(s.key, ch.name, {
+  setProgress(key, chId, {
     page: readerState.currentPage || 1,
     percent,
     read: !!(prev.read || percent >= 95),
@@ -1214,13 +1218,219 @@ function onReaderScroll() {
   scheduleReaderSave();
 }
 
+function renderReaderEndCard(pagesEl, series, chapterIndex, chapterLabel) {
+  const endCard = document.createElement('div');
+  endCard.className = 'reader-end';
+  const endTitle = document.createElement('div');
+  endTitle.className = 'reader-end-title';
+  endTitle.textContent = 'Chapter complete!';
+  const endP = document.createElement('p');
+  endP.textContent = `You finished ${chapterLabel}.`;
+  const endActions = document.createElement('div');
+  endActions.className = 'reader-end-actions';
+  if (chapterIndex < series.chapters.length - 1) {
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'btn-main';
+    next.textContent = 'NEXT CHAPTER →';
+    next.addEventListener('click', () => readerStep(1));
+    endActions.appendChild(next);
+  }
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'btn-stop';
+  back.textContent = readerState && readerState.returnPreview ? 'BACK TO PREVIEW' : 'BACK TO SERIES';
+  back.addEventListener('click', closeReader);
+  endActions.appendChild(back);
+  endCard.append(endTitle, endP, endActions);
+  pagesEl.appendChild(endCard);
+}
+
+const STREAM_PREFETCH = 3;
+
+function prefetchStreamAhead(st, fromIndex) {
+  if (!readerState || readerState.token !== st.token || !st.images) return;
+  for (let i = fromIndex + 1; i <= Math.min(st.images.length - 1, fromIndex + STREAM_PREFETCH); i++) {
+    const el = st.pageEls[i];
+    if (!el || el.dataset.loaded === '1' || el.dataset.prefetched === '1') continue;
+    el.dataset.prefetched = '1';
+    const pre = new Image();
+    pre.src = `/api/page?url=${encodeURIComponent(st.images[i])}&ref=${encodeURIComponent(st.chapterUrl)}`;
+  }
+}
+
+function loadStreamPage(st, idx) {
+  if (!readerState || readerState.token !== st.token || !st.pageEls) return;
+  const el = st.pageEls[idx];
+  if (!el || el.dataset.loaded === '1') return;
+  el.dataset.loaded = '1';
+  const pageNum = idx + 1;
+  const src = `/api/page?url=${encodeURIComponent(st.images[idx])}&ref=${encodeURIComponent(st.chapterUrl)}`;
+
+  const img = document.createElement('img');
+  img.alt = `Page ${pageNum}`;
+  img.decoding = 'async';
+  img.onload = () => {
+    if (!readerState || readerState.token !== st.token) return;
+    el.style.aspectRatio = 'auto';
+    el.classList.add('rendered');
+    const hint = el.querySelector('.reader-stream-hint');
+    if (hint) hint.remove();
+    prefetchStreamAhead(st, idx);
+    onReaderScroll();
+  };
+  img.onerror = () => {
+    if (!readerState || readerState.token !== st.token) return;
+    el.dataset.loaded = '';
+    el.classList.remove('rendered');
+    const hint = el.querySelector('.reader-stream-hint');
+    if (hint) {
+      hint.textContent = `Page ${pageNum} failed to load — tap to retry`;
+      hint.classList.add('error-text');
+      hint.style.cursor = 'pointer';
+      hint.onclick = () => { img.remove(); hint.textContent = `Buffering page ${pageNum}…`; hint.classList.remove('error-text'); loadStreamPage(st, idx); };
+    }
+  };
+  img.src = src;
+  el.prepend(img);
+}
+
+async function openStreamReader(series, chapterIndex) {
+  const chapter = series.chapters[chapterIndex];
+  if (!chapter) return;
+  saveReaderProgress();
+  destroyReaderDoc();
+  const returnPreview = (readerState && readerState.returnPreview) || !$('preview').classList.contains('hidden');
+  const chLabel = prettyChapter(chapter.name || chapter.title || chapter.url);
+  const storeKey = 'stream:' + (series.url || series.title);
+  const prev = getProgress(storeKey, chapter.url);
+
+  const st = {
+    mode: 'stream',
+    series,
+    chapterIndex,
+    chapterUrl: chapter.url,
+    images: [],
+    pages: 0,
+    currentPage: 1,
+    percent: 0,
+    pageEls: [],
+    saveTimer: null,
+    token: (readerState ? readerState.token : 0) + 1,
+    returnModal: false,
+    returnPreview
+  };
+  readerState = st;
+  const token = st.token;
+
+  $('readerSeries').textContent = series.title;
+  $('readerChapter').textContent = chLabel;
+  $('readerPage').textContent = '… / …';
+  $('readerBar').style.width = Math.min(100, prev.percent || 0) + '%';
+  $('readerPrev').disabled = chapterIndex <= 0;
+  $('readerNext').disabled = chapterIndex >= series.chapters.length - 1;
+  $('reader').classList.remove('hidden');
+  $('preview').classList.add('hidden');
+  document.body.classList.add('no-scroll');
+
+  const scroll = $('readerScroll');
+  const pagesEl = $('readerPages');
+  pagesEl.replaceChildren();
+  pagesEl.style.maxWidth = READER_WIDTHS[readerZoom] + 'px';
+  $('readerZoomOut').disabled = readerZoom === 0;
+  $('readerZoomIn').disabled = readerZoom === READER_WIDTHS.length - 1;
+  scroll.scrollTop = 0;
+
+  const loading = document.createElement('div');
+  loading.className = 'reader-loading';
+  loading.textContent = `Buffering ${chLabel}…`;
+  pagesEl.appendChild(loading);
+
+  let images = [];
+  try {
+    const res = await fetch('/api/chapter_images', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: chapter.url })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.error) throw new Error(data.error || `Failed (${res.status})`);
+    images = Array.isArray(data.images) ? data.images : [];
+    if (!images.length) throw new Error('No pages found for this chapter.');
+  } catch (e) {
+    if (readerState && readerState.token === token) {
+      loading.textContent = 'Could not stream chapter: ' + (e.message || e);
+      loading.classList.add('error-text');
+    }
+    return;
+  }
+  if (!readerState || readerState.token !== token) return;
+
+  st.images = images;
+  st.pages = images.length;
+  pagesEl.replaceChildren();
+
+  const pageEls = [];
+  images.forEach((_, idx) => {
+    const n = idx + 1;
+    const el = document.createElement('div');
+    el.className = 'reader-page stream-slot';
+    el.dataset.page = String(n);
+    const hint = document.createElement('span');
+    hint.className = 'reader-stream-hint';
+    hint.textContent = `Buffering page ${n} / ${images.length}…`;
+    const num = document.createElement('span');
+    num.className = 'reader-page-num';
+    num.textContent = String(n);
+    el.append(hint, num);
+    pagesEl.appendChild(el);
+    pageEls.push(el);
+  });
+
+  renderReaderEndCard(pagesEl, series, chapterIndex, chLabel);
+  st.pageEls = pageEls;
+  $('readerPage').textContent = `1 / ${images.length}`;
+
+  readerObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        const idx = parseInt(en.target.dataset.page, 10) - 1;
+        loadStreamPage(st, idx);
+      }
+    });
+  }, { root: scroll, rootMargin: '1400px 0px' });
+  pageEls.forEach(el => readerObserver.observe(el));
+
+  // Immediately buffer the first 3 pages
+  for (let i = 0; i < Math.min(3, images.length); i++) loadStreamPage(st, i);
+
+  const targetPage = Math.min(Math.max(1, prev.page || 1), images.length);
+  requestAnimationFrame(() => {
+    if (!readerState || readerState.token !== token) return;
+    if (targetPage > 1) scrollToReaderPage(targetPage);
+    onReaderScroll();
+  });
+}
+
+function startStreamRead() {
+  if (!preview || !preview.chapters || !preview.chapters.length) return;
+  let startIdx = 0;
+  if (selected && selected.size > 0 && selected.size < preview.chapters.length) {
+    const firstPicked = preview.chapters.findIndex(c => selected.has(c.url));
+    if (firstPicked >= 0) startIdx = firstPicked;
+  }
+  openStreamReader(preview, startIdx);
+}
+
 function readerStep(dir) {
   if (!readerState) return;
   const idx = readerState.chapterIndex + dir;
   if (idx < 0 || idx >= readerState.series.chapters.length) return;
   const series = readerState.series;
+  const isStream = readerState.mode === 'stream';
   saveReaderProgress();
-  openReader(series, idx);
+  if (isStream) openStreamReader(series, idx);
+  else openReader(series, idx);
 }
 
 function closeReader() {
@@ -1228,11 +1438,15 @@ function closeReader() {
   saveReaderProgress();
   if (readerState.saveTimer) clearTimeout(readerState.saveTimer);
   const returnModal = readerState.returnModal;
+  const returnPreview = readerState.returnPreview;
   destroyReaderDoc();
   readerState = null;
   $('reader').classList.add('hidden');
   $('readerPages').replaceChildren();
-  if (returnModal && currentSeriesKey) {
+  if (returnPreview && preview) {
+    $('preview').classList.remove('hidden');
+    document.body.classList.add('no-scroll');
+  } else if (returnModal && currentSeriesKey) {
     $('seriesModal').classList.remove('hidden');
     document.body.classList.add('no-scroll');
     renderSeriesModal();
@@ -1481,6 +1695,8 @@ $('url').addEventListener('input', e => e.target.setCustomValidity(''));
 $('refresh').addEventListener('click', loadLibrary);
 $('librarySearch').addEventListener('input', e => { librarySearch = e.target.value; renderLibrary(); });
 $('startDownload').addEventListener('click', startDownload);
+const readMangaBtn = $('readManga');
+if (readMangaBtn) readMangaBtn.addEventListener('click', startStreamRead);
 $('stopDownload').addEventListener('click', stopDownload);
 const stopStatus = $('stopDownloadStatus');
 if (stopStatus) stopStatus.addEventListener('click', stopDownload);

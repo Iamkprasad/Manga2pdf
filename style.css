@@ -681,6 +681,20 @@ body.no-scroll{overflow:hidden}
 }
 .shelf-more-card:hover{border-color:var(--yellow);background:#22184a}
 .shelf-more-card span:first-child{font-family:'Bangers',cursive;font-size:22px;letter-spacing:1px}
+.btn-read{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:3px solid var(--ink);border-radius:12px;padding:12px 20px;
+  background:linear-gradient(180deg,var(--cyan),#0fb3ce);color:var(--ink);
+  font-family:'Bangers',cursive;font-size:20px;letter-spacing:1.2px;cursor:pointer;
+  box-shadow:var(--hard);transition:transform .12s,filter .12s;
+}
+.btn-read.big{flex:1 1 200px}
+.btn-read:hover:not(:disabled){filter:brightness(1.06);transform:translate(-1px,-1px)}
+.btn-read:active:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn-read:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3)}
+.reader-page.stream-slot{min-height:420px;background:#161031}
+.reader-page.rendered.stream-slot{min-height:0;background:#fff}
+.reader-stream-hint{font-size:13px;font-weight:800;color:var(--muted);padding:24px;text-align:center}
 @media (max-width:768px){
   body::before,.bg-lines,.floaties{display:none !important}
   .bob,.float,.kitty-paw-wave,.kitty-paw-arcs,.kitty-heart,.kitty-svg{animation:none !important}

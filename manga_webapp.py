@@ -688,6 +688,27 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(list_pdfs()))
         if p.path == '/api/library':
             return self._send(200, json.dumps(build_library()))
+        if p.path == '/api/page':
+            qs = parse_qs(p.query)
+            url = (qs.get('url') or [''])[0]
+            ref = (qs.get('ref') or [''])[0]
+            if not url.startswith(('http://', 'https://')):
+                return self._send(400, 'invalid url', 'text/plain')
+            try:
+                host = (urlparse(url).hostname or '').lower()
+                is_md = host.endswith(('mangadex.org', 'mangadex.network'))
+                h = {'User-Agent': 'Manga2PDF/1.0'} if is_md else dict(HEADERS)
+                if not is_md and ref.startswith(('http://', 'https://')):
+                    h['Referer'] = ref
+                r = requests.get(requote_uri(url), headers=h, timeout=30)
+                r.raise_for_status()
+                ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0].strip().lower()
+                if not ctype.startswith('image/') or len(r.content) > 25 * 1024 * 1024:
+                    raise ValueError(f'not an image ({ctype or "unknown"})')
+                return self._send(200, r.content, ctype, 'public, max-age=3600')
+            except Exception as e:
+                log_event('warning', 'page stream failed', url=url, error=str(e))
+                return self._send(502, 'image failed', 'text/plain')
         if p.path == '/api/cover':
             qs = parse_qs(p.query)
             url = (qs.get('url') or [''])[0]
@@ -790,6 +811,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, json.dumps(info))
             except Exception as e:
                 log_event('error', 'preview failed', url=url, error=str(e), ms=int((time.time()-t0)*1000))
+                return self._send(502, json.dumps({'error': str(e)}))
+        if p.path == '/api/chapter_images':
+            body = self._body()
+            url = (body.get('url') or '').strip()
+            if not url.startswith(('http://', 'https://')):
+                return self._send(400, json.dumps({'error': 'invalid url'}))
+            try:
+                with requests.Session() as s:
+                    imgs = chapter_images(url, s)
+                return self._send(200, json.dumps({'images': imgs}))
+            except Exception as e:
+                log_event('error', 'chapter_images failed', url=url, error=str(e))
                 return self._send(502, json.dumps({'error': str(e)}))
         if p.path == '/api/start':
             body = self._body()
