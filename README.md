@@ -2,7 +2,7 @@
 
 # MANGA2PDF
 
-**A colorful comic-themed localhost web app to browse 1,500+ manga, manhwa, manhua, webtoon & comic titles, stream chapters live with animated page swipe, or download clean per-chapter PDFs.**
+**A colorful comic-themed localhost web app to browse 1,500+ manga, manhwa, manhua, webtoon & comic titles, stream chapters live, or download clean per-chapter PDFs with an offline reader.**
 
 <img src="docs/badges/python.svg" alt="Python 3.9+" height="28"> <img src="docs/badges/catalog.svg" alt="Catalog 1,546 Titles" height="28"> <img src="docs/badges/platforms.svg" alt="Windows, Linux & Termux" height="28"> <img src="docs/badges/reader.svg" alt="Localhost 127.0.0.1:8787" height="28">
 
@@ -63,8 +63,7 @@
 ### Library, Wishlist & Portable Backup
 - **★ Wishlist**: Tag any series with **`☆ WISHLIST`** in Series Preview and organize saved picks in a dedicated **Library → Wishlist** shelf.
 - **Viewed, Half-Read & Completed**: Automatically logs opened titles, exact reading percentages, and marks series **`✓ COMPLETED`** when you finish the last chapter (or toggle **`✓ MARK COMPLETED`** manually).
-- **📖 SWIPE / 📜 SCROLL Reader Modes**: Switch between vertical webtoon scrolling (`📜 SCROLL`) and an animated 3D-feel comic page-flip/swipe viewer (`📖 SWIPE`) with touch/mouse drag, edge tap zones, and arrow-key navigation — works for both live streams and offline PDFs.
-- **Offline Reader**: Powered by bundled **PDF.js 3.11.174** (`vendor/pdfjs/`) with vertical scroll, lazy canvas rendering, zoom (`+`/`-`), chapter navigation (`[`/`]` or `←`/`→`), and `Esc` to close.
+- **Offline Reader**: Powered by bundled **PDF.js 3.11.174** (`vendor/pdfjs/`) with vertical scroll, lazy canvas rendering, zoom (`+`/`-`), chapter navigation (`←`/`→`), and `Esc` to close.
 - **⬇ SAVE JSON / ⬆ LOAD JSON**: Export your **Wishlist**, **Viewed/Completed** list, and chapter progress into a portable `.json` file and merge it onto another device or browser.
 
 ---
