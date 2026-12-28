@@ -158,7 +158,7 @@ function renderTopPicks(shelves) {
 
 async function loadCatalog() {
   try {
-    const res = await fetch('/catalog.json?v=4');
+    const res = await fetch('/catalog.json?v=5');
     const data = await res.json();
     const shelves = Array.isArray(data && data.shelves) ? data.shelves : [];
     CATALOG.clear();
