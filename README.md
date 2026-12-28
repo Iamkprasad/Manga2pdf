@@ -2,9 +2,9 @@
 
 # MANGA2PDF
 
-**A colorful comic-themed localhost web app to browse 1,100+ manga, manhwa & manhua titles, stream chapters live, or download clean per-chapter PDFs with an offline reader.**
+**A colorful comic-themed localhost web app to browse 1,500+ manga, manhwa, manhua, webtoon & comic titles, stream chapters live with animated page swipe, or download clean per-chapter PDFs.**
 
-<img src="docs/badges/python.svg" alt="Python 3.9+" height="28"> <img src="docs/badges/catalog.svg" alt="Catalog 1,134 Titles" height="28"> <img src="docs/badges/platforms.svg" alt="Windows, Linux & Termux" height="28"> <img src="docs/badges/reader.svg" alt="Localhost 127.0.0.1:8787" height="28">
+<img src="docs/badges/python.svg" alt="Python 3.9+" height="28"> <img src="docs/badges/catalog.svg" alt="Catalog 1,546 Titles" height="28"> <img src="docs/badges/platforms.svg" alt="Windows, Linux & Termux" height="28"> <img src="docs/badges/reader.svg" alt="Localhost 127.0.0.1:8787" height="28">
 
 <br><br>
 
@@ -21,8 +21,8 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <b>Browse 1,134 Titles</b><br>
-      <sub>Filter by Source, Type (Manga / Manhwa / Manhua), Genre, Sort &amp; A–Z</sub><br><br>
+      <b>Browse 1,546 Titles</b><br>
+      <sub>Filter by Source, Type (Manga / Manhwa / Manhua / Webtoon / Comic), Genre, Sort &amp; A–Z</sub><br><br>
       <img src="docs/screenshots/browse.png" alt="Browse Catalog">
     </td>
     <td width="50%" align="center">
@@ -50,8 +50,8 @@
 ## Features
 
 ### Discovery & Browsing
-- **1,134 curated titles** across **10 Top Picks shelves** in [`catalog.json`](catalog.json), with instant live search on Home.
-- **Browse Catalog tab**: Filter by **Manga / Manhwa / Manhua**, **Genre** pills, **Source**, **A–Z** letter bar, and sort by **Trending**, **Latest**, **A–Z**, or **Z–A**.
+- **1,546 curated titles** across **12 Top Picks shelves** in [`catalog.json`](catalog.json), with instant live search on Home.
+- **Browse Catalog tab**: Filter by **Manga / Manhwa / Manhua / Webtoon / Comic**, **Genre** pills, **Source**, **A–Z** letter bar, and sort by **Trending**, **Latest**, **A–Z**, or **Z–A**.
 - **Paste any compatible URL** directly into **Mission Brief** to inspect chapters on demand.
 
 ### Stream Live or Download PDFs
@@ -63,7 +63,8 @@
 ### Library, Wishlist & Portable Backup
 - **★ Wishlist**: Tag any series with **`☆ WISHLIST`** in Series Preview and organize saved picks in a dedicated **Library → Wishlist** shelf.
 - **Viewed, Half-Read & Completed**: Automatically logs opened titles, exact reading percentages, and marks series **`✓ COMPLETED`** when you finish the last chapter (or toggle **`✓ MARK COMPLETED`** manually).
-- **Offline Reader**: Powered by bundled **PDF.js 3.11.174** (`vendor/pdfjs/`) with vertical scroll, lazy canvas rendering, zoom (`+`/`-`), chapter navigation (`←`/`→`), and `Esc` to close.
+- **📖 SWIPE / 📜 SCROLL Reader Modes**: Switch between vertical webtoon scrolling (`📜 SCROLL`) and an animated 3D-feel comic page-flip/swipe viewer (`📖 SWIPE`) with touch/mouse drag, edge tap zones, and arrow-key navigation — works for both live streams and offline PDFs.
+- **Offline Reader**: Powered by bundled **PDF.js 3.11.174** (`vendor/pdfjs/`) with vertical scroll, lazy canvas rendering, zoom (`+`/`-`), chapter navigation (`[`/`]` or `←`/`→`), and `Esc` to close.
 - **⬇ SAVE JSON / ⬆ LOAD JSON**: Export your **Wishlist**, **Viewed/Completed** list, and chapter progress into a portable `.json` file and merge it onto another device or browser.
 
 ---
@@ -125,7 +126,7 @@ Output structure (default):
 | File / Folder | Purpose |
 |---|---|
 | `manga_webapp.py` | Local HTTP server, scrapers, cover proxy, streaming & PDF builder API |
-| `catalog.json` | Curated catalog (10 shelves, 1,134 unique series with genres & metadata) |
+| `catalog.json` | Curated catalog (12 shelves, 1,546 unique series with genres & metadata) |
 | `index.html` | App layout, Home / Browse / Library tabs, Series Preview & Reader modals |
 | `style.css` | Comic-themed responsive desktop & mobile styles |
 | `app.js` | Catalog search/filtering, chapter pagination, Library, Wishlist, JSON backup & Reader |
@@ -143,6 +144,7 @@ The scraper detects site layouts automatically across MangaDex's public API and 
 
 | Source | Type | Example URL | Notes |
 |---|---|---|---|
+| **Webtoons** | Comic / Webtoon | `https://www.webtoons.com/` | Originals & Canvas episode API + `#_imageList` panels |
 | **MangaPill** | Manga | `https://mangapill.com/` | Fast static chapter & CDN extraction |
 | **MangaDex** | Manga / Manhwa / Manhua | `https://mangadex.org/` | Public API chapter & cover resolution |
 | **Vortex Scans** | Manhwa | `https://vortexscans.org/` | Chapter discovery & PDF/streaming (`vortexcomics.org` mirror) |

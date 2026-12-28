@@ -151,7 +151,7 @@ function renderTopPicks(shelves) {
 
 async function loadCatalog() {
   try {
-    const res = await fetch('/catalog.json?v=3');
+    const res = await fetch('/catalog.json?v=4');
     const data = await res.json();
     const shelves = Array.isArray(data && data.shelves) ? data.shelves : [];
     CATALOG.clear();
@@ -210,6 +210,10 @@ async function loadCatalog() {
     }
     const countEl = $('browseCount');
     if (countEl) countEl.textContent = String(SEARCH_INDEX.length);
+    const briefNote = $('homeBriefNote');
+    if (briefNote) briefNote.textContent = `${SEARCH_INDEX.length} unique titles · click to load`;
+    const shelvesNote = $('homeShelvesNote');
+    if (shelvesNote) shelvesNote.textContent = `${SEARCH_INDEX.length} unique titles · ${shelves.length} shelves · no duplicates`;
     if (!$('tab-browse').classList.contains('hidden')) renderBrowse(true);
     if ($('titleSearch') && $('titleSearch').value.trim()) renderSearchResults();
   } catch (e) {
@@ -1659,10 +1663,116 @@ function renderSeriesModal() {
 
 /* ================= MANGA READER ================= */
 const READER_WIDTHS = [560, 760, 1000, 1280];
+const READER_MODE_KEY = 'manga2pdf.readerMode';
 let readerState = null;
 let readerZoom = 1;
 let readerDoc = null;
 let readerObserver = null;
+
+function defaultReaderModeForSeries(series) {
+  try {
+    const saved = localStorage.getItem(READER_MODE_KEY);
+    if (saved === 'swipe' || saved === 'scroll') return saved;
+  } catch (e) {}
+  const catItem = series && series.url ? browseItemMap.get(series.url) : null;
+  if (catItem && catItem.tag === 'comic') return 'swipe';
+  return 'scroll';
+}
+
+function applyReaderModeUI(mode) {
+  const isSwipe = mode === 'swipe';
+  const r = $('reader');
+  if (r) r.classList.toggle('swipe-mode', isSwipe);
+  const btn = $('readerModeBtn');
+  if (btn) {
+    btn.textContent = isSwipe ? '📖 SWIPE' : '📜 SCROLL';
+    btn.classList.toggle('is-swipe', isSwipe);
+    btn.setAttribute('aria-pressed', isSwipe ? 'true' : 'false');
+  }
+  const pBtn = $('readerPagePrev');
+  const nBtn = $('readerPageNext');
+  if (pBtn) pBtn.classList.toggle('hidden', !isSwipe);
+  if (nBtn) nBtn.classList.toggle('hidden', !isSwipe);
+  if (readerState) readerState.activeMode = mode;
+}
+
+function toggleReaderMode() {
+  if (!readerState) return;
+  const next = readerState.activeMode === 'swipe' ? 'scroll' : 'swipe';
+  try { localStorage.setItem(READER_MODE_KEY, next); } catch (e) {}
+  applyReaderModeUI(next);
+  const cur = readerState.currentPage || 1;
+  if (next === 'swipe') {
+    goToSwipePage(cur, 0);
+  } else {
+    ($('readerPages') ? $('readerPages').querySelectorAll('.active-page, .swipe-next, .swipe-prev') : []).forEach(el => {
+      el.classList.remove('active-page', 'swipe-next', 'swipe-prev');
+      el.style.transform = '';
+    });
+    requestAnimationFrame(() => {
+      scrollToReaderPage(cur);
+      onReaderScroll();
+    });
+  }
+}
+
+function goToSwipePage(slotIndex, dir = 0) {
+  if (!readerState || !readerState.pages) return;
+  const st = readerState;
+  const total = st.pages;
+  const endSlot = total + 1;
+  const slot = Math.min(Math.max(1, slotIndex), endSlot);
+  st.swipeSlot = slot;
+
+  const pagesEl = $('readerPages');
+  const endCard = pagesEl ? pagesEl.querySelector('.reader-end') : null;
+  (st.pageEls || []).forEach(el => {
+    el.classList.remove('active-page', 'swipe-next', 'swipe-prev');
+    el.style.transform = '';
+  });
+  if (endCard) {
+    endCard.classList.remove('active-page', 'swipe-next', 'swipe-prev');
+    endCard.style.transform = '';
+  }
+
+  const target = slot <= total ? st.pageEls[slot - 1] : endCard;
+  if (target) {
+    target.classList.add('active-page');
+    if (dir !== 0) {
+      void target.offsetWidth;
+      target.classList.add(dir > 0 ? 'swipe-next' : 'swipe-prev');
+    }
+  }
+
+  if (st.mode === 'stream') {
+    const startIdx = Math.max(0, Math.min(slot - 1, total - 1));
+    loadStreamPage(st, startIdx);
+    prefetchStreamAhead(st, startIdx);
+  } else if (readerDoc) {
+    const startP = Math.max(1, slot - 1);
+    const endP = Math.min(total, slot + 2);
+    for (let p = startP; p <= endP; p++) renderReaderPage(readerDoc, p);
+  }
+
+  const pBtn = $('readerPagePrev');
+  const nBtn = $('readerPageNext');
+  if (pBtn) pBtn.disabled = slot <= 1;
+  if (nBtn) nBtn.disabled = slot >= endSlot;
+
+  const curPage = Math.min(slot, total);
+  const pct = slot > total ? 100 : Math.min(100, Math.max(0, Math.round((curPage / Math.max(1, total)) * 100)));
+  st.currentPage = curPage;
+  st.percent = pct;
+  $('readerPage').textContent = slot > total ? `Done · ${total} / ${total}` : `${curPage} / ${total}`;
+  $('readerBar').style.width = pct + '%';
+  scheduleReaderSave();
+}
+
+function swipeStep(dir) {
+  if (!readerState || !readerState.pages) return;
+  const cur = readerState.swipeSlot || readerState.currentPage || 1;
+  goToSwipePage(cur + dir, dir);
+}
 
 function destroyReaderDoc() {
   if (readerObserver) { readerObserver.disconnect(); readerObserver = null; }
@@ -1732,10 +1842,12 @@ async function openReader(series, chapterIndex) {
   saveReaderProgress();
   destroyReaderDoc();
   const returnModal = (readerState && readerState.returnModal) || !$('seriesModal').classList.contains('hidden');
+  const mode = defaultReaderModeForSeries(series);
   readerState = {
-    series, chapterIndex, pages: 0, currentPage: 1, percent: 0,
+    series, chapterIndex, pages: 0, currentPage: 1, swipeSlot: 1, percent: 0, activeMode: mode,
     pageEls: [], saveTimer: null, token: (readerState ? readerState.token : 0) + 1, returnModal
   };
+  applyReaderModeUI(mode);
   const token = readerState.token;
   const prev = getProgress(series.key, chapter.name);
 
@@ -1842,8 +1954,12 @@ async function openReader(series, chapterIndex) {
   const targetPage = Math.min(Math.max(1, prev.page || 1), doc.numPages);
   requestAnimationFrame(() => {
     if (!readerState || readerState.token !== token) return;
-    if (targetPage > 1) scrollToReaderPage(targetPage);
-    onReaderScroll();
+    if (readerState.activeMode === 'swipe') {
+      goToSwipePage(targetPage, 0);
+    } else {
+      if (targetPage > 1) scrollToReaderPage(targetPage);
+      onReaderScroll();
+    }
   });
 }
 
@@ -1894,7 +2010,7 @@ async function renderReaderPage(doc, n) {
 }
 
 function onReaderScroll() {
-  if (!readerState || !readerState.pages) return;
+  if (!readerState || !readerState.pages || readerState.activeMode === 'swipe') return;
   const scroll = $('readerScroll');
   const max = scroll.scrollHeight - scroll.clientHeight;
   const pct = max > 0 ? Math.min(100, Math.max(0, (scroll.scrollTop / max) * 100)) : 100;
@@ -1969,7 +2085,7 @@ function loadStreamPage(st, idx) {
     const hint = el.querySelector('.reader-stream-hint');
     if (hint) hint.remove();
     prefetchStreamAhead(st, idx);
-    onReaderScroll();
+    if (st.activeMode !== 'swipe') onReaderScroll();
   };
   img.onerror = () => {
     if (!readerState || readerState.token !== st.token) return;
@@ -1997,6 +2113,7 @@ async function openStreamReader(series, chapterIndex) {
   const storeKey = 'stream:' + (series.url || series.title);
   const prev = getProgress(storeKey, chapter.url);
 
+  const mode = defaultReaderModeForSeries(series);
   const st = {
     mode: 'stream',
     series,
@@ -2005,7 +2122,9 @@ async function openStreamReader(series, chapterIndex) {
     images: [],
     pages: 0,
     currentPage: 1,
+    swipeSlot: 1,
     percent: 0,
+    activeMode: mode,
     pageEls: [],
     saveTimer: null,
     token: (readerState ? readerState.token : 0) + 1,
@@ -2013,6 +2132,7 @@ async function openStreamReader(series, chapterIndex) {
     returnPreview
   };
   readerState = st;
+  applyReaderModeUI(mode);
   const token = st.token;
 
   $('readerSeries').textContent = series.title;
@@ -2117,8 +2237,12 @@ async function openStreamReader(series, chapterIndex) {
   const targetPage = Math.min(Math.max(1, prev.page || 1), images.length);
   requestAnimationFrame(() => {
     if (!readerState || readerState.token !== token) return;
-    if (targetPage > 1) scrollToReaderPage(targetPage);
-    onReaderScroll();
+    if (readerState.activeMode === 'swipe') {
+      goToSwipePage(targetPage, 0);
+    } else {
+      if (targetPage > 1) scrollToReaderPage(targetPage);
+      onReaderScroll();
+    }
   });
 }
 
@@ -2831,18 +2955,69 @@ $('seriesDelete').addEventListener('click', async () => {
 
 $('readerBack').addEventListener('click', closeReader);
 $('readerClose').addEventListener('click', closeReader);
+const rModeBtn = $('readerModeBtn');
+if (rModeBtn) rModeBtn.addEventListener('click', toggleReaderMode);
+const rPagePrev = $('readerPagePrev');
+if (rPagePrev) rPagePrev.addEventListener('click', e => { e.stopPropagation(); swipeStep(-1); });
+const rPageNext = $('readerPageNext');
+if (rPageNext) rPageNext.addEventListener('click', e => { e.stopPropagation(); swipeStep(1); });
 $('readerPrev').addEventListener('click', () => readerStep(-1));
 $('readerNext').addEventListener('click', () => readerStep(1));
 $('readerZoomOut').addEventListener('click', () => zoomReader(-1));
 $('readerZoomIn').addEventListener('click', () => zoomReader(1));
 $('readerScroll').addEventListener('scroll', () => {
-  if (!readerState || !readerState.pages || readerState.scrollRaf) return;
+  if (!readerState || !readerState.pages || readerState.activeMode === 'swipe' || readerState.scrollRaf) return;
   readerState.scrollRaf = requestAnimationFrame(() => {
     if (!readerState) return;
     readerState.scrollRaf = 0;
     onReaderScroll();
   });
 }, { passive: true });
+
+(() => {
+  const scroll = $('readerScroll');
+  if (!scroll) return;
+  let drag = null;
+  const activeEl = () => {
+    if (!readerState) return null;
+    const pagesEl = $('readerPages');
+    return pagesEl ? pagesEl.querySelector('.active-page') : null;
+  };
+  scroll.addEventListener('pointerdown', e => {
+    if (!readerState || readerState.activeMode !== 'swipe') return;
+    if (e.target.closest('button, a')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+  });
+  scroll.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x;
+    drag.dy = e.clientY - drag.y;
+    const el = activeEl();
+    if (el && Math.abs(drag.dx) > 10 && Math.abs(drag.dx) > Math.abs(drag.dy)) {
+      el.style.transform = `perspective(1200px) translate3d(${(drag.dx * 0.45).toFixed(1)}px, 0, 0) rotateY(${(-drag.dx * 0.025).toFixed(2)}deg)`;
+    }
+  });
+  const endDrag = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { dx, dy } = drag;
+    const x = e.clientX;
+    drag = null;
+    const el = activeEl();
+    if (el) el.style.transform = '';
+    if (!readerState || readerState.activeMode !== 'swipe') return;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+      swipeStep(dx < 0 ? 1 : -1);
+    } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && e.type === 'pointerup') {
+      const rect = scroll.getBoundingClientRect();
+      const rel = (x - rect.left) / Math.max(1, rect.width);
+      if (rel >= 0.62) swipeStep(1);
+      else if (rel <= 0.38) swipeStep(-1);
+    }
+  };
+  scroll.addEventListener('pointerup', endDrag);
+  scroll.addEventListener('pointercancel', endDrag);
+})();
 
 document.addEventListener('keydown', e => {
   if ($('reader').classList.contains('hidden')) {
@@ -2853,10 +3028,17 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape') { e.preventDefault(); closeReader(); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); readerStep(-1); }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); readerStep(1); }
-  else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomReader(1); }
-  else if (e.key === '-') { e.preventDefault(); zoomReader(-1); }
+  else if (readerState && readerState.activeMode === 'swipe') {
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); swipeStep(-1); }
+    else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); swipeStep(1); }
+    else if (e.key === '[') { e.preventDefault(); readerStep(-1); }
+    else if (e.key === ']') { e.preventDefault(); readerStep(1); }
+  } else {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); readerStep(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); readerStep(1); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomReader(1); }
+    else if (e.key === '-') { e.preventDefault(); zoomReader(-1); }
+  }
 });
 
 setInterval(() => {

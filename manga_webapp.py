@@ -46,7 +46,7 @@ def get(url, session, referer=None):
     return r
 
 def chapter_num(url):
-    m = re.search(r'[?&]num=([0-9]+(?:[.\-][0-9]+)?)', url, re.I)
+    m = re.search(r'[?&](?:num|episode_no)=([0-9]+(?:[.\-][0-9]+)?)', url, re.I)
     if m: return m.group(1)
     m = re.search(r'chapter[-=/]([0-9]+(?:[.\-][0-9]+)?)', url, re.I)
     return m.group(1) if m else None
@@ -321,7 +321,103 @@ def _mgeko_series_info(series_url, slug, session):
         'chapters': [{'url': u, 'name': chapter_name(u), 'number': chapter_num(u) or ''} for u in links],
     }
 
+def _webtoons_meta(url):
+    p = urlparse(url)
+    host = (p.hostname or '').lower()
+    if not host.endswith('webtoons.com'):
+        return None
+    m = re.search(r'(?:^|&)title_no=(\d+)', p.query)
+    if not m:
+        return None
+    is_canvas = '/canvas/' in p.path.lower()
+    return is_canvas, m.group(1)
+
+def _webtoons_chapter_check(url):
+    p = urlparse(url)
+    host = (p.hostname or '').lower()
+    return host.endswith('webtoons.com') and ('episode_no=' in p.query or '/viewer' in p.path.lower())
+
+def _webtoons_series_info(series_url, is_canvas, title_no, session):
+    r = get(series_url, session, referer='https://www.webtoons.com/')
+    html = r.text
+    mh = re.search(r'<h[1-3][^>]*class=["\'][^"\']*subj[^"\']*["\'][^>]*>(.*?)</h[1-3]>', html, re.I | re.S)
+    if not mh:
+        mh = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']', html, re.I)
+        title = unescape(mh.group(1)).strip() if mh else f'Webtoon {title_no}'
+    else:
+        title = unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', mh.group(1))).strip())
+    cover = page_cover(html, series_url)
+    dm = re.search(r'<p[^>]*class=["\'][^"\']*summary[^"\']*["\'][^>]*>(.*?)</p>', html, re.I | re.S)
+    description = clean_synopsis(dm.group(1)) if dm else page_description(html)
+
+    chapters = []
+    kind = 'canvas' if is_canvas else 'webtoon'
+    try:
+        rj = session.get(
+            f'https://m.webtoons.com/api/v1/{kind}/{title_no}/episodes?pageSize=2000',
+            headers={'User-Agent': HEADERS['User-Agent'], 'Referer': 'https://m.webtoons.com/'},
+            timeout=20,
+        )
+        rj.raise_for_status()
+        ep_list = ((rj.json() or {}).get('result') or {}).get('episodeList') or []
+        seen_ep = set()
+        for ep in sorted(ep_list, key=lambda e: int(e.get('episodeNo') or 0)):
+            ep_no = int(ep.get('episodeNo') or 0)
+            vlink = ep.get('viewerLink') or ''
+            if not vlink or ep_no in seen_ep:
+                continue
+            seen_ep.add(ep_no)
+            ep_url = urljoin('https://www.webtoons.com', vlink)
+            ep_title = clean_synopsis(ep.get('episodeTitle') or f'Episode {ep_no}', 120)
+            if ep_title and not re.match(rf'^Episode\s+{ep_no}$', ep_title, re.I):
+                label = f'Ep. {ep_no} · {ep_title}'
+            else:
+                label = f'Episode {ep_no}'
+            chapters.append({'url': ep_url, 'name': label, 'number': str(ep_no)})
+    except Exception:
+        pass
+
+    if not chapters:
+        seen_ep = set()
+        for ep_no_s, body in re.findall(r'<li[^>]+id=["\']episode_(\d+)["\'][^>]*>(.*?)</li>', html, re.I | re.S):
+            ep_no = int(ep_no_s)
+            if ep_no in seen_ep:
+                continue
+            hm = re.search(r'href=["\']([^"\']+)["\']', body, re.I)
+            if not hm:
+                continue
+            seen_ep.add(ep_no)
+            sm = re.search(r'class=["\']subj["\'][^>]*>.*?<span[^>]*>(.*?)</span>', body, re.I | re.S)
+            ep_title = clean_synopsis(sm.group(1), 120) if sm else f'Episode {ep_no}'
+            chapters.append({'url': unescape(hm.group(1)), 'name': ep_title or f'Episode {ep_no}', 'number': str(ep_no)})
+        chapters.sort(key=lambda c: int(c['number']))
+
+    return {'title': title, 'cover': cover, 'description': description, 'chapters': chapters}
+
+def _webtoons_chapter_images(url, session):
+    html = get(url, session, referer='https://www.webtoons.com/').text
+    tags = [t for t in re.findall(r'<img\b[^>]*>', html, re.I) if re.search(r'\bclass=["\'][^"\']*\b_images\b', t, re.I)]
+    if not tags:
+        block = re.search(r'id=["\']_imageList["\'][^>]*>(.*?)<!--', html, re.I | re.S)
+        tags = re.findall(r'<img\b[^>]*>', block.group(1) if block else html, re.I)
+    out = []
+    seen = set()
+    for tag in tags:
+        m = re.search(r'\bdata-url=["\'](https?://[^"\']+)["\']', tag, re.I) or re.search(r'\bsrc=["\'](https?://[^"\']+)["\']', tag, re.I)
+        if not m:
+            continue
+        src = unescape(m.group(1).strip())
+        if 'bg_transparency' in src or 'webtoons-static' in src:
+            continue
+        if src not in seen:
+            seen.add(src)
+            out.append(src)
+    return out
+
 def get_series_info(series_url, session):
+    wt = _webtoons_meta(series_url)
+    if wt:
+        return _webtoons_series_info(series_url, wt[0], wt[1], session)
     md = _mangadex_id(series_url)
     if md:
         return _mangadex_series_info(md, session)
@@ -490,6 +586,11 @@ def chapter_images(url, session):
     wc = _weebcentral_chapter_id(url)
     if wc:
         res = _weebcentral_chapter_images(wc, session)
+        if res:
+            _CHAPTER_IMG_CACHE[url] = (now, res)
+        return res
+    if _webtoons_chapter_check(url):
+        res = _webtoons_chapter_images(url, session)
         if res:
             _CHAPTER_IMG_CACHE[url] = (now, res)
         return res
@@ -767,8 +868,11 @@ class Handler(BaseHTTPRequestHandler):
                 host = (urlparse(url).hostname or '').lower()
                 is_md = host.endswith(('mangadex.org', 'mangadex.network'))
                 h = {'User-Agent': 'Manga2PDF/1.0'} if is_md else dict(HEADERS)
-                if not is_md and ref.startswith(('http://', 'https://')):
-                    h['Referer'] = ref
+                if not is_md:
+                    if host.endswith('pstatic.net'):
+                        h['Referer'] = 'https://www.webtoons.com/'
+                    elif ref.startswith(('http://', 'https://')):
+                        h['Referer'] = ref
                 r = requests.get(requote_uri(url), headers=h, timeout=30)
                 r.raise_for_status()
                 ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0].strip().lower()
@@ -799,8 +903,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(404, 'not found', 'text/plain')
                 is_md = urlparse(url).hostname in ('uploads.mangadex.org', 'mangadex.org')
                 h = {'User-Agent': 'Manga2PDF/1.0'} if is_md else dict(HEADERS)
-                if not is_md and ref.startswith(('http://', 'https://')):
-                    h['Referer'] = ref
+                if not is_md:
+                    if (urlparse(url).hostname or '').endswith('pstatic.net'):
+                        h['Referer'] = 'https://www.webtoons.com/'
+                    elif ref.startswith(('http://', 'https://')):
+                        h['Referer'] = ref
                 r = requests.get(requote_uri(url), headers=h, timeout=20)
                 r.raise_for_status()
                 ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0].strip().lower()

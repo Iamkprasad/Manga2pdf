@@ -300,6 +300,8 @@ pre{margin:0;background:#0a0719;color:#9ff5c7;border:3px solid var(--ink);border
 .sample-tag.manhwa{background:var(--pink);color:#fff;border-color:transparent}
 .sample-tag.manga{background:var(--cyan);color:var(--ink);border-color:transparent}
 .sample-tag.manhua{background:var(--orange);color:var(--ink);border-color:transparent}
+.sample-tag.webtoon{background:var(--mint);color:var(--ink);border-color:transparent}
+.sample-tag.comic{background:var(--yellow);color:var(--ink);border-color:transparent}
 .sample-source{font-size:9px;font-weight:800;letter-spacing:.4px;color:#a89ed0;text-transform:uppercase}
 .sample-rating{font-size:10px;font-weight:800;color:var(--yellow);margin-left:auto}
 .sample-name{font-weight:900;color:#fff;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -467,6 +469,59 @@ body.no-scroll{overflow:hidden}
 .reader-end-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .reader-progress{flex:none;height:6px;background:#100b24}
 .reader-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--violet),var(--pink),var(--yellow));transition:width .15s linear}
+.reader-mode-btn{
+  flex:none;height:38px;padding:0 11px;border:2px solid var(--ink);border-radius:10px;
+  background:#2d2360;color:#fff;font-family:inherit;font-size:11px;font-weight:900;letter-spacing:.7px;
+  white-space:nowrap;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .1s,background .15s;
+}
+.reader-mode-btn:hover{background:#41318a;transform:translate(-1px,-1px)}
+.reader-mode-btn.is-swipe{background:var(--yellow);color:var(--ink)}
+.reader-side-nav{
+  position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:68px;
+  border:2px solid var(--ink);border-radius:14px;background:rgba(20,14,48,.76);color:#fff;
+  font-size:28px;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;
+  box-shadow:3px 3px 0 rgba(0,0,0,.55);transition:background .15s,transform .12s;backdrop-filter:blur(4px);
+}
+.reader-side-nav:hover:not(:disabled){background:rgba(255,61,139,.88);transform:translateY(-50%) scale(1.05)}
+.reader-side-nav:disabled{opacity:.25;cursor:not-allowed}
+.reader-side-nav.prev{left:12px}
+.reader-side-nav.next{right:12px}
+.reader.swipe-mode #readerZoomOut,.reader.swipe-mode #readerZoomIn{display:none}
+.reader.swipe-mode .reader-scroll{
+  overflow:hidden;display:grid;place-items:center;padding:10px 64px;
+  touch-action:pan-y;user-select:none;position:relative;cursor:grab;
+}
+.reader.swipe-mode .reader-scroll:active{cursor:grabbing}
+.reader.swipe-mode .reader-pages{
+  max-width:100% !important;width:100%;height:100%;display:grid;place-items:center;
+  background:transparent;overflow:visible;gap:0;
+}
+.reader.swipe-mode .reader-page,.reader.swipe-mode .reader-end{display:none}
+.reader.swipe-mode .reader-page.active-page{
+  display:flex;align-items:center;justify-content:center;width:auto;max-width:min(940px,100%);
+  max-height:calc(100vh - 84px);margin:0 auto;border-radius:10px;background:transparent;
+  box-shadow:0 16px 44px rgba(0,0,0,.7);will-change:transform,opacity;transform-origin:center center;
+}
+.reader.swipe-mode .reader-page.active-page img{
+  width:auto;height:auto;max-width:100%;max-height:calc(100vh - 84px);
+  object-fit:contain;border-radius:8px;border:2px solid var(--ink);background:#fff;
+  pointer-events:none;
+}
+.reader.swipe-mode .reader-page.stream-slot.active-page{min-height:0;background:transparent}
+.reader.swipe-mode .reader-page.stream-slot.active-page:not(.rendered){
+  min-width:min(460px,84vw);min-height:58vh;background:#161031;border:2px solid #352b66;
+}
+.reader.swipe-mode .reader-end.active-page{display:block;max-width:460px;width:92%}
+@keyframes pageSwipeNext{
+  0%{opacity:.28;transform:perspective(1200px) translate3d(68px,0,0) rotateY(-14deg) scale(.96)}
+  100%{opacity:1;transform:perspective(1200px) translate3d(0,0,0) rotateY(0deg) scale(1)}
+}
+@keyframes pageSwipePrev{
+  0%{opacity:.28;transform:perspective(1200px) translate3d(-68px,0,0) rotateY(14deg) scale(.96)}
+  100%{opacity:1;transform:perspective(1200px) translate3d(0,0,0) rotateY(0deg) scale(1)}
+}
+.reader.swipe-mode .active-page.swipe-next{animation:pageSwipeNext .28s cubic-bezier(.22,.82,.28,1)}
+.reader.swipe-mode .active-page.swipe-prev{animation:pageSwipePrev .28s cubic-bezier(.22,.82,.28,1)}
 
 /* ---------- MOTION ---------- */
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
@@ -526,6 +581,12 @@ body.no-scroll{overflow:hidden}
   .library-tools .mini-input{flex:1 1 130px}
   .reader-bar{gap:6px;padding:7px 8px}
   .reader-icon{width:34px;height:34px;font-size:16px;border-radius:9px}
+  .reader-mode-btn{height:34px;padding:0 8px;font-size:10px}
+  .reader-side-nav{width:34px;height:52px;font-size:22px;border-radius:10px}
+  .reader-side-nav.prev{left:6px}
+  .reader-side-nav.next{right:6px}
+  .reader.swipe-mode .reader-scroll{padding:6px 42px}
+  .reader.swipe-mode .reader-page.active-page,.reader.swipe-mode .reader-page.active-page img{max-height:calc(100vh - 76px)}
   .reader-title span:last-child{font-size:13px}
   .reader-title span:first-child{font-size:11px}
   .reader-pageno{font-size:14px;min-width:52px}
