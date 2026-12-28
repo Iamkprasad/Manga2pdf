@@ -2248,10 +2248,13 @@ window.addEventListener('resize', () => {
   if (active) showTab(active.dataset.tab);
 });
 
-/* ================= CATALOG TITLE SEARCH ================= */
+/* ================= CATALOG + LIVE TITLE SEARCH ================= */
 let searchMatches = [];
 let searchActive = -1;
 const SEARCH_LIMIT = 12;
+const liveSearchCache = new Map();
+let liveSearchTimer = null;
+let liveSearchSeq = 0;
 
 function scoreTitle(entry, q, tokens) {
   if (!tokens.every(t => entry.normAll.includes(t))) return 0;
@@ -2270,7 +2273,81 @@ function scoreTitle(entry, q, tokens) {
   return score - p.length * 0.01;
 }
 
-function renderSearchResults() {
+async function fetchLiveSearch(rawQuery) {
+  const q = rawQuery.trim();
+  if (q.length < 2) return [];
+  const key = q.toLowerCase();
+  const cached = liveSearchCache.get(key);
+  if (cached && Date.now() - cached.t < 300000) return cached.items;
+  const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+  const data = await res.json().catch(() => ({}));
+  const items = Array.isArray(data.results) ? data.results : [];
+  if (liveSearchCache.size >= 15) {
+    const firstKey = liveSearchCache.keys().next().value;
+    liveSearchCache.delete(firstKey);
+  }
+  liveSearchCache.set(key, { t: Date.now(), items });
+  return items;
+}
+
+function makeSearchResultRow(entry, i, activeIdx, isLive = false) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'title-result' + (i === activeIdx ? ' active' : '');
+  row.id = 'titleSearchOpt' + i;
+  row.setAttribute('role', 'option');
+  row.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false');
+
+  const cover = document.createElement('span');
+  cover.className = 'title-result-cover';
+  cover.setAttribute('aria-hidden', 'true');
+  if (entry.cover) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.onerror = () => { img.remove(); cover.textContent = twoInitials(entry.title); };
+    img.src = entry.cover;
+    cover.appendChild(img);
+  } else {
+    cover.textContent = twoInitials(entry.title);
+  }
+
+  const info = document.createElement('span');
+  info.className = 'title-result-info';
+  const name = document.createElement('span');
+  name.className = 'title-result-name';
+  name.textContent = entry.title;
+  const meta = document.createElement('span');
+  meta.className = 'title-result-meta';
+  if (entry.tag) {
+    const tag = document.createElement('span');
+    tag.className = 'sample-tag ' + entry.tag;
+    tag.dataset.type = entry.tag;
+    tag.textContent = entry.tag.toUpperCase();
+    meta.appendChild(tag);
+  }
+  if (entry.source) {
+    const src = document.createElement('span');
+    src.className = 'title-result-source';
+    src.textContent = entry.source;
+    meta.appendChild(src);
+  }
+  const ok = document.createElement('span');
+  ok.className = 'link-ok';
+  ok.textContent = isLive ? '🌐 LIVE MATCH' : '✓ WORKING LINK';
+  meta.appendChild(ok);
+  info.append(name, meta);
+
+  const open = document.createElement('span');
+  open.className = 'title-result-open';
+  open.textContent = 'OPEN →';
+  row.append(cover, info, open);
+  row.addEventListener('click', () => openSearchResult(entry));
+  return row;
+}
+
+function renderSearchResults(includeLive = false) {
   const input = $('titleSearch');
   const box = $('titleSearchResults');
   const count = $('titleSearchCount');
@@ -2278,6 +2355,7 @@ function renderSearchResults() {
   const raw = input.value.trim();
   const q = normTitle(raw);
   if (!q) {
+    clearTimeout(liveSearchTimer);
     box.replaceChildren();
     box.classList.add('hidden');
     input.setAttribute('aria-expanded', 'false');
@@ -2294,87 +2372,83 @@ function renderSearchResults() {
     if (sc > 0) scored.push([sc, entry]);
   }
   scored.sort((a, b) => b[0] - a[0] || a[1].normPrimary.length - b[1].normPrimary.length || a[1].title.localeCompare(b[1].title));
-  searchMatches = scored.slice(0, SEARCH_LIMIT).map(pair => pair[1]);
+  const localHits = scored.slice(0, SEARCH_LIMIT).map(pair => pair[1]);
+  const localUrls = new Set(localHits.map(e => e.url));
+
+  const cachedLive = liveSearchCache.get(raw.toLowerCase());
+  const liveHits = cachedLive ? cachedLive.items.filter(e => !localUrls.has(e.url)).slice(0, 14) : [];
+
+  searchMatches = [...localHits, ...liveHits];
   searchActive = searchMatches.length ? 0 : -1;
   box.replaceChildren();
   box.classList.remove('hidden');
   input.setAttribute('aria-expanded', 'true');
-  if (count) count.textContent = scored.length ? `${scored.length} working link${scored.length === 1 ? '' : 's'}` : 'No link';
-  if (!searchMatches.length) {
+
+  if (count) {
+    const tot = scored.length + liveHits.length;
+    count.textContent = tot ? `${tot} match${tot === 1 ? '' : 'es'}` : 'Search web…';
+  }
+
+  const frag = document.createDocumentFragment();
+  if (!localHits.length && !liveHits.length) {
     const empty = document.createElement('div');
     empty.className = 'title-search-empty';
-    empty.append('No working catalog link for “');
+    empty.append('No local catalog match for “');
     const b = document.createElement('b');
     b.textContent = raw;
-    empty.append(b, '”. Try a shorter title or paste the series URL in MISSION BRIEF above.');
-    box.appendChild(empty);
-    input.removeAttribute('aria-activedescendant');
-    return;
+    empty.append(b, '”. Search live across MangaDex, MangaPill, WeebCentral, MangaRead & Webtoons:');
+    frag.appendChild(empty);
+  } else {
+    localHits.forEach((entry, i) => frag.appendChild(makeSearchResultRow(entry, i, searchActive, false)));
+    if (liveHits.length) {
+      const div = document.createElement('div');
+      div.className = 'title-search-divider';
+      div.innerHTML = `<span>🌐 LIVE WEB RESULTS (${liveHits.length})</span>`;
+      frag.appendChild(div);
+      liveHits.forEach((entry, j) => frag.appendChild(makeSearchResultRow(entry, localHits.length + j, searchActive, true)));
+    }
   }
-  const frag = document.createDocumentFragment();
-  searchMatches.forEach((entry, i) => {
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'title-result' + (i === searchActive ? ' active' : '');
-    row.id = 'titleSearchOpt' + i;
-    row.setAttribute('role', 'option');
-    row.setAttribute('aria-selected', i === searchActive ? 'true' : 'false');
 
-    const cover = document.createElement('span');
-    cover.className = 'title-result-cover';
-    cover.setAttribute('aria-hidden', 'true');
-    if (entry.cover) {
-      const img = document.createElement('img');
-      img.alt = '';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.onerror = () => { img.remove(); cover.textContent = twoInitials(entry.title); };
-      img.src = entry.cover;
-      cover.appendChild(img);
-    } else {
-      cover.textContent = twoInitials(entry.title);
+  if (raw.length >= 2 && !cachedLive) {
+    const liveBtn = document.createElement('button');
+    liveBtn.type = 'button';
+    liveBtn.className = 'title-search-live-btn';
+    liveBtn.textContent = `🌐 SEARCH MORE FOR “${raw}” ACROSS ALL SOURCES`;
+    liveBtn.addEventListener('click', () => triggerLiveSearch(raw, liveBtn));
+    frag.appendChild(liveBtn);
+    if (!includeLive && raw.length >= 3 && localHits.length < 4) {
+      clearTimeout(liveSearchTimer);
+      liveSearchTimer = setTimeout(() => triggerLiveSearch(raw), 380);
     }
+  }
 
-    const info = document.createElement('span');
-    info.className = 'title-result-info';
-    const name = document.createElement('span');
-    name.className = 'title-result-name';
-    name.textContent = entry.title;
-    const meta = document.createElement('span');
-    meta.className = 'title-result-meta';
-    if (entry.tag) {
-      const tag = document.createElement('span');
-      tag.className = 'sample-tag ' + entry.tag;
-      tag.textContent = entry.tag.toUpperCase();
-      meta.appendChild(tag);
-    }
-    if (entry.source) {
-      const src = document.createElement('span');
-      src.className = 'title-result-source';
-      src.textContent = entry.source;
-      meta.appendChild(src);
-    }
-    const ok = document.createElement('span');
-    ok.className = 'link-ok';
-    ok.textContent = '✓ WORKING LINK';
-    meta.appendChild(ok);
-    info.append(name, meta);
-
-    const open = document.createElement('span');
-    open.className = 'title-result-open';
-    open.textContent = 'OPEN →';
-    row.append(cover, info, open);
-    row.addEventListener('click', () => openSearchResult(entry));
-    frag.appendChild(row);
-  });
   box.appendChild(frag);
-  if (scored.length > searchMatches.length) {
-    const more = document.createElement('div');
-    more.className = 'title-search-more';
-    more.textContent = `+${scored.length - searchMatches.length} more — keep typing to narrow it down`;
-    box.appendChild(more);
+  if (searchMatches.length) input.setAttribute('aria-activedescendant', 'titleSearchOpt' + Math.max(0, searchActive));
+  else input.removeAttribute('aria-activedescendant');
+}
+
+async function triggerLiveSearch(rawQuery, btnEl = null) {
+  const input = $('titleSearch');
+  const q = (rawQuery || (input && input.value) || '').trim();
+  if (q.length < 2) return;
+  const seq = ++liveSearchSeq;
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = `🌐 Searching MangaDex, MangaPill, WeebCentral, MangaRead & Webtoons…`;
   }
-  input.setAttribute('aria-activedescendant', 'titleSearchOpt' + Math.max(0, searchActive));
+  const count = $('titleSearchCount');
+  if (count && !searchMatches.length) count.textContent = 'Searching online…';
+  try {
+    await fetchLiveSearch(q);
+    if (seq === liveSearchSeq && input && input.value.trim().toLowerCase() === q.toLowerCase()) {
+      renderSearchResults(true);
+    }
+  } catch (e) {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = `🌐 RETRY ONLINE SEARCH FOR “${q}”`;
+    }
+  }
 }
 
 function paintSearchActive() {
@@ -2431,6 +2505,9 @@ if (titleSearch) {
       if (searchMatches.length) {
         e.preventDefault();
         openSearchResult(searchMatches[Math.max(0, searchActive)]);
+      } else if (titleSearch.value.trim().length >= 2) {
+        e.preventDefault();
+        triggerLiveSearch(titleSearch.value.trim());
       }
     } else if (e.key === 'Escape') {
       closeSearchBox();
@@ -2633,8 +2710,10 @@ function initBrowse() {
   }
 
   const searchIn = $('browseSearch');
+  const browseLiveBtn = $('browseLiveBtn');
   if (searchIn) {
     searchIn.addEventListener('input', () => {
+      if (browseLiveBtn) browseLiveBtn.classList.toggle('hidden', searchIn.value.trim().length < 2);
       clearTimeout(browseSearchTimer);
       browseSearchTimer = setTimeout(() => {
         browseState.query = searchIn.value;
@@ -2642,6 +2721,15 @@ function initBrowse() {
         renderBrowse();
       }, 180);
     });
+    searchIn.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && searchIn.value.trim().length >= 2) {
+        e.preventDefault();
+        runBrowseLiveSearch();
+      }
+    });
+  }
+  if (browseLiveBtn) {
+    browseLiveBtn.addEventListener('click', runBrowseLiveSearch);
   }
 
   const moreBtn = $('browseMore');
@@ -2699,8 +2787,22 @@ function renderBrowse(force = false) {
   if (!grid) return;
 
   const items = getBrowseItems();
-  const shown = items.slice(0, browseState.limit);
-  if (note) note.textContent = `Showing ${shown.length} of ${items.length} titles`;
+  const qRaw = browseState.query.trim();
+  const cachedLive = qRaw.length >= 2 ? liveSearchCache.get(qRaw.toLowerCase()) : null;
+  let merged = items;
+  if (cachedLive && cachedLive.items.length) {
+    const seen = new Set(items.map(x => x.url));
+    const extras = cachedLive.items.filter(it => {
+      if (seen.has(it.url)) return false;
+      if (browseState.type && it.tag !== browseState.type) return false;
+      if (browseState.source && it.source !== browseState.source) return false;
+      return true;
+    });
+    extras.forEach(it => browseItemMap.set(it.url, it));
+    merged = items.concat(extras);
+  }
+  const shown = merged.slice(0, browseState.limit);
+  if (note) note.textContent = `Showing ${shown.length} of ${merged.length} titles` + (cachedLive ? ' (incl. live web)' : '');
   if (shelfBar) {
     if (browseState.shelf) {
       shelfBar.classList.remove('hidden');
@@ -2730,7 +2832,9 @@ function renderBrowse(force = false) {
   if (!shown.length) {
     const empty = document.createElement('div');
     empty.className = 'browse-empty';
-    empty.textContent = 'No titles match your filters.';
+    empty.textContent = qRaw.length >= 2
+      ? 'No titles matched locally — click 🌐 SEARCH ONLINE above to search 50,000+ titles across all sources.'
+      : 'No titles match your filters.';
     grid.appendChild(empty);
   } else {
     const frag = document.createDocumentFragment();
@@ -2791,9 +2895,24 @@ function renderBrowse(force = false) {
   }
 
   if (moreBtn) {
-    const remaining = items.length - shown.length;
+    const remaining = merged.length - shown.length;
     moreBtn.classList.toggle('hidden', remaining <= 0);
     if (remaining > 0) moreBtn.textContent = `LOAD MORE (${remaining} LEFT)`;
+  }
+}
+
+async function runBrowseLiveSearch() {
+  const searchIn = $('browseSearch');
+  const btn = $('browseLiveBtn');
+  const q = (searchIn && searchIn.value || '').trim();
+  if (q.length < 2) return;
+  browseState.query = q;
+  if (btn) { btn.disabled = true; btn.textContent = '🌐 SEARCHING…'; }
+  try {
+    await fetchLiveSearch(q);
+    renderBrowse(true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🌐 SEARCH ONLINE'; }
   }
 }
 initBrowse();

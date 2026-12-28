@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=27">
+  <link rel="stylesheet" href="/style.css?v=28">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -464,7 +464,7 @@
     <section id="titleSearchPanel" class="panel title-search-panel" aria-label="Search catalog titles">
       <div class="title-search-box">
         <span class="title-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span>
-        <input id="titleSearch" class="title-search-input" type="search" placeholder="Search a title — Batman, unOrdinary, Dragon Ball, One Piece…" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search catalog titles" aria-autocomplete="list" aria-controls="titleSearchResults" aria-expanded="false">
+        <input id="titleSearch" class="title-search-input" type="search" placeholder="Search 50,000+ titles across sources — Batman, Kingdom, Solo Leveling…" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search catalog and online titles" aria-autocomplete="list" aria-controls="titleSearchResults" aria-expanded="false">
         <span id="titleSearchCount" class="title-search-count" aria-live="polite"></span>
       </div>
       <div id="titleSearchResults" class="title-search-results hidden" role="listbox" aria-label="Matching catalog titles"></div>
@@ -485,7 +485,8 @@
           <span id="browseResultNote" class="panel-note">Showing 0 of 1153 titles</span>
         </div>
         <div class="browse-controls">
-          <input id="browseSearch" class="mini-input browse-search" placeholder="Search all titles…" autocomplete="off">
+          <input id="browseSearch" class="mini-input browse-search" placeholder="Search catalog or all online sources…" autocomplete="off">
+          <button id="browseLiveBtn" class="btn-small browse-live-btn hidden" type="button">🌐 SEARCH ONLINE</button>
           <select id="browseSource" class="mini-input browse-select" aria-label="Filter by source">
             <option value="">All Sources</option>
           </select>
@@ -724,6 +725,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=22"></script>
+  <script src="/app.js?v=24"></script>
 </body>
 </html>

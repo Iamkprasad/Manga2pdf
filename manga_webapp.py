@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import hashlib, io, json, logging, mimetypes, os, re, threading, time
+from concurrent.futures import ThreadPoolExecutor
 from html import unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
@@ -830,6 +831,177 @@ def static_file(name):
     ctype = {'html':'text/html; charset=utf-8','css':'text/css; charset=utf-8','js':'application/javascript; charset=utf-8','json':'application/json; charset=utf-8'}.get(name.rsplit('.',1)[-1], 'application/octet-stream')
     return open(path,'rb').read(), ctype
 
+_SEARCH_CACHE = {}
+
+def _proxy_cover_url(cover, ref):
+    if not cover:
+        return ''
+    return f'/api/cover?url={quote(cover, safe="")}&ref={quote(ref, safe="")}'
+
+def _search_mangadex(q):
+    r = requests.get(
+        'https://api.mangadex.org/manga',
+        params={
+            'title': q,
+            'limit': 8,
+            'availableTranslatedLanguage[]': 'en',
+            'contentRating[]': ['safe', 'suggestive'],
+            'includes[]': 'cover_art',
+            'order[relevance]': 'desc',
+        },
+        headers={'User-Agent': 'Manga2PDF/1.0', 'Connection': 'close'},
+        timeout=(4, 6),
+    )
+    r.raise_for_status()
+    out = []
+    for m in (r.json().get('data') or []):
+        mid = m.get('id')
+        at = m.get('attributes') or {}
+        titles = at.get('title') or {}
+        title = titles.get('en') or next(iter(titles.values()), '')
+        if not mid or not title:
+            continue
+        fn = ''
+        for rel in (m.get('relationships') or []):
+            if rel.get('type') == 'cover_art':
+                fn = (rel.get('attributes') or {}).get('fileName') or ''
+                break
+        lang = (at.get('originalLanguage') or '').lower()
+        tag = {'ko': 'manhwa', 'zh': 'manhua', 'zh-hk': 'manhua', 'en': 'comic'}.get(lang, 'manga')
+        fmt_names = {(t.get('attributes') or {}).get('name', {}).get('en', '').lower() for t in (at.get('tags') or [])}
+        if 'oneshot' in fmt_names:
+            tag = 'oneshot'
+        elif '4-koma' in fmt_names:
+            tag = '4-koma'
+        elif 'full color' in fmt_names and tag == 'manga':
+            tag = 'full-color'
+        u = f'https://mangadex.org/title/{mid}'
+        cov = _proxy_cover_url(f'https://uploads.mangadex.org/covers/{mid}/{fn}.256.jpg', u) if fn else ''
+        desc = clean_synopsis((at.get('description') or {}).get('en') or '', 220)
+        genres = [(t.get('attributes') or {}).get('name', {}).get('en') for t in (at.get('tags') or []) if (t.get('attributes') or {}).get('group') == 'genre']
+        out.append({'url': u, 'title': title, 'cover': cov, 'source': 'MangaDex', 'tag': tag, 'desc': desc, 'genres': [g for g in genres if g][:3]})
+    return out
+
+def _search_mangapill(q):
+    r = requests.get('https://mangapill.com/search', params={'q': q}, headers=HEADERS, timeout=(4, 6))
+    r.raise_for_status()
+    blocks = re.findall(r'<a[^>]+href="(/manga/\d+/([^"]+))"[^>]*>\s*<figure[^>]*>.*?<img[^>]+(?:data-src|src)="([^"]+)"[^>]*>.*?</figure>\s*</a>\s*<div[^>]*>.*?<div[^>]*font-black[^>]*>(.*?)</div>', r.text, re.I | re.S)
+    out = []
+    seen = set()
+    for href, slug, cov, raw_t in blocks[:8]:
+        u = 'https://mangapill.com' + href
+        if u in seen:
+            continue
+        seen.add(u)
+        title = unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw_t))).strip()
+        if not title:
+            continue
+        tag = 'full-color' if 'color' in (slug + ' ' + title).lower() else 'manga'
+        out.append({'url': u, 'title': title, 'cover': _proxy_cover_url(cov.strip(), u), 'source': 'MangaPill', 'tag': tag, 'desc': f'{title} on MangaPill', 'genres': []})
+    return out
+
+def _search_weebcentral(q):
+    r = requests.get(
+        'https://weebcentral.com/search/data',
+        params={'text': q, 'sort': 'Best Match', 'order': 'Descending', 'display_mode': 'Full Display'},
+        headers={**HEADERS, 'HX-Request': 'true'},
+        timeout=(4, 6),
+    )
+    r.raise_for_status()
+    arts = re.findall(r'<article\b[^>]*>(.*?)</article>', r.text, re.I | re.S)
+    out = []
+    seen = set()
+    for art in arts[:8]:
+        hm = re.search(r'href="(https://weebcentral\.com/series/[A-Za-z0-9]+/[^"]+)"', art, re.I)
+        if not hm:
+            continue
+        u = hm.group(1)
+        if u in seen:
+            continue
+        seen.add(u)
+        tm = re.search(r'<h2[^>]*>(.*?)</h2>', art, re.I | re.S) or re.search(r'data-tip="([^"]+)"', art, re.I)
+        title = unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', tm.group(1))).strip()) if tm else ''
+        if not title:
+            continue
+        im = re.search(r'<img[^>]+src="([^"]+)"', art, re.I)
+        cov = _proxy_cover_url(im.group(1).strip(), u) if im else ''
+        t_low = art.lower()
+        tag = 'manhwa' if '>manhwa<' in t_low else ('manhua' if '>manhua<' in t_low else ('comic' if '>comic<' in t_low or '>oel<' in t_low else 'manga'))
+        out.append({'url': u, 'title': title, 'cover': cov, 'source': 'WeebCentral', 'tag': tag, 'desc': f'{title} on WeebCentral', 'genres': []})
+    return out
+
+def _search_mangaread(q):
+    r = requests.get('https://www.mangaread.org/', params={'s': q, 'post_type': 'wp-manga'}, headers=HEADERS, timeout=(4, 6))
+    r.raise_for_status()
+    cards = re.findall(r'<div[^>]+class="[^"]*tab-thumb[^"]*"[^>]*>.*?<a[^>]+href="([^"]+)"[^>]*title="([^"]+)"[^>]*>.*?<img[^>]+(?:data-src|src)="([^"]+)"', r.text, re.I | re.S)
+    out = []
+    seen = set()
+    for u, raw_t, cov in cards[:8]:
+        if u in seen or '/manga/' not in u:
+            continue
+        seen.add(u)
+        title = unescape(raw_t).strip()
+        if not title:
+            continue
+        out.append({'url': u, 'title': title, 'cover': _proxy_cover_url(cov.strip(), u), 'source': 'MangaRead', 'tag': 'manhwa', 'desc': f'{title} on MangaRead', 'genres': []})
+    return out
+
+def _search_webtoons(q):
+    r = requests.get('https://www.webtoons.com/en/search/originals', params={'keyword': q}, headers={**HEADERS, 'Referer': 'https://www.webtoons.com/'}, timeout=(4, 6))
+    r.raise_for_status()
+    cards = re.findall(r'<a[^>]+href="(https://www\.webtoons\.com/en/([^/]+)/[^"]+title_no=\d+[^"]*)"[^>]*class="[^"]*_card_item[^"]*"[^>]*>.*?<img[^>]+src="([^"]+)"[^>]*>.*?<strong[^>]+class="title"[^>]*>(.*?)</strong>', r.text, re.I | re.S)
+    out = []
+    seen = set()
+    for u, cat, cov, raw_t in cards[:8]:
+        clean_u = unescape(u).split('&amp;')[0]
+        if clean_u in seen:
+            continue
+        seen.add(clean_u)
+        title = unescape(re.sub(r'\s+', ' ', raw_t)).strip()
+        if not title:
+            continue
+        tag = 'comic' if cat.lower() in ('super-hero', 'sf', 'horror', 'slice-of-life') and 'batman' in title.lower() or cat.lower() in ('super-hero', 'sf') else 'webtoon'
+        out.append({'url': clean_u, 'title': title, 'cover': _proxy_cover_url(cov.strip(), 'https://www.webtoons.com/'), 'source': 'Webtoons', 'tag': tag, 'desc': f'{cat.replace("-", " ").title()} series on Webtoons', 'genres': []})
+    return out
+
+def live_search_catalog(query):
+    q = re.sub(r'\s+', ' ', (query or '').strip())
+    if len(q) < 2:
+        return []
+    key = q.lower()
+    now = time.time()
+    cached = _SEARCH_CACHE.get(key)
+    if cached and now - cached[0] < 300:
+        return cached[1]
+    providers = [_search_mangapill, _search_weebcentral, _search_mangadex, _search_mangaread, _search_webtoons]
+    results = []
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futs = [pool.submit(fn, q) for fn in providers]
+        for fut in futs:
+            try:
+                results.extend(fut.result(timeout=7) or [])
+            except Exception:
+                pass
+    # Deduplicate by URL and rank by title closeness
+    qn = re.sub(r'[^a-z0-9]+', ' ', key).strip()
+    seen_u = set()
+    uniq = []
+    for it in results:
+        u = it.get('url')
+        if not u or u in seen_u:
+            continue
+        seen_u.add(u)
+        tn = re.sub(r'[^a-z0-9]+', ' ', it.get('title', '').lower()).strip()
+        score = 3 if tn == qn else (2 if tn.startswith(qn) else (1 if qn in tn else 0))
+        uniq.append((score, -len(tn), it))
+    uniq.sort(key=lambda x: (-x[0], x[1]))
+    final = [x[2] for x in uniq[:30]]
+    if len(_SEARCH_CACHE) >= 40:
+        oldest = min(_SEARCH_CACHE, key=lambda k: _SEARCH_CACHE[k][0])
+        _SEARCH_CACHE.pop(oldest, None)
+    _SEARCH_CACHE[key] = (now, final)
+    return final
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype='application/json', cache='no-store'):
         b = body if isinstance(body, (bytes, bytearray)) else body.encode()
@@ -875,6 +1047,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(list_pdfs()))
         if p.path == '/api/library':
             return self._send(200, json.dumps(build_library()))
+        if p.path == '/api/search':
+            q = (parse_qs(p.query).get('q') or [''])[0]
+            return self._send(200, json.dumps({'query': q, 'results': live_search_catalog(q)}))
         if p.path == '/api/page':
             qs = parse_qs(p.query)
             url = (qs.get('url') or [''])[0]
