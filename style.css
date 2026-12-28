@@ -275,12 +275,20 @@ pre{margin:0;background:#0a0719;color:#9ff5c7;border:3px solid var(--ink);border
 .shelf-title{margin:0;font-size:18px;font-weight:900;color:#fff;letter-spacing:.2px}
 .shelf-count{font-size:11px;font-weight:800;color:var(--muted)}
 .shelf-row{
-  display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 4px 10px;
-  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;padding:4px 0 6px;
 }
-.shelf-row::-webkit-scrollbar{height:8px}
-.shelf-row::-webkit-scrollbar-thumb{background:#3a2f68;border-radius:999px}
-.shelf-row::-webkit-scrollbar-track{background:#120d2b;border-radius:999px}
+.shelf-row .sample-card{
+  flex:none;width:100%;max-width:none;min-width:0;
+  content-visibility:auto;contain-intrinsic-size:185px 310px
+}
+.shelf-more-wrap{display:flex;justify-content:center;margin-top:12px}
+.shelf-more-btn{
+  background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:11px;
+  padding:8px 18px;font-family:'Bangers',cursive;font-size:16px;letter-spacing:1.1px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .15s;
+}
+.shelf-more-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink);background:#ffe07a}
+.shelf-more-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 .sample-card{
   flex:0 0 180px;width:180px;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;cursor:pointer;font-family:inherit;overflow:hidden;
   background:linear-gradient(180deg,#241a4e,#181137);border:2px solid #2e245f;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);
@@ -601,10 +609,16 @@ body.no-scroll{overflow:hidden}
   flex:none;width:100%;max-width:none;min-width:0;
   content-visibility:auto;contain-intrinsic-size:185px 310px
 }
+.browse-shelf-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:12px;padding:8px 12px;background:#19123a;border:2px solid var(--cyan);
+  border-radius:11px;font-size:12.5px;font-weight:800;color:#fff;
+}
+.browse-shelf-bar span b{color:var(--yellow)}
 .browse-more-wrap{display:flex;justify-content:center;margin-top:18px}
 .browse-empty{grid-column:1 / -1;text-align:center;color:var(--muted);font-weight:800;padding:40px 16px}
 @media (max-width:680px){
-  .browse-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .browse-grid,.shelf-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
 
 /* ---------- FULL-TOP BANNER SERIES PREVIEW POPUP ---------- */

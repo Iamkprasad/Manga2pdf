@@ -20,9 +20,9 @@ let sawRunning = false;
 const CATALOG = new Map();
 const normTitle = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const SEARCH_INDEX = [];
+const SHELF_URLS = new Map();
 let posterObserver = null;
-const SHELF_INITIAL = 12;
-const SHELF_STEP = 24;
+const SHELF_PREVIEW_LIMIT = 10;
 
 function observePoster(img) {
   if (!img || !img.dataset.src) return;
@@ -85,12 +85,36 @@ function makeSampleCard(item) {
   return btn;
 }
 
+function openShelfInBrowse(shelfTitle) {
+  initBrowse();
+  browseState.shelf = shelfTitle || '';
+  browseState.type = '';
+  browseState.genre = '';
+  browseState.source = '';
+  browseState.letter = '';
+  browseState.query = '';
+  browseState.sort = 'trending';
+  browseState.limit = BROWSE_PAGE;
+  if ($('browseSearch')) $('browseSearch').value = '';
+  if ($('browseSource')) $('browseSource').value = '';
+  if ($('browseType')) $('browseType').value = '';
+  if ($('browseSort')) $('browseSort').value = 'trending';
+  const gWrap = $('browseGenres');
+  if (gWrap) gWrap.querySelectorAll('.genre-chip').forEach(x => x.classList.toggle('active', x.dataset.genre === ''));
+  const aWrap = $('browseAlpha');
+  if (aWrap) aWrap.querySelectorAll('.alpha-btn').forEach(x => x.classList.toggle('active', x.dataset.letter === ''));
+  showTab('browse');
+  renderBrowse(true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function renderTopPicks(shelves) {
   const host = $('topPicksShelves');
   if (!host) return;
   host.innerHTML = '';
   const frag = document.createDocumentFragment();
   shelves.forEach(sh => {
+    const items = Array.isArray(sh.items) ? sh.items : [];
     const shelf = document.createElement('div');
     shelf.className = 'shelf';
 
@@ -101,49 +125,32 @@ function renderTopPicks(shelves) {
     h3.textContent = sh.title;
     const cnt = document.createElement('span');
     cnt.className = 'shelf-count';
-    cnt.textContent = `${sh.items.length} titles`;
+    cnt.textContent = `${items.length} titles`;
     head.appendChild(h3);
     head.appendChild(cnt);
 
     const row = document.createElement('div');
     row.className = 'shelf-row';
-    let shown = 0;
-
-    const appendChunk = (count) => {
-      const next = sh.items.slice(shown, shown + count);
-      if (!next.length) return;
-      const oldMore = row.querySelector('.shelf-more-card');
-      if (oldMore) oldMore.remove();
-      const cf = document.createDocumentFragment();
-      next.forEach(item => cf.appendChild(makeSampleCard(item)));
-      row.appendChild(cf);
-      shown += next.length;
-      const left = sh.items.length - shown;
-      if (left > 0) {
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'shelf-more-card';
-        const s1 = document.createElement('span');
-        s1.textContent = `+${left}`;
-        const s2 = document.createElement('span');
-        s2.textContent = 'LOAD MORE';
-        more.appendChild(s1);
-        more.appendChild(s2);
-        more.addEventListener('click', () => appendChunk(SHELF_STEP));
-        row.appendChild(more);
-      }
-    };
-
-    appendChunk(SHELF_INITIAL);
-    row.addEventListener('scroll', () => {
-      if (shown >= sh.items.length) return;
-      if (row.scrollLeft + row.clientWidth >= row.scrollWidth - 280) {
-        appendChunk(SHELF_STEP);
-      }
-    }, { passive: true });
+    const cf = document.createDocumentFragment();
+    items.slice(0, SHELF_PREVIEW_LIMIT).forEach(item => cf.appendChild(makeSampleCard(item)));
+    row.appendChild(cf);
 
     shelf.appendChild(head);
     shelf.appendChild(row);
+
+    const extra = items.length - SHELF_PREVIEW_LIMIT;
+    if (extra > 0) {
+      const wrap = document.createElement('div');
+      wrap.className = 'shelf-more-wrap';
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'shelf-more-btn';
+      moreBtn.textContent = `MORE (+${extra} TITLES) →`;
+      moreBtn.addEventListener('click', () => openShelfInBrowse(sh.title));
+      wrap.appendChild(moreBtn);
+      shelf.appendChild(wrap);
+    }
+
     frag.appendChild(shelf);
   });
   host.appendChild(frag);
@@ -156,12 +163,15 @@ async function loadCatalog() {
     const shelves = Array.isArray(data && data.shelves) ? data.shelves : [];
     CATALOG.clear();
     SEARCH_INDEX.length = 0;
+    SHELF_URLS.clear();
     let totalCards = 0;
     shelves.forEach(sh => {
+      const shelfSet = new Set();
       (sh.items || []).forEach(it => {
         totalCards++;
         const url = it.u || '';
         if (!url) return;
+        shelfSet.add(url);
         const title = it.t || '';
         const cur = CATALOG.get(url);
         if (!cur) {
@@ -182,6 +192,7 @@ async function loadCatalog() {
           }
         }
       });
+      if (sh.title) SHELF_URLS.set(sh.title, shelfSet);
     });
     CATALOG.forEach((info, url) => {
       const names = Array.from(info.names).filter(Boolean);
@@ -2483,7 +2494,7 @@ if (topShelvesHost) {
 }
 
 /* ================= BROWSE TAB ================= */
-const browseState = { sort: 'trending', type: '', genre: '', source: '', letter: '', query: '', limit: 36 };
+const browseState = { shelf: '', sort: 'trending', type: '', genre: '', source: '', letter: '', query: '', limit: 36 };
 const BROWSE_PAGE = 36;
 let browseInited = false;
 let lastBrowseKey = '';
@@ -2614,7 +2625,9 @@ function initBrowse() {
 function getBrowseItems() {
   const q = normTitle(browseState.query);
   const tokens = q ? q.split(' ') : [];
+  const shelfUrls = browseState.shelf ? SHELF_URLS.get(browseState.shelf) : null;
   let items = SEARCH_INDEX.filter(e => {
+    if (shelfUrls && !shelfUrls.has(e.url)) return false;
     if (browseState.type && e.tag !== browseState.type) return false;
     if (browseState.genre && !(e.genres || []).includes(browseState.genre)) return false;
     if (browseState.source && e.source !== browseState.source) return false;
@@ -2651,11 +2664,36 @@ function renderBrowse(force = false) {
   const grid = $('browseGrid');
   const note = $('browseResultNote');
   const moreBtn = $('browseMore');
+  const shelfBar = $('browseShelfBar');
   if (!grid) return;
 
   const items = getBrowseItems();
   const shown = items.slice(0, browseState.limit);
   if (note) note.textContent = `Showing ${shown.length} of ${items.length} titles`;
+  if (shelfBar) {
+    if (browseState.shelf) {
+      shelfBar.classList.remove('hidden');
+      shelfBar.replaceChildren();
+      const lbl = document.createElement('span');
+      lbl.innerHTML = 'SHELF: ';
+      const b = document.createElement('b');
+      b.textContent = `${browseState.shelf} (${items.length} titles)`;
+      lbl.appendChild(b);
+      const clr = document.createElement('button');
+      clr.type = 'button';
+      clr.className = 'btn-mini';
+      clr.textContent = '✕ SHOW ALL';
+      clr.addEventListener('click', () => {
+        browseState.shelf = '';
+        browseState.limit = BROWSE_PAGE;
+        renderBrowse(true);
+      });
+      shelfBar.append(lbl, clr);
+    } else {
+      shelfBar.classList.add('hidden');
+      shelfBar.replaceChildren();
+    }
+  }
 
   grid.innerHTML = '';
   if (!shown.length) {
