@@ -52,6 +52,7 @@ function makeSampleCard(item) {
     img.alt = (item.t || '') + ' poster';
     img.loading = 'lazy';
     img.decoding = 'async';
+    img.fetchPriority = 'low';
     img.onerror = () => img.remove();
     coverWrap.appendChild(img);
     observePoster(img);
@@ -62,8 +63,10 @@ function makeSampleCard(item) {
   const meta = document.createElement('span');
   meta.className = 'sample-meta';
   const tag = document.createElement('span');
-  tag.className = 'sample-tag ' + (item.g || 'manga');
-  tag.textContent = (item.g || 'manga').toUpperCase();
+  const gType = item.g || 'manga';
+  tag.className = 'sample-tag ' + gType;
+  tag.dataset.type = gType;
+  tag.textContent = gType.toUpperCase();
   const src = document.createElement('span');
   src.className = 'sample-source';
   src.textContent = item.s || '';
@@ -158,7 +161,7 @@ function renderTopPicks(shelves) {
 
 async function loadCatalog() {
   try {
-    const res = await fetch('/catalog.json?v=5');
+    const res = await fetch('/catalog.json?v=6');
     const data = await res.json();
     const shelves = Array.isArray(data && data.shelves) ? data.shelves : [];
     CATALOG.clear();
@@ -205,6 +208,7 @@ async function loadCatalog() {
       });
     });
     renderTopPicks(shelves);
+    CATALOG.clear();
     browseItemMap.clear();
     SEARCH_INDEX.forEach(item => browseItemMap.set(item.url, item));
     renderBrowseGenres();
@@ -1923,6 +1927,25 @@ function onReaderScroll() {
   $('readerPage').textContent = `${cur} / ${readerState.pages}`;
   $('readerBar').style.width = pct + '%';
   scheduleReaderSave();
+  if (readerState.mode === 'stream' && readerState.pages > 40 && readerState.pageEls) {
+    for (let i = 0; i < readerState.pageEls.length; i++) {
+      const pNum = i + 1;
+      if (Math.abs(pNum - cur) <= 22) continue;
+      const el = readerState.pageEls[i];
+      if (!el || el.dataset.loaded !== '1' || !el.classList.contains('rendered')) continue;
+      const h = el.offsetHeight;
+      if (h > 40) el.style.minHeight = h + 'px';
+      el.dataset.loaded = '';
+      el.classList.remove('rendered');
+      const hint = document.createElement('span');
+      hint.className = 'reader-stream-hint';
+      hint.textContent = `Page ${pNum} / ${readerState.pages}`;
+      const num = document.createElement('span');
+      num.className = 'reader-page-num';
+      num.textContent = String(pNum);
+      el.replaceChildren(hint, num);
+    }
+  }
 }
 
 function renderReaderEndCard(pagesEl, series, chapterIndex, chapterLabel) {
@@ -2202,6 +2225,14 @@ function showTab(name) {
   if (browse) browse.classList.toggle('hidden', name !== 'browse');
   if (lib) lib.classList.toggle('hidden', name !== 'library');
   if (name === 'browse' && typeof renderBrowse === 'function') renderBrowse();
+  else {
+    const bg = $('browseGrid');
+    if (bg && bg.childElementCount > BROWSE_PAGE) {
+      bg.replaceChildren();
+      browseState.limit = BROWSE_PAGE;
+      lastBrowseKey = '';
+    }
+  }
   const indicator = $('tabIndicator');
   const activeBtn = btns.find(t => t.dataset.tab === name);
   if (indicator && activeBtn) {
@@ -2717,12 +2748,14 @@ function renderBrowse(force = false) {
       if (item.cover) {
         const img = document.createElement('img');
         img.className = 'sample-poster';
-        img.src = item.cover;
+        img.dataset.src = item.cover;
         img.alt = item.title + ' poster';
         img.loading = 'lazy';
         img.decoding = 'async';
+        img.fetchPriority = 'low';
         img.onerror = () => img.remove();
         coverWrap.appendChild(img);
+        observePoster(img);
       }
 
       const body = document.createElement('span');
@@ -2730,8 +2763,10 @@ function renderBrowse(force = false) {
       const meta = document.createElement('span');
       meta.className = 'sample-meta';
       const tag = document.createElement('span');
-      tag.className = 'sample-tag ' + (item.tag || 'manga');
-      tag.textContent = (item.tag || 'manga').toUpperCase();
+      const gType = item.tag || 'manga';
+      tag.className = 'sample-tag ' + gType;
+      tag.dataset.type = gType;
+      tag.textContent = gType.toUpperCase();
       const src = document.createElement('span');
       src.className = 'sample-source';
       src.textContent = item.source || '';

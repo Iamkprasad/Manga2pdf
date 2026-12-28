@@ -490,11 +490,17 @@ def save_series_meta(series_dir, title, cover_url, session, series_url=None, tot
     except OSError:
         pass
 
+_LOG_HINTS_CACHE = {'sig': None, 'hints': {}}
+
 def _log_series_hints():
-    hints = {}
     if not os.path.isfile(LOG_FILE):
-        return hints
+        return {}
     try:
+        st = os.stat(LOG_FILE)
+        sig = (st.st_mtime_ns, st.st_size)
+        if sig == _LOG_HINTS_CACHE['sig']:
+            return _LOG_HINTS_CACHE['hints']
+        hints = {}
         with open(LOG_FILE, encoding='utf-8', errors='replace') as f:
             for line in f:
                 m = re.search(r'preview ok \| url=(\S+)\s+title=(.+?)\s+chapters=(\d+)', line)
@@ -504,9 +510,11 @@ def _log_series_hints():
                 nk = re.sub(r'[^a-z0-9]+', ' ', t.lower()).strip()
                 if nk:
                     hints[nk] = {'url': u, 'total_chapters': ch}
+        _LOG_HINTS_CACHE['sig'] = sig
+        _LOG_HINTS_CACHE['hints'] = hints
+        return hints
     except OSError:
-        pass
-    return hints
+        return {}
 
 def build_library():
     items = []
@@ -572,6 +580,18 @@ def build_library():
     items.sort(key=lambda x: x['mtime'], reverse=True)
     return items
 
+def _cache_chapter_imgs(url, now, res):
+    if not res:
+        return
+    if len(_CHAPTER_IMG_CACHE) >= 120:
+        expired = [k for k, (t, _) in _CHAPTER_IMG_CACHE.items() if now - t >= 1800]
+        for k in expired:
+            _CHAPTER_IMG_CACHE.pop(k, None)
+        while len(_CHAPTER_IMG_CACHE) >= 120:
+            oldest = min(_CHAPTER_IMG_CACHE, key=lambda k: _CHAPTER_IMG_CACHE[k][0])
+            _CHAPTER_IMG_CACHE.pop(oldest, None)
+    _CHAPTER_IMG_CACHE[url] = (now, res)
+
 def chapter_images(url, session):
     now = time.time()
     cached = _CHAPTER_IMG_CACHE.get(url)
@@ -580,19 +600,16 @@ def chapter_images(url, session):
     md = _mangadex_chapter_id(url)
     if md:
         res = _mangadex_chapter_images(md, session)
-        if res:
-            _CHAPTER_IMG_CACHE[url] = (now, res)
+        _cache_chapter_imgs(url, now, res)
         return res
     wc = _weebcentral_chapter_id(url)
     if wc:
         res = _weebcentral_chapter_images(wc, session)
-        if res:
-            _CHAPTER_IMG_CACHE[url] = (now, res)
+        _cache_chapter_imgs(url, now, res)
         return res
     if _webtoons_chapter_check(url):
         res = _webtoons_chapter_images(url, session)
-        if res:
-            _CHAPTER_IMG_CACHE[url] = (now, res)
+        _cache_chapter_imgs(url, now, res)
         return res
     html = get(url, session).text
     tags = re.findall(r'<img[^>]+>', html, re.I)

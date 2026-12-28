@@ -310,6 +310,9 @@ pre{margin:0;background:#0a0719;color:#9ff5c7;border:3px solid var(--ink);border
 .sample-tag.manhua{background:var(--orange);color:var(--ink);border-color:transparent}
 .sample-tag.webtoon{background:var(--mint);color:var(--ink);border-color:transparent}
 .sample-tag.comic{background:var(--yellow);color:var(--ink);border-color:transparent}
+.sample-tag[data-type="full-color"]{background:linear-gradient(90deg,#ff6bb5,#ffd23f,#3ddc97);color:var(--ink);border-color:transparent}
+.sample-tag[data-type="oneshot"]{background:#a78bfa;color:var(--ink);border-color:transparent}
+.sample-tag[data-type="4-koma"]{background:#38bdf8;color:var(--ink);border-color:transparent}
 .sample-source{font-size:9px;font-weight:800;letter-spacing:.4px;color:#a89ed0;text-transform:uppercase}
 .sample-rating{font-size:10px;font-weight:800;color:var(--yellow);margin-left:auto}
 .sample-name{font-weight:900;color:#fff;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
