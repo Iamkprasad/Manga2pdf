@@ -455,7 +455,9 @@ body.no-scroll{overflow:hidden}
 .reader-title span:last-child{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reader-actions{flex:none;display:flex;align-items:center;gap:6px}
 .reader-pageno{font-family:'Bangers',cursive;font-size:16px;letter-spacing:1px;color:var(--yellow);white-space:nowrap;min-width:64px;text-align:center}
-.reader-scroll{flex:1;overflow-y:auto;overflow-x:hidden;background:#0a0716;padding:14px 10px 30px;-webkit-overflow-scrolling:touch}
+.reader-scroll{flex:1;overflow-y:auto;overflow-x:hidden;background:#0a0716;padding:14px 10px 30px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+.reader-scroll::-webkit-scrollbar,.preview-scroll::-webkit-scrollbar,.modal-card::-webkit-scrollbar,.series-chapters::-webkit-scrollbar{display:none;width:0;height:0}
+.preview-scroll,.modal-card,.series-chapters{scrollbar-width:none;-ms-overflow-style:none}
 .reader-pages{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:1px;align-items:stretch;transition:max-width .2s;background:transparent;border-radius:6px;overflow:hidden}
 .reader-page{position:relative;width:100%;background:#f3efff;border:none;border-radius:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .reader-page.rendered{background:#fff}
