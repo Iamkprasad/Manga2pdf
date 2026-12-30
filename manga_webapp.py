@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-import hashlib, io, json, logging, mimetypes, os, re, threading, time
-from concurrent.futures import ThreadPoolExecutor
+import hashlib, io, json, logging, mimetypes, os, re, socket, threading, time, zipfile
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from html import unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
 import requests
+from requests.adapters import HTTPAdapter
 from PIL import Image
 from pypdf import PdfWriter
 from requests.utils import requote_uri
@@ -22,8 +24,77 @@ if not _logger.handlers:
 HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
 QUALITY = {'original': (None, None), 'balanced': (1000, 72), 'compact': (700, 62)}
 state = {"running": False, "stopping": False, "stopped": False, "log": [], "done": 0, "total": 0,
-         "title": "", "current": "", "page_done": 0, "page_total": 0, "error": ""}
+         "title": "", "current": "", "page_done": 0, "page_total": 0, "error": "",
+         "failed": [], "queue": []}
 stop_event = threading.Event()
+_queue_lock = threading.Lock()
+_job_queue = deque()
+_last_job = {}
+BACKUP_FILE = os.path.join(OUT, '_library_backup.json')
+IMAGE_EXTS = ('.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.bmp')
+
+def _queue_summary():
+    return [
+        {
+            'url': j['url'],
+            'label': j.get('label') or j['url'].rstrip('/').split('/')[-1].replace('-', ' ')[:48],
+            'count': len(j['selected']) if j.get('selected') else 0,
+        }
+        for j in _job_queue
+    ]
+
+def _sync_queue_state():
+    state["queue"] = _queue_summary()
+
+def _enqueue_job(job):
+    with _queue_lock:
+        if not state["running"]:
+            state["running"] = True
+            t = threading.Thread(target=run_job, kwargs=job, daemon=True)
+            t.start()
+            return {'ok': True, 'queued': False, 'position': 0}
+        _job_queue.append(job)
+        _sync_queue_state()
+        return {'ok': True, 'queued': True, 'position': len(_job_queue)}
+
+def _host_headers(url, referer=None):
+    host = (urlparse(url).hostname or '').lower()
+    if host.endswith(('mangadex.org', 'mangadex.network')):
+        return {'User-Agent': 'Manga2PDF/1.0'}
+    h = dict(HEADERS)
+    if host.endswith('pstatic.net'):
+        h['Referer'] = 'https://www.webtoons.com/'
+    elif referer and referer.startswith(('http://', 'https://')):
+        h['Referer'] = referer
+    return h
+
+def _get_with_retry(url, session, referer=None, tries=3, timeout=45):
+    clean = requote_uri(url.split('#')[0])
+    h = _host_headers(clean, referer)
+    last_err = None
+    for attempt in range(tries):
+        if stop_event.is_set():
+            raise Cancelled()
+        try:
+            r = session.get(clean, headers=h, timeout=timeout)
+            if r.status_code in (429, 500, 502, 503, 504) and attempt < tries - 1:
+                time.sleep(0.6 * (2 ** attempt))
+                continue
+            r.raise_for_status()
+            return r
+        except Cancelled:
+            raise
+        except Exception as e:
+            last_err = e
+            if attempt < tries - 1:
+                time.sleep(0.6 * (2 ** attempt))
+    raise last_err
+
+def _mount_pool(session, size=10):
+    adapter = HTTPAdapter(pool_connections=size, pool_maxsize=size, max_retries=0)
+    session.mount('https://', adapter)
+    session.mount('http://', adapter)
+    return session
 
 class Cancelled(Exception):
     pass
@@ -536,20 +607,22 @@ def build_library():
         total = 0
         newest = 0
         for fn in sorted(os.listdir(full_dir)):
-            if not fn.lower().endswith('.pdf'):
+            low = fn.lower()
+            if not (low.endswith('.pdf') or low.endswith('.cbz')):
                 continue
             p = os.path.join(full_dir, fn)
             if not os.path.isfile(p):
                 continue
+            fmt = 'cbz' if low.endswith('.cbz') else 'pdf'
             name = fn[:-4]
-            if name == d:  # merged book PDF is not a chapter
+            if fmt == 'pdf' and name == d:  # merged book PDF is not a chapter
                 continue
             try:
                 size = os.path.getsize(p)
                 mtime = int(os.path.getmtime(p))
             except OSError:
                 continue
-            chapters.append({'name': fn, 'title': name, 'number': chapter_num(name) or '', 'size': size, 'mtime': mtime})
+            chapters.append({'name': fn, 'title': name, 'number': chapter_num(name) or '', 'size': size, 'mtime': mtime, 'format': fmt})
             total += size
             newest = max(newest, mtime)
         if not chapters:
@@ -657,6 +730,69 @@ def chapter_images(url, session):
         if u not in seen: seen.add(u); res.append(u)
     return res
 
+def _safe_series_slug(name):
+    return re.sub(r'[^A-Za-z0-9._-]+', '-', (name or '').strip()).strip('-') or 'Imported-Series'
+
+def _derive_series_from_filename(filename):
+    stem = os.path.splitext(os.path.basename(filename or 'chapter'))[0]
+    cleaned = re.sub(r'(?i)(?:[._\-\s]+(?:ch(?:apter)?|ep(?:isode)?|vol(?:ume)?|v|c|#)\s*\d+(?:[.\-]\d+)?.*)$', '', stem)
+    cleaned = re.sub(r'[._\-]+', ' ', cleaned).strip()
+    return cleaned or re.sub(r'[._\-]+', ' ', stem).strip() or 'Imported Series'
+
+def _cbz_image_entries(cbz_path):
+    entries = []
+    with zipfile.ZipFile(cbz_path, 'r') as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            nm = info.filename
+            if nm.startswith('__MACOSX/') or '/._' in nm or os.path.basename(nm).startswith('.'):
+                continue
+            if nm.lower().endswith(IMAGE_EXTS):
+                entries.append(nm)
+    def nkey(s):
+        return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', s)]
+    entries.sort(key=nkey)
+    return entries
+
+def _extract_cbz_cover(cbz_path, series_dir):
+    for ext in ('.jpg', '.webp', '.png', '.gif'):
+        if _is_valid_image_file(os.path.join(series_dir, '_cover' + ext)):
+            return '_cover' + ext
+    try:
+        entries = _cbz_image_entries(cbz_path)
+        if not entries:
+            return ''
+        with zipfile.ZipFile(cbz_path, 'r') as zf:
+            raw = zf.read(entries[0])
+        im = Image.open(io.BytesIO(raw))
+        im = im.convert('RGB')
+        if im.width > 480:
+            im = im.resize((480, max(1, round(im.height * 480 / im.width))), Image.LANCZOS)
+        out_fn = '_cover.jpg'
+        im.save(os.path.join(series_dir, out_fn), quality=85)
+        return out_fn
+    except Exception:
+        return ''
+
+def _update_series_meta(series_dir, title, cover_fn=''):
+    meta_path = os.path.join(series_dir, '_meta.json')
+    meta = {}
+    try:
+        with open(meta_path, encoding='utf-8') as f:
+            meta = json.load(f)
+    except (OSError, ValueError):
+        pass
+    if title and not meta.get('title'):
+        meta['title'] = title
+    if cover_fn and not meta.get('cover'):
+        meta['cover'] = cover_fn
+    try:
+        with open(meta_path, 'w', encoding='utf-8') as f:
+            json.dump(meta, f)
+    except OSError:
+        pass
+
 def download_pdf(url, out_path, session, page_from=None, page_to=None, quality='balanced', progress=None):
     img_urls = chapter_images(url, session)
     if not img_urls:
@@ -693,13 +829,35 @@ def download_pdf(url, out_path, session, page_from=None, page_to=None, quality='
             canvas.save(name)
         canvas.close(); writer.append(name); tmps.append(name)
 
+    host = (urlparse(img_urls[0]).hostname or '').lower()
+    workers = 2 if host.endswith(('mangadex.org', 'mangadex.network')) else 5
+    page_bytes = [None] * len(img_urls)
+    done_count = 0
+    count_lock = threading.Lock()
+
+    def fetch_one(idx, img_url):
+        nonlocal done_count
+        if stop_event.is_set():
+            raise Cancelled()
+        r = _get_with_retry(img_url, session, referer=url, tries=3, timeout=45)
+        with count_lock:
+            done_count += 1
+            cur = done_count
+        if progress:
+            progress(cur, len(img_urls))
+        return idx, r.content
+
     try:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = [ex.submit(fetch_one, i, u) for i, u in enumerate(img_urls)]
+            for fut in as_completed(futs):
+                idx, content = fut.result()
+                page_bytes[idx] = content
         chunk_h = 0; page_i = 0
-        for i, img_url in enumerate(img_urls):
+        for i, content in enumerate(page_bytes):
             if stop_event.is_set():
                 raise Cancelled()
-            r = get(img_url, session, referer=url)
-            img = Image.open(io.BytesIO(r.content))
+            img = Image.open(io.BytesIO(content))
             if img.mode != 'RGB': img = img.convert('RGB')
             if max_w and img.width > max_w:
                 img = img.resize((max_w, max(1, round(img.height * max_w / img.width))), Image.LANCZOS)
@@ -710,7 +868,7 @@ def download_pdf(url, out_path, session, page_from=None, page_to=None, quality='
                 chunk = []; chunk_h = 0
             chunk.append((img, ih))
             chunk_h = ih if len(chunk) == 1 else chunk_h + GAP + ih
-            if progress: progress(i + 1, len(img_urls))
+            page_bytes[i] = None
         if chunk:
             flush(chunk, page_i)
         writer.write(tmp); writer.close(); os.replace(tmp, out_path)
@@ -744,13 +902,16 @@ def merge_book(out_dir, chapters, title):
     writer.write(tmp); writer.close(); os.replace(tmp, book)
     return added, book
 
-def run_job(series_url, selected=None, page_from=None, page_to=None, quality='balanced', make_book=False):
+def run_job(series_url, selected=None, page_from=None, page_to=None, quality='balanced', make_book=False, label=None):
     state.update({"running": True, "stopping": False, "stopped": False, "error": "", "done": 0, "total": 0,
-                  "log": [], "title": "", "current": "", "page_done": 0, "page_total": 0})
+                  "log": [], "title": "", "current": "", "page_done": 0, "page_total": 0, "failed": []})
     stop_event.clear()
+    _last_job.clear()
+    _last_job.update({"url": series_url, "page_from": page_from, "page_to": page_to,
+                      "quality": quality, "make_book": make_book, "label": label})
     try:
         log_event('info', 'job start', url=series_url, quality=quality, make_book=make_book, page_from=page_from, page_to=page_to)
-        with requests.Session() as s:
+        with _mount_pool(requests.Session(), 10) as s:
             info = get_series_info(series_url, s)
             title = info['title']
             all_chapters = [c['url'] for c in info['chapters']]
@@ -762,11 +923,11 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
             state["total"] = len(chapters)
             if not chapters:
                 raise RuntimeError('no chapters selected or found')
-            series_dir = os.path.join(OUT, re.sub(r'[^A-Za-z0-9._-]+', '-', title).strip('-') or 'series')
+            series_dir = os.path.join(OUT, _safe_series_slug(title))
             os.makedirs(series_dir, exist_ok=True)
             save_series_meta(series_dir, title, info['cover'], s, series_url=series_url, total_chapters=len(all_chapters))
         log_event('info', 'chapters resolved', title=title, count=len(chapters))
-        with requests.Session() as s:
+        with _mount_pool(requests.Session(), 10) as s:
             for i, url in enumerate(chapters, 1):
                 if stop_event.is_set():
                     raise Cancelled()
@@ -790,14 +951,17 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
                     raise
                 except Exception as e:
                     state["done"] = i
+                    state["failed"] = (state["failed"] + [{"url": url, "name": name, "error": str(e)}])[-200:]
                     log_event('error', 'chapter failed', chapter=name, url=url, error=str(e))
                 state["current"] = ""
-                time.sleep(0.3)
+                time.sleep(0.15)
         if make_book and not stop_event.is_set():
             added, book = merge_book(series_dir, chapters, title)
             log_event('info', 'book merged', file=book, chapters=added)
         elif not make_book:
             log('Merged book PDF skipped (one PDF per chapter).')
+        if state["failed"]:
+            log(f'Finished with {len(state["failed"])} failed chapter(s). Use RETRY FAILED to try again.')
         log_event('info', 'job done', title=state.get('title',''), done=state.get('done',0), total=state.get('total',0))
     except Cancelled:
         state["stopped"] = True
@@ -806,9 +970,16 @@ def run_job(series_url, selected=None, page_from=None, page_to=None, quality='ba
         state["error"] = str(e)
         log_event('error', 'job failed', error=str(e), title=state.get('title',''))
     finally:
-        state["running"] = False
-        state["stopping"] = False
         state["current"] = ""
+        state["stopping"] = False
+        with _queue_lock:
+            if _job_queue and not stop_event.is_set():
+                next_job = _job_queue.popleft()
+                _sync_queue_state()
+                threading.Thread(target=run_job, kwargs=next_job, daemon=True).start()
+            else:
+                state["running"] = False
+                _sync_queue_state()
 
 def list_pdfs():
     items = []
@@ -828,7 +999,7 @@ def static_file(name):
     path = os.path.join(ROOT, name)
     if not os.path.isfile(path):
         return None
-    ctype = {'html':'text/html; charset=utf-8','css':'text/css; charset=utf-8','js':'application/javascript; charset=utf-8','json':'application/json; charset=utf-8'}.get(name.rsplit('.',1)[-1], 'application/octet-stream')
+    ctype = {'html':'text/html; charset=utf-8','css':'text/css; charset=utf-8','js':'application/javascript; charset=utf-8','json':'application/json; charset=utf-8','png':'image/png','svg':'image/svg+xml'}.get(name.rsplit('.',1)[-1], 'application/octet-stream')
     return open(path,'rb').read(), ctype
 
 _SEARCH_CACHE = {}
@@ -1023,13 +1194,52 @@ class Handler(BaseHTTPRequestHandler):
         p = urlparse(self.path)
         if p.path == '/':
             p = type('x', (), {'path':'/index.html'})()
-        if p.path in ('/index.html','/style.css','/app.js','/catalog.json'):
+        if p.path in ('/index.html','/style.css','/app.js','/catalog.json','/manifest.json','/demon-kitty-mascot.png'):
             f = static_file(p.path.lstrip('/'))
             if f:
                 body, ctype = f
-                cache = 'public, max-age=300' if p.path == '/catalog.json' else 'no-store'
+                cache = 'public, max-age=300' if p.path in ('/catalog.json','/demon-kitty-mascot.png') else 'no-store'
                 return self._send(200, body, ctype, cache)
             return self._send(404, 'not found', 'text/plain')
+        if p.path == '/api/backup':
+            if os.path.isfile(BACKUP_FILE):
+                try:
+                    return self._send(200, open(BACKUP_FILE, 'rb').read(), 'application/json')
+                except OSError:
+                    pass
+            return self._send(200, json.dumps({}))
+        if p.path == '/api/cbz_pages':
+            qs = parse_qs(p.query)
+            series = (qs.get('series') or [''])[0].strip()
+            chapter = (qs.get('chapter') or [''])[0].strip()
+            root = os.path.normpath(OUT) + os.sep
+            full = os.path.normpath(os.path.join(OUT, series, chapter))
+            if (not series or not chapter or os.path.basename(series) != series
+                    or os.path.basename(chapter) != chapter or not chapter.lower().endswith('.cbz')
+                    or not full.startswith(root) or not os.path.isfile(full)):
+                return self._send(404, json.dumps({'error': 'not found'}))
+            try:
+                return self._send(200, json.dumps({'pages': _cbz_image_entries(full)}))
+            except Exception as e:
+                return self._send(500, json.dumps({'error': str(e)}))
+        if p.path == '/api/cbz_page':
+            qs = parse_qs(p.query)
+            series = (qs.get('series') or [''])[0].strip()
+            chapter = (qs.get('chapter') or [''])[0].strip()
+            entry = (qs.get('entry') or [''])[0]
+            root = os.path.normpath(OUT) + os.sep
+            full = os.path.normpath(os.path.join(OUT, series, chapter))
+            if (not series or not chapter or not entry or os.path.basename(series) != series
+                    or os.path.basename(chapter) != chapter or not chapter.lower().endswith('.cbz')
+                    or not full.startswith(root) or not os.path.isfile(full)):
+                return self._send(404, 'not found', 'text/plain')
+            try:
+                with zipfile.ZipFile(full, 'r') as zf:
+                    data = zf.read(entry)
+                ctype = mimetypes.guess_type(entry)[0] or 'image/jpeg'
+                return self._send(200, data, ctype, 'public, max-age=3600')
+            except Exception:
+                return self._send(404, 'not found', 'text/plain')
         if p.path == '/api/status':
             return self._send(200, json.dumps(state))
         if p.path == '/api/logs':
@@ -1197,8 +1407,6 @@ class Handler(BaseHTTPRequestHandler):
             url = (body.get('url') or '').strip()
             if not url.startswith(('http://', 'https://')):
                 return self._send(400, json.dumps({'error':'invalid url'}))
-            if state["running"]:
-                return self._send(409, json.dumps({'error':'already running'}))
             selected = body.get('chapters') if isinstance(body.get('chapters'), list) else None
             if selected is not None:
                 selected = [u for u in selected if isinstance(u, str) and u.startswith(('http://', 'https://'))]
@@ -1216,10 +1424,85 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, json.dumps({'error':'page range is invalid'}))
             quality = body.get('quality') if body.get('quality') in QUALITY else 'balanced'
             make_book = bool(body.get('make_book'))
+            label = (body.get('title') or '').strip()[:60] or None
             log_event('info', 'download requested', url=url, selected=len(selected) if selected else 'all', page_from=page_from, page_to=page_to, quality=quality, make_book=make_book)
-            t = threading.Thread(target=run_job, args=(url, selected, page_from, page_to, quality, make_book), daemon=True)
-            t.start()
+            res = _enqueue_job({
+                'series_url': url, 'selected': selected, 'page_from': page_from,
+                'page_to': page_to, 'quality': quality, 'make_book': make_book, 'label': label
+            })
+            return self._send(200, json.dumps(res))
+        if p.path == '/api/retry_failed':
+            failed = [f.get('url') for f in (state.get('failed') or []) if f.get('url')]
+            if not failed or not _last_job.get('url'):
+                return self._send(200, json.dumps({'ok': False, 'error': 'no failed chapters'}))
+            res = _enqueue_job({
+                'series_url': _last_job['url'], 'selected': failed,
+                'page_from': _last_job.get('page_from'), 'page_to': _last_job.get('page_to'),
+                'quality': _last_job.get('quality') or 'balanced',
+                'make_book': False, 'label': (_last_job.get('label') or 'Retry failed')
+            })
+            res['count'] = len(failed)
+            return self._send(200, json.dumps(res))
+        if p.path == '/api/queue/clear':
+            with _queue_lock:
+                _job_queue.clear()
+                _sync_queue_state()
             return self._send(200, json.dumps({'ok': True}))
+        if p.path == '/api/backup':
+            body = self._body()
+            if not isinstance(body, dict):
+                return self._send(400, json.dumps({'error': 'invalid json'}))
+            try:
+                tmp = BACKUP_FILE + '.tmp'
+                with open(tmp, 'w', encoding='utf-8') as f:
+                    json.dump(body, f)
+                os.replace(tmp, BACKUP_FILE)
+                return self._send(200, json.dumps({'ok': True}))
+            except OSError as e:
+                return self._send(500, json.dumps({'error': str(e)}))
+        if p.path == '/api/import':
+            qs = parse_qs(p.query)
+            raw_name = (qs.get('filename') or [''])[0].strip()
+            raw_series = (qs.get('series') or [''])[0].strip()
+            if not raw_name:
+                return self._send(400, json.dumps({'error': 'missing filename'}))
+            base_name = os.path.basename(raw_name)
+            ext = os.path.splitext(base_name)[1].lower()
+            if ext not in ('.pdf', '.cbz'):
+                return self._send(400, json.dumps({'error': 'only .cbz and .pdf files are supported'}))
+            n = int(self.headers.get('Content-Length', 0) or 0)
+            if n <= 0 or n > 250 * 1024 * 1024:
+                return self._send(400, json.dumps({'error': 'file empty or exceeds 250 MB limit'}))
+            series_title = raw_series or _derive_series_from_filename(base_name)
+            slug = _safe_series_slug(series_title)
+            sdir = os.path.join(OUT, slug)
+            os.makedirs(sdir, exist_ok=True)
+            safe_stem = re.sub(r'[^A-Za-z0-9._ \-]+', '', os.path.splitext(base_name)[0]).strip() or 'chapter'
+            dest = os.path.join(sdir, safe_stem + ext)
+            tmp = dest + '.tmp'
+            remaining = n
+            try:
+                with open(tmp, 'wb') as out_f:
+                    while remaining > 0:
+                        chunk = self.rfile.read(min(65536, remaining))
+                        if not chunk:
+                            break
+                        out_f.write(chunk)
+                        remaining -= len(chunk)
+                if ext == '.cbz' and not zipfile.is_zipfile(tmp):
+                    os.remove(tmp)
+                    return self._send(400, json.dumps({'error': 'invalid CBZ archive'}))
+                os.replace(tmp, dest)
+                cover_fn = _extract_cbz_cover(dest, sdir) if ext == '.cbz' else ''
+                _update_series_meta(sdir, series_title, cover_fn)
+                log_event('info', 'local file imported', series=slug, file=os.path.basename(dest), bytes=n)
+                return self._send(200, json.dumps({'ok': True, 'series': slug, 'title': series_title, 'file': os.path.basename(dest), 'format': ext[1:]}))
+            except Exception as e:
+                try:
+                    if os.path.exists(tmp): os.remove(tmp)
+                except OSError:
+                    pass
+                return self._send(500, json.dumps({'error': str(e)}))
         if p.path == '/api/stop':
             if state["running"]:
                 stop_event.set()
@@ -1244,7 +1527,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not sdir or not os.path.isdir(sdir):
                     return self._send(404, json.dumps({'error': 'not found'}))
                 if chapter:
-                    if os.path.basename(chapter) != chapter or not chapter.lower().endswith('.pdf'):
+                    if os.path.basename(chapter) != chapter or not chapter.lower().endswith(('.pdf', '.cbz')):
                         return self._send(404, json.dumps({'error': 'not found'}))
                     full = inside(os.path.join(series, chapter))
                     if not full or not os.path.isfile(full):
@@ -1258,7 +1541,7 @@ class Handler(BaseHTTPRequestHandler):
                     full = inside(os.path.join(series, fn))
                     if not full or not os.path.isfile(full):
                         continue
-                    if fn.lower().endswith('.pdf') or fn.startswith('_cover') or fn == '_meta.json':
+                    if fn.lower().endswith(('.pdf', '.cbz')) or fn.startswith('_cover') or fn == '_meta.json':
                         try:
                             os.remove(full)
                         except OSError:
@@ -1270,7 +1553,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, json.dumps({'ok': True}))
             rel = (body.get('name') or '').strip()
             full = inside(rel) if rel else None
-            if not full or not full.lower().endswith('.pdf') or not os.path.isfile(full):
+            if not full or not full.lower().endswith(('.pdf', '.cbz')) or not os.path.isfile(full):
                 return self._send(404, json.dumps({'error': 'not found'}))
             try:
                 os.remove(full)
@@ -1282,10 +1565,26 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass # keep console clean
 
+def _detect_lan_ip():
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(1.0)
+        sock.connect(('8.8.8.8', 80))
+        ip = sock.getsockname()[0]
+        sock.close()
+        return ip
+    except Exception:
+        return '127.0.0.1'
+
 if __name__ == '__main__':
+    import sys
     os.makedirs(OUT, exist_ok=True)
     port = int(os.environ.get('PORT', '8787'))
-    server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
-    print(f'Manga downloader running at http://127.0.0.1:{port}')
-    print(f'PDFs saved to: {OUT}')
+    lan = ('--lan' in sys.argv) or (os.environ.get('MANGA_LAN') == '1')
+    host = '0.0.0.0' if lan else '127.0.0.1'
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f'Manga downloader running at http://127.0.0.1:{port}', flush=True)
+    if lan:
+        print(f'LAN mode active — open on phone/tablet: http://{_detect_lan_ip()}:{port}', flush=True)
+    print(f'PDFs/CBZs saved to: {OUT}', flush=True)
     server.serve_forever()

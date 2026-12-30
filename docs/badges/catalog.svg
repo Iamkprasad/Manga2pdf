@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="CATALOG: 1,704 TITLES">
-  <title>CATALOG: 1,704 TITLES</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="218" height="28" role="img" aria-label="CATALOG: 1,924 TITLES">
+  <title>CATALOG: 1,924 TITLES</title>
   <clipPath id="r"><rect width="218" height="28" rx="4"/></clipPath>
   <g clip-path="url(#r)">
     <rect width="84" height="28" fill="#2d2360"/>
@@ -7,6 +7,6 @@
   </g>
   <g text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10" font-weight="bold" letter-spacing="1">
     <text x="42" y="17.5" fill="#fff">CATALOG</text>
-    <text x="151" y="17.5" fill="#1a1238">1,704 TITLES</text>
+    <text x="151" y="17.5" fill="#1a1238">1,924 TITLES</text>
   </g>
 </svg>

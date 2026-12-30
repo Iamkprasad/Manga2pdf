@@ -1,0 +1,17 @@
+{
+  "name": "Manga2PDF",
+  "short_name": "Manga2PDF",
+  "description": "Local comic-themed manga, manhwa, comic & Webtoons browser, stream reader, PDF downloader, and CBZ/PDF library.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#140b29",
+  "theme_color": "#241540",
+  "icons": [
+    {
+      "src": "/demon-kitty-mascot.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

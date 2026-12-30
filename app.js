@@ -161,7 +161,7 @@ function renderTopPicks(shelves) {
 
 async function loadCatalog() {
   try {
-    const res = await fetch('/catalog.json?v=6');
+    const res = await fetch('/catalog.json?v=7');
     const data = await res.json();
     const shelves = Array.isArray(data && data.shelves) ? data.shelves : [];
     CATALOG.clear();
@@ -290,7 +290,12 @@ function setStopDisabled(v) {
 function updateButtons() {
   const readBtn = $('readManga');
   if (readBtn) readBtn.disabled = previewLoading || !preview || !preview.chapters || !preview.chapters.length;
-  $('startDownload').disabled = previewLoading || jobState.running || !preview || selected.size === 0;
+  const dlBtn = $('startDownload');
+  if (dlBtn) {
+    dlBtn.disabled = previewLoading || !preview || selected.size === 0;
+    const label = jobState.running ? '＋ QUEUE DOWNLOAD' : 'START DOWNLOAD';
+    if (!dlBtn.dataset.busy) dlBtn.innerHTML = `<span class="btn-icon">⬇</span> ${label}`;
+  }
   setStopDisabled(!jobState.running || jobState.stopping);
 }
 
@@ -689,7 +694,7 @@ function updatePreviewActionPills() {
 }
 
 async function startDownload() {
-  if (!preview || selected.size === 0 || jobState.running) return;
+  if (!preview || selected.size === 0) return;
   const fromRaw = $('pageFrom').value.trim();
   const toRaw = $('pageTo').value.trim();
   const page_from = fromRaw ? parseInt(fromRaw, 10) : null;
@@ -705,13 +710,16 @@ async function startDownload() {
     setBadge('error', 'CHECK PAGES');
     return;
   }
-  $('startDownload').disabled = true;
+  const dlBtn = $('startDownload');
+  dlBtn.disabled = true;
+  dlBtn.dataset.busy = '1';
   try {
     const res = await fetch('/api/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         url: preview.url,
+        title: preview.title || '',
         chapters: [...selected],
         page_from,
         page_to,
@@ -721,10 +729,17 @@ async function startDownload() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.error) throw new Error(data.error || `Start failed (${res.status})`);
-    jobState = { running: true, stopping: false };
+    if (data.queued) {
+      $('statusText').textContent = `Queued "${preview.title || 'series'}" at position #${data.position || 1}.`;
+      setBadge('running', 'QUEUED');
+    } else {
+      jobState = { running: true, stopping: false };
+    }
+    delete dlBtn.dataset.busy;
     updateButtons();
     poll();
   } catch (e) {
+    delete dlBtn.dataset.busy;
     $('statusText').textContent = e.message || 'Could not start download.';
     setBadge('error', 'ERROR');
     updateButtons();
@@ -752,6 +767,22 @@ async function poll() {
     const logText = (s.log || []).length ? (s.log || []).slice(-60).join('\n') : 'No activity yet.';
     if ($('log').textContent !== logText) $('log').textContent = logText;
     $('go').disabled = previewLoading;
+
+    const qLen = Array.isArray(s.queue) ? s.queue.length : 0;
+    const qBadge = $('queueBadge');
+    const clearQBtn = $('clearQueueBtn');
+    if (qBadge) {
+      qBadge.textContent = `${qLen} QUEUED`;
+      qBadge.classList.toggle('hidden', qLen === 0);
+    }
+    if (clearQBtn) clearQBtn.classList.toggle('hidden', qLen === 0);
+
+    const fLen = Array.isArray(s.failed) ? s.failed.length : 0;
+    const retryBtn = $('retryFailedBtn');
+    if (retryBtn) {
+      retryBtn.textContent = `↻ RETRY FAILED (${fLen})`;
+      retryBtn.classList.toggle('hidden', s.running || fLen === 0);
+    }
 
     if (s.running) {
       sawRunning = true;
@@ -806,7 +837,7 @@ function fmtBytes(n) {
 }
 
 function prettyChapter(title) {
-  return String(title || '').replace(/\.pdf$/i, '').replace(/^Chapter-0*(\d)/i, 'Chapter $1');
+  return String(title || '').replace(/\.(?:pdf|cbz)$/i, '').replace(/^Chapter-0*(\d)/i, 'Chapter $1');
 }
 
 function pKey(seriesKey, chapterName) { return PROGRESS_PREFIX + seriesKey + '/' + chapterName; }
@@ -913,6 +944,7 @@ function getViewedList() {
 
 function setViewedList(arr) {
   try { localStorage.setItem(VIEWED_STORAGE_KEY, JSON.stringify(arr.slice(0, 100))); } catch (e) {}
+  scheduleBackupSync();
 }
 
 function isSeriesCompleted(url) {
@@ -994,23 +1026,26 @@ function toggleWishlist(item) {
     });
   }
   setWishlist(list);
+  scheduleBackupSync();
   renderLibrary();
   updatePreviewActionPills();
 }
 
 function removeWishlistEntry(url) {
   setWishlist(getWishlist().filter(x => x.url !== url));
+  scheduleBackupSync();
   renderLibrary();
   updatePreviewActionPills();
 }
 
 function clearWishlistEntries() {
   setWishlist([]);
+  scheduleBackupSync();
   renderLibrary();
   updatePreviewActionPills();
 }
 
-function exportLibraryJson() {
+function buildBackupPayload() {
   const viewed = getViewedList();
   const wishlist = getWishlist();
   const progress = {};
@@ -1022,7 +1057,7 @@ function exportLibraryJson() {
       }
     }
   } catch (e) {}
-  const payload = {
+  return {
     app: 'Manga2PDF',
     version: 1,
     exportedAt: new Date().toISOString(),
@@ -1030,6 +1065,51 @@ function exportLibraryJson() {
     viewed,
     progress
   };
+}
+
+let _backupSyncTimer = null;
+function scheduleBackupSync() {
+  clearTimeout(_backupSyncTimer);
+  _backupSyncTimer = setTimeout(() => {
+    try {
+      const payload = buildBackupPayload();
+      fetch('/api/backup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    } catch (e) {}
+  }, 1500);
+}
+
+async function hydrateBackupIfEmpty() {
+  try {
+    if (getWishlist().length > 0 || getViewedList().length > 0) return;
+    const res = await fetch('/api/backup');
+    if (!res.ok) return;
+    const data = await res.json().catch(() => null);
+    if (!data || typeof data !== 'object') return;
+    let changed = false;
+    if (Array.isArray(data.wishlist) && data.wishlist.length) {
+      setWishlist(data.wishlist); changed = true;
+    }
+    if (Array.isArray(data.viewed) && data.viewed.length) {
+      try { localStorage.setItem(VIEWED_STORAGE_KEY, JSON.stringify(data.viewed)); } catch (e) {}
+      changed = true;
+    }
+    if (data.progress && typeof data.progress === 'object') {
+      Object.entries(data.progress).forEach(([k, v]) => {
+        if (k.startsWith(PROGRESS_PREFIX) && v && typeof v === 'object') {
+          try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+        }
+      });
+    }
+    if (changed) renderLibrary();
+  } catch (e) {}
+}
+
+function exportLibraryJson() {
+  const payload = buildBackupPayload();
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const href = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1895,22 +1975,49 @@ function scrollToReaderPage(n) {
   scroll.scrollTop = Math.max(0, top);
 }
 
+function populateReaderJump(chapters, activeIdx, onJump) {
+  const sel = $('readerChapterJump');
+  if (!sel) return;
+  if (!Array.isArray(chapters) || chapters.length <= 1) {
+    sel.classList.add('hidden');
+    sel.replaceChildren();
+    sel.onchange = null;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  chapters.forEach((ch, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = prettyChapter(ch.title || ch.name || `Ch. ${idx + 1}`).slice(0, 38);
+    if (idx === activeIdx) opt.selected = true;
+    frag.appendChild(opt);
+  });
+  sel.replaceChildren(frag);
+  sel.classList.remove('hidden');
+  sel.onchange = () => {
+    const idx = parseInt(sel.value, 10);
+    if (Number.isFinite(idx) && idx !== activeIdx) onJump(idx);
+  };
+}
+
 async function openReader(series, chapterIndex) {
-  if (!window.pdfjsLib) { alert('PDF reader failed to load.'); return; }
   const chapter = series.chapters[chapterIndex];
   if (!chapter) return;
+  const isCbz = chapter.format === 'cbz' || /\.cbz$/i.test(chapter.name || '');
+  if (!isCbz && !window.pdfjsLib) { alert('PDF reader failed to load.'); return; }
   saveReaderProgress();
   destroyReaderDoc();
   const returnModal = (readerState && readerState.returnModal) || !$('seriesModal').classList.contains('hidden');
   readerState = {
     series, chapterIndex, pages: 0, currentPage: 1, percent: 0,
-    pageEls: [], saveTimer: null, token: (readerState ? readerState.token : 0) + 1, returnModal
+    pageEls: [], saveTimer: null, token: (readerState ? readerState.token : 0) + 1, returnModal, isCbz
   };
   const token = readerState.token;
   const prev = getProgress(series.key, chapter.name);
 
   $('readerSeries').textContent = series.title;
   $('readerChapter').textContent = prettyChapter(chapter.title);
+  populateReaderJump(series.chapters, chapterIndex, idx => openReader(series, idx));
   $('readerPage').textContent = '… / …';
   $('readerBar').style.width = Math.min(100, prev.percent || 0) + '%';
   $('readerPrev').disabled = chapterIndex <= 0;
@@ -1929,8 +2036,83 @@ async function openReader(series, chapterIndex) {
 
   const loading = document.createElement('div');
   loading.className = 'reader-loading';
-  loading.textContent = 'Loading chapter…';
+  loading.textContent = isCbz ? 'Opening CBZ archive…' : 'Loading chapter…';
   pagesEl.appendChild(loading);
+
+  if (isCbz) {
+    let entries = [];
+    try {
+      const r = await fetch(`/api/cbz_pages?series=${encodeURIComponent(series.key)}&chapter=${encodeURIComponent(chapter.name)}`);
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`);
+      entries = Array.isArray(data.pages) ? data.pages : [];
+    } catch (e) {
+      if (readerState && readerState.token === token) {
+        loading.textContent = 'Could not open CBZ: ' + (e.message || e);
+        loading.classList.add('error-text');
+      }
+      return;
+    }
+    if (!readerState || readerState.token !== token) return;
+    if (!entries.length) {
+      loading.textContent = 'No images found inside this CBZ archive.';
+      loading.classList.add('error-text');
+      return;
+    }
+    readerState.pages = entries.length;
+    pagesEl.replaceChildren();
+    const pageEls = entries.map((entry, idx) => {
+      const el = document.createElement('div');
+      el.className = 'reader-page stream-slot';
+      el.dataset.page = String(idx + 1);
+      const num = document.createElement('span');
+      num.className = 'reader-page-num';
+      num.textContent = String(idx + 1);
+      const img = document.createElement('img');
+      img.alt = `Page ${idx + 1}`;
+      img.loading = idx < 4 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      img.src = `/api/cbz_page?series=${encodeURIComponent(series.key)}&chapter=${encodeURIComponent(chapter.name)}&entry=${encodeURIComponent(entry)}`;
+      img.addEventListener('load', () => { el.classList.add('rendered'); });
+      el.append(img, num);
+      pagesEl.appendChild(el);
+      return el;
+    });
+    const endCard = document.createElement('div');
+    endCard.className = 'reader-end';
+    const endTitle = document.createElement('div');
+    endTitle.className = 'reader-end-title';
+    endTitle.textContent = 'Chapter complete!';
+    const endP = document.createElement('p');
+    endP.textContent = `You finished ${prettyChapter(chapter.title)}.`;
+    const endActions = document.createElement('div');
+    endActions.className = 'reader-end-actions';
+    if (chapterIndex < series.chapters.length - 1) {
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'btn-main';
+      next.textContent = 'NEXT CHAPTER →';
+      next.addEventListener('click', () => readerStep(1));
+      endActions.appendChild(next);
+    }
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'btn-stop';
+    back.textContent = 'BACK TO SERIES';
+    back.addEventListener('click', closeReader);
+    endActions.appendChild(back);
+    endCard.append(endTitle, endP, endActions);
+    pagesEl.appendChild(endCard);
+    readerState.pageEls = pageEls;
+    $('readerPage').textContent = `1 / ${entries.length}`;
+    const targetPage = Math.min(Math.max(1, prev.page || 1), entries.length);
+    requestAnimationFrame(() => {
+      if (!readerState || readerState.token !== token) return;
+      if (targetPage > 1) scrollToReaderPage(targetPage);
+      onReaderScroll();
+    });
+    return;
+  }
 
   const url = '/pdfs/' + encodeURIComponent(series.key) + '/' + encodeURIComponent(chapter.name);
   let doc;
@@ -2206,6 +2388,7 @@ async function openStreamReader(series, chapterIndex) {
 
   $('readerSeries').textContent = series.title;
   $('readerChapter').textContent = chLabel;
+  populateReaderJump(series.chapters, chapterIndex, idx => openStreamReader(series, idx));
   $('readerPage').textContent = '… / …';
   $('readerBar').style.width = Math.min(100, prev.percent || 0) + '%';
   $('readerPrev').disabled = chapterIndex <= 0;
@@ -2692,6 +2875,143 @@ if (importLibBtn && importLibFile) {
     if (f) await importLibraryJsonFile(f);
   });
 }
+
+async function uploadLocalFiles(fileList, targetSeries = '') {
+  const files = Array.from(fileList || []).filter(f => /\.(cbz|pdf)$/i.test(f.name));
+  if (!files.length) { alert('Please select .cbz or .pdf files.'); return; }
+  const btn = targetSeries ? $('seriesImportBtn') : $('importComicBtn');
+  const orig = btn ? btn.textContent : '';
+  let ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    if (btn) btn.textContent = `⬆ ${i + 1}/${files.length}…`;
+    try {
+      const qs = new URLSearchParams({ filename: f.name });
+      if (targetSeries) qs.set('series', targetSeries);
+      const res = await fetch('/api/import?' + qs.toString(), { method: 'POST', body: f });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+      ok++;
+    } catch (e) {
+      alert(`Failed to import "${f.name}": ${e.message || e}`);
+    }
+  }
+  if (btn) {
+    btn.textContent = ok ? `✓ IMPORTED ${ok}` : orig;
+    setTimeout(() => { btn.textContent = orig; }, 2200);
+  }
+  if (ok) {
+    await loadLibrary();
+    if (currentSeriesKey) renderSeriesModal();
+  }
+}
+
+const importComicBtn = $('importComicBtn');
+const importComicFile = $('importComicFile');
+let _importTargetSeries = '';
+if (importComicBtn && importComicFile) {
+  importComicBtn.addEventListener('click', () => { _importTargetSeries = ''; importComicFile.click(); });
+  importComicFile.addEventListener('change', async e => {
+    const files = e.target.files;
+    const target = _importTargetSeries;
+    _importTargetSeries = '';
+    if (files && files.length) await uploadLocalFiles(files, target);
+    e.target.value = '';
+  });
+}
+const seriesImportBtn = $('seriesImportBtn');
+if (seriesImportBtn && importComicFile) {
+  seriesImportBtn.addEventListener('click', () => {
+    const s = library.find(x => x.key === currentSeriesKey);
+    if (!s) return;
+    _importTargetSeries = s.title;
+    importComicFile.click();
+  });
+}
+const libPanel = document.querySelector('.library-panel');
+if (libPanel) {
+  ['dragenter', 'dragover'].forEach(ev => libPanel.addEventListener(ev, e => {
+    e.preventDefault();
+    libPanel.classList.add('drop-active');
+  }));
+  ['dragleave', 'drop'].forEach(ev => libPanel.addEventListener(ev, e => {
+    e.preventDefault();
+    libPanel.classList.remove('drop-active');
+  }));
+  libPanel.addEventListener('drop', async e => {
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) await uploadLocalFiles(files, '');
+  });
+}
+
+const checkUpdatesBtn = $('checkUpdatesBtn');
+if (checkUpdatesBtn) {
+  checkUpdatesBtn.addEventListener('click', async () => {
+    const orig = checkUpdatesBtn.textContent;
+    checkUpdatesBtn.disabled = true;
+    const targets = [];
+    const seen = new Set();
+    getWishlist().forEach(w => { if (w.url && !seen.has(w.url)) { seen.add(w.url); targets.push({ url: w.url, known: w.chaptersTotal || 0, title: w.title, kind: 'wish' }); } });
+    library.forEach(s => {
+      const m = resolveDownloadedMeta(s);
+      if (m.url && !seen.has(m.url)) { seen.add(m.url); targets.push({ url: m.url, known: m.totalChapters || s.chapters.length, title: s.title, kind: 'dl', s }); }
+    });
+    if (!targets.length) {
+      checkUpdatesBtn.textContent = 'NO SERIES';
+      setTimeout(() => { checkUpdatesBtn.textContent = orig; checkUpdatesBtn.disabled = false; }, 1600);
+      return;
+    }
+    let foundNew = 0;
+    const wl = getWishlist();
+    for (let i = 0; i < targets.length; i++) {
+      const t = targets[i];
+      checkUpdatesBtn.textContent = `↻ ${i + 1}/${targets.length}…`;
+      try {
+        const res = await fetch('/api/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: t.url }) });
+        const data = await res.json().catch(() => ({}));
+        const count = Array.isArray(data.chapters) ? data.chapters.length : 0;
+        if (count > t.known && t.known > 0) foundNew++;
+        if (count > 0) {
+          const wItem = wl.find(x => x.url === t.url);
+          if (wItem) { wItem.chaptersTotal = count; wItem.newChapters = Math.max(0, count - (t.known || count)); }
+          if (t.s) t.s.totalChapters = count;
+        }
+      } catch (e) {}
+    }
+    setWishlist(wl);
+    scheduleBackupSync();
+    renderLibrary();
+    checkUpdatesBtn.textContent = foundNew ? `★ ${foundNew} UPDATED` : '✓ UP TO DATE';
+    setTimeout(() => { checkUpdatesBtn.textContent = orig; checkUpdatesBtn.disabled = false; }, 3200);
+  });
+}
+
+const retryFailedBtn = $('retryFailedBtn');
+if (retryFailedBtn) {
+  retryFailedBtn.addEventListener('click', async () => {
+    retryFailedBtn.disabled = true;
+    try {
+      const res = await fetch('/api/retry_failed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json().catch(() => ({}));
+      if (data.ok) {
+        $('statusText').textContent = `Retrying ${data.count || ''} failed chapter(s)…`;
+        poll();
+      }
+    } catch (e) {}
+    retryFailedBtn.disabled = false;
+  });
+}
+const clearQueueBtn = $('clearQueueBtn');
+if (clearQueueBtn) {
+  clearQueueBtn.addEventListener('click', async () => {
+    try {
+      await fetch('/api/queue/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      poll();
+    } catch (e) {}
+  });
+}
+
+hydrateBackupIfEmpty();
 const clearWishBtnEl = $('clearWishlist');
 if (clearWishBtnEl) clearWishBtnEl.addEventListener('click', () => {
   if (confirm('Clear all series from Wishlist?')) clearWishlistEntries();

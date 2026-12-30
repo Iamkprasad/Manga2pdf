@@ -864,3 +864,22 @@ body.no-scroll{overflow:hidden}
   .sample-card:hover,.sample-card:hover .sample-poster{transform:none}
   .sample-card{box-shadow:3px 3px 0 var(--ink);transition:none}
 }
+.badge.queue{background:var(--cyan);color:var(--ink)}
+.btn-mini.warn{background:var(--yellow);color:var(--ink);border-color:var(--ink)}
+.btn-small.accent-import{background:linear-gradient(180deg,var(--cyan),#0fb3ce);color:var(--ink);border-color:var(--ink);font-weight:900}
+.btn-small.accent-import:hover{filter:brightness(1.06)}
+.library-panel.drop-active{outline:3px dashed var(--cyan);outline-offset:-6px;background:rgba(30,224,255,.08)}
+.reader-chapter-row{display:flex;align-items:center;gap:8px;min-width:0}
+.reader-jump{
+  max-width:170px;height:24px;padding:0 6px;border:2px solid var(--ink);border-radius:7px;
+  background:#1f1542;color:var(--yellow);font:800 11px 'Nunito',sans-serif;cursor:pointer;
+}
+.reader-jump:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.new-ch-badge{
+  display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;
+  background:var(--pink);color:#fff;border:2px solid var(--ink);font:900 10px 'Nunito',sans-serif;
+  letter-spacing:.3px;margin-left:6px;vertical-align:middle;
+}
+@media (max-width:640px){
+  .reader-jump{max-width:110px;font-size:10px}
+}
