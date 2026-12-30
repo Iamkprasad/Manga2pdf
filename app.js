@@ -102,8 +102,7 @@ function openShelfInBrowse(shelfTitle) {
   if ($('browseSource')) $('browseSource').value = '';
   if ($('browseType')) $('browseType').value = '';
   if ($('browseSort')) $('browseSort').value = 'trending';
-  const gWrap = $('browseGenres');
-  if (gWrap) gWrap.querySelectorAll('.genre-chip').forEach(x => x.classList.toggle('active', x.dataset.genre === ''));
+  if ($('browseGenre')) $('browseGenre').value = '';
   const aWrap = $('browseAlpha');
   if (aWrap) aWrap.querySelectorAll('.alpha-btn').forEach(x => x.classList.toggle('active', x.dataset.letter === ''));
   showTab('browse');
@@ -3393,30 +3392,31 @@ let browseSearchTimer = null;
 const browseItemMap = new Map();
 
 function renderBrowseGenres() {
-  const wrap = $('browseGenres');
-  if (!wrap) return;
-  wrap.innerHTML = '';
+  const sel = $('browseGenre');
+  if (!sel) return;
   const counts = new Map();
   SEARCH_INDEX.forEach(e => {
     (e.genres || []).forEach(g => counts.set(g, (counts.get(g) || 0) + 1));
   });
   const genres = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
-  const addChip = (label, value) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'genre-chip' + (browseState.genre === value ? ' active' : '');
-    b.dataset.genre = value;
-    b.textContent = label;
-    b.addEventListener('click', () => {
-      browseState.genre = value;
-      browseState.limit = BROWSE_PAGE;
-      wrap.querySelectorAll('.genre-chip').forEach(x => x.classList.toggle('active', x.dataset.genre === value));
-      renderBrowse();
-    });
-    wrap.appendChild(b);
+  const frag = document.createDocumentFragment();
+  const allOpt = document.createElement('option');
+  allOpt.value = '';
+  allOpt.textContent = 'All Genres';
+  frag.appendChild(allOpt);
+  genres.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g;
+    opt.textContent = `${g} (${counts.get(g)})`;
+    if (browseState.genre === g) opt.selected = true;
+    frag.appendChild(opt);
+  });
+  sel.replaceChildren(frag);
+  sel.onchange = () => {
+    browseState.genre = sel.value;
+    browseState.limit = BROWSE_PAGE;
+    renderBrowse();
   };
-  addChip('All Genres', '');
-  genres.forEach(g => addChip(`${g} (${counts.get(g)})`, g));
 }
 
 function initBrowse() {

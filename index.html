@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=34">
+  <link rel="stylesheet" href="/style.css?v=35">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -503,6 +503,9 @@
             <option value="oneshot">One-Shot</option>
             <option value="4-koma">4-Koma</option>
           </select>
+          <select id="browseGenre" class="mini-input browse-select" aria-label="Filter by genre">
+            <option value="">All Genres</option>
+          </select>
           <select id="browseSort" class="mini-input browse-select" aria-label="Sort titles">
             <option value="trending">Sort: Trending</option>
             <option value="latest">Sort: Latest</option>
@@ -510,7 +513,6 @@
             <option value="za">Sort: Z–A</option>
           </select>
         </div>
-        <div id="browseGenres" class="browse-genres" aria-label="Filter by genre"></div>
         <div id="browseAlpha" class="browse-alpha" aria-label="Filter alphabetically"></div>
         <div id="browseShelfBar" class="browse-shelf-bar hidden"></div>
         <div id="browseGrid" class="browse-grid"></div>
@@ -809,6 +811,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=29"></script>
+  <script src="/app.js?v=30"></script>
 </body>
 </html>
