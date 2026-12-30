@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=30">
+  <link rel="stylesheet" href="/style.css?v=31">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -741,7 +741,7 @@
                 <button type="button" class="auto-speed-chip" data-speed="3">3×</button>
               </div>
             </div>
-            <p class="auto-menu-hint">Hover, click, or touch the bottom half of the screen to pause.</p>
+            <p class="auto-menu-hint">Top ⅓: scroll up · Middle ⅓: scroll down · Bottom ⅓: pause (hover, tap, or hold).</p>
           </div>
         </div>
         <button id="readerZoomOut" class="reader-icon" type="button" aria-label="Zoom out">−</button>
@@ -753,6 +753,9 @@
     <div id="readerScroll" class="reader-scroll">
       <div id="readerPages" class="reader-pages"></div>
     </div>
+    <div id="readerRevZone" class="reader-rev-zone hidden" aria-hidden="true">
+      <span id="readerRevPill" class="reader-rev-pill hidden">▲ SCROLLING UP</span>
+    </div>
     <div id="readerHoldZone" class="reader-hold-zone hidden" aria-hidden="true">
       <span id="readerHoldPill" class="reader-hold-pill hidden">⏸ AUTO-SCROLL PAUSED</span>
     </div>
@@ -760,6 +763,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=26"></script>
+  <script src="/app.js?v=27"></script>
 </body>
 </html>

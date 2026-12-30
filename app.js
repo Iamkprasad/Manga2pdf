@@ -1774,17 +1774,27 @@ const autoScroll = {
     } catch (e) { return 1; }
   })(),
   hoverPaused: false,
+  hoverReverse: false,
+  clickReverse: false,
   clickPaused: false,
   touchPaused: false,
   wheelPauseUntil: 0,
   ended: false,
+  atTop: false,
   carry: 0,
   raf: 0,
   lastTs: 0,
   guideTimer: null,
 };
 
+function isAutoReversing() {
+  return !!(autoScroll.hoverReverse || autoScroll.clickReverse);
+}
+
 function isAutoPaused() {
+  if (isAutoReversing()) {
+    return !!(autoScroll.touchPaused || performance.now() < autoScroll.wheelPauseUntil);
+  }
   return !!(
     autoScroll.hoverPaused ||
     autoScroll.clickPaused ||
@@ -1797,15 +1807,21 @@ function isAutoPaused() {
 function updateAutoScrollUI() {
   const btn = $('readerAutoBtn');
   const toggle = $('readerAutoToggle');
+  const revZone = $('readerRevZone');
+  const revPill = $('readerRevPill');
   const zone = $('readerHoldZone');
   const pill = $('readerHoldPill');
+  const reversing = autoScroll.enabled && isAutoReversing() && !isAutoPaused();
   const paused = autoScroll.enabled && isAutoPaused();
 
   if (btn) {
-    btn.classList.toggle('active', autoScroll.enabled && !paused);
+    btn.classList.toggle('active', autoScroll.enabled && !paused && !reversing);
+    btn.classList.toggle('reversing', reversing);
     btn.classList.toggle('paused', autoScroll.enabled && paused);
     if (!autoScroll.enabled) {
       btn.textContent = '▶ AUTO ▾';
+    } else if (reversing) {
+      btn.textContent = autoScroll.atTop ? '▲ TOP ▾' : `▲ ${autoScroll.speed}× ▾`;
     } else if (autoScroll.ended) {
       btn.textContent = '✓ END ▾';
     } else if (paused) {
@@ -1822,12 +1838,24 @@ function updateAutoScrollUI() {
   document.querySelectorAll('#readerAutoSpeeds .auto-speed-chip').forEach(ch => {
     ch.classList.toggle('active', parseFloat(ch.dataset.speed) === autoScroll.speed);
   });
+  if (revZone) {
+    revZone.classList.toggle('hidden', !autoScroll.enabled);
+    revZone.classList.toggle('is-reversing', reversing);
+  }
+  if (revPill) {
+    revPill.classList.toggle('hidden', !reversing);
+    if (reversing) {
+      revPill.textContent = autoScroll.atTop
+        ? '▲ AT TOP OF CHAPTER'
+        : (autoScroll.clickReverse ? '▲ SCROLLING UP · TAP TOP TO STOP' : '▲ SCROLLING UP · MOVE DOWN TO RESUME');
+    }
+  }
   if (zone) {
     zone.classList.toggle('hidden', !autoScroll.enabled);
-    zone.classList.toggle('is-paused', paused && !autoScroll.ended);
+    zone.classList.toggle('is-paused', paused && !autoScroll.ended && !reversing);
   }
   if (pill) {
-    const showPill = autoScroll.enabled && (autoScroll.hoverPaused || autoScroll.clickPaused || autoScroll.touchPaused);
+    const showPill = autoScroll.enabled && !reversing && (autoScroll.hoverPaused || autoScroll.clickPaused || autoScroll.touchPaused);
     pill.classList.toggle('hidden', !showPill);
     if (showPill) {
       if (autoScroll.touchPaused) pill.textContent = '⏸ HOLDING TO PAUSE';
@@ -1848,10 +1876,13 @@ function stopAutoScrollLoop() {
 
 function resetAutoScrollHolds() {
   autoScroll.hoverPaused = false;
+  autoScroll.hoverReverse = false;
+  autoScroll.clickReverse = false;
   autoScroll.clickPaused = false;
   autoScroll.touchPaused = false;
   autoScroll.wheelPauseUntil = 0;
   autoScroll.ended = false;
+  autoScroll.atTop = false;
   autoScroll.carry = 0;
 }
 
@@ -1868,10 +1899,23 @@ function tickAutoScroll(ts) {
   const scroll = $('readerScroll');
   if (scroll && !isAutoPaused() && readerState.pages) {
     const maxTop = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
-    if (scroll.scrollTop >= maxTop - 2 && maxTop > 0) {
+    if (isAutoReversing()) {
+      autoScroll.ended = false;
+      if (scroll.scrollTop <= 1) {
+        if (!autoScroll.atTop) { autoScroll.atTop = true; updateAutoScrollUI(); }
+      } else {
+        if (autoScroll.atTop) { autoScroll.atTop = false; updateAutoScrollUI(); }
+        const dist = AUTO_SCROLL_PX_BASE * autoScroll.speed * dt + autoScroll.carry;
+        const step = Math.floor(dist);
+        autoScroll.carry = dist - step;
+        if (step >= 1) scroll.scrollTop = Math.max(0, scroll.scrollTop - step);
+      }
+    } else if (scroll.scrollTop >= maxTop - 2 && maxTop > 0) {
+      autoScroll.atTop = false;
       autoScroll.ended = true;
       updateAutoScrollUI();
     } else if (maxTop > 0) {
+      autoScroll.atTop = false;
       const dist = AUTO_SCROLL_PX_BASE * autoScroll.speed * dt + autoScroll.carry;
       const step = Math.floor(dist);
       autoScroll.carry = dist - step;
@@ -1886,12 +1930,14 @@ function setAutoScrollEnabled(on) {
   resetAutoScrollHolds();
   if (autoScroll.enabled) {
     const zone = $('readerHoldZone');
-    if (zone) {
-      clearTimeout(autoScroll.guideTimer);
-      zone.classList.remove('hidden');
-      zone.classList.add('flash-guide');
-      autoScroll.guideTimer = setTimeout(() => zone.classList.remove('flash-guide'), 1400);
-    }
+    const revZone = $('readerRevZone');
+    clearTimeout(autoScroll.guideTimer);
+    if (zone) { zone.classList.remove('hidden'); zone.classList.add('flash-guide'); }
+    if (revZone) { revZone.classList.remove('hidden'); revZone.classList.add('flash-guide'); }
+    autoScroll.guideTimer = setTimeout(() => {
+      if (zone) zone.classList.remove('flash-guide');
+      if (revZone) revZone.classList.remove('flash-guide');
+    }, 1400);
     if (!autoScroll.raf) autoScroll.raf = requestAnimationFrame(tickAutoScroll);
   } else {
     stopAutoScrollLoop();
@@ -3534,22 +3580,33 @@ updateAutoScrollUI();
 (() => {
   const scroll = $('readerScroll');
   if (!scroll) return;
-  const inBottomHalf = (clientY) => clientY >= window.innerHeight * 0.5;
+  const zoneOf = (clientY) => {
+    const h = window.innerHeight || 1;
+    if (clientY < h / 3) return 'top';
+    if (clientY >= (h * 2) / 3) return 'bottom';
+    return 'mid';
+  };
   let touchStart = null;
   let lastTouchEnd = 0;
 
   scroll.addEventListener('mousemove', e => {
     if (!autoScroll.enabled) return;
-    const nextHover = inBottomHalf(e.clientY);
-    if (nextHover !== autoScroll.hoverPaused) {
-      autoScroll.hoverPaused = nextHover;
+    const z = zoneOf(e.clientY);
+    const nextRev = z === 'top';
+    const nextHoverPause = z === 'bottom';
+    if (nextRev !== autoScroll.hoverReverse || nextHoverPause !== autoScroll.hoverPaused) {
+      autoScroll.hoverReverse = nextRev;
+      autoScroll.hoverPaused = nextHoverPause;
+      autoScroll.carry = 0;
+      if (nextRev) autoScroll.ended = false;
       updateAutoScrollUI();
     }
   }, { passive: true });
 
   scroll.addEventListener('mouseleave', () => {
-    if (autoScroll.hoverPaused) {
+    if (autoScroll.hoverPaused || autoScroll.hoverReverse) {
       autoScroll.hoverPaused = false;
+      autoScroll.hoverReverse = false;
       updateAutoScrollUI();
     }
   });
@@ -3558,8 +3615,21 @@ updateAutoScrollUI();
     if (!autoScroll.enabled) return;
     if (performance.now() - lastTouchEnd < 450) return;
     if (e.target.closest('button, a, input, select')) return;
-    if (inBottomHalf(e.clientY)) {
+    const z = zoneOf(e.clientY);
+    if (z === 'bottom') {
+      autoScroll.clickReverse = false;
       autoScroll.clickPaused = !autoScroll.clickPaused;
+      updateAutoScrollUI();
+    } else if (z === 'top') {
+      autoScroll.clickPaused = false;
+      autoScroll.clickReverse = !autoScroll.clickReverse;
+      autoScroll.ended = false;
+      autoScroll.carry = 0;
+      updateAutoScrollUI();
+    } else if (autoScroll.clickReverse || autoScroll.clickPaused) {
+      autoScroll.clickReverse = false;
+      autoScroll.clickPaused = false;
+      autoScroll.carry = 0;
       updateAutoScrollUI();
     }
   });
@@ -3580,8 +3650,21 @@ updateAutoScrollUI();
     if (touchStart && t) {
       const dt = lastTouchEnd - touchStart.time;
       const dist = Math.hypot(t.clientX - touchStart.x, t.clientY - touchStart.y);
-      if (dt < 260 && dist < 12 && inBottomHalf(t.clientY) && !e.target.closest('button, a')) {
-        autoScroll.clickPaused = !autoScroll.clickPaused;
+      if (dt < 260 && dist < 12 && !e.target.closest('button, a')) {
+        const z = zoneOf(t.clientY);
+        if (z === 'bottom') {
+          autoScroll.clickReverse = false;
+          autoScroll.clickPaused = !autoScroll.clickPaused;
+        } else if (z === 'top') {
+          autoScroll.clickPaused = false;
+          autoScroll.clickReverse = !autoScroll.clickReverse;
+          autoScroll.ended = false;
+          autoScroll.carry = 0;
+        } else if (autoScroll.clickReverse || autoScroll.clickPaused) {
+          autoScroll.clickReverse = false;
+          autoScroll.clickPaused = false;
+          autoScroll.carry = 0;
+        }
       }
     }
     touchStart = null;
