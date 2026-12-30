@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=28">
+  <link rel="stylesheet" href="/style.css?v=29">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -712,6 +712,26 @@
         <button id="readerPrev" class="reader-icon" type="button" aria-label="Previous chapter">‹</button>
         <span id="readerPage" class="reader-pageno">0 / 0</span>
         <button id="readerNext" class="reader-icon" type="button" aria-label="Next chapter">›</button>
+        <div id="readerAutoWrap" class="reader-auto-wrap">
+          <button id="readerAutoBtn" class="reader-auto-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Auto-scroll settings">▶ AUTO ▾</button>
+          <div id="readerAutoMenu" class="reader-auto-menu hidden" role="menu" aria-label="Auto-scroll controls">
+            <div class="auto-menu-row">
+              <span class="auto-menu-label">AUTO-SCROLL</span>
+              <button id="readerAutoToggle" class="auto-toggle-pill" type="button" aria-pressed="false">OFF</button>
+            </div>
+            <div class="auto-menu-col">
+              <span class="auto-menu-label">SPEED</span>
+              <div id="readerAutoSpeeds" class="auto-speed-grid" role="group" aria-label="Auto-scroll speed">
+                <button type="button" class="auto-speed-chip" data-speed="0.5">0.5×</button>
+                <button type="button" class="auto-speed-chip" data-speed="1">1×</button>
+                <button type="button" class="auto-speed-chip" data-speed="1.5">1.5×</button>
+                <button type="button" class="auto-speed-chip" data-speed="2">2×</button>
+                <button type="button" class="auto-speed-chip" data-speed="3">3×</button>
+              </div>
+            </div>
+            <p class="auto-menu-hint">Hover, click, or touch the bottom half of the screen to pause.</p>
+          </div>
+        </div>
         <button id="readerZoomOut" class="reader-icon" type="button" aria-label="Zoom out">−</button>
         <button id="readerZoomIn" class="reader-icon" type="button" aria-label="Zoom in">+</button>
         <button id="readerTab" class="reader-icon" type="button" aria-label="Open in new tab" title="Open in new tab">↗</button>
@@ -721,10 +741,13 @@
     <div id="readerScroll" class="reader-scroll">
       <div id="readerPages" class="reader-pages"></div>
     </div>
+    <div id="readerHoldZone" class="reader-hold-zone hidden" aria-hidden="true">
+      <span id="readerHoldPill" class="reader-hold-pill hidden">⏸ AUTO-SCROLL PAUSED</span>
+    </div>
     <div class="reader-progress"><div id="readerBar" class="reader-progress-fill"></div></div>
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=24"></script>
+  <script src="/app.js?v=25"></script>
 </body>
 </html>

@@ -1678,10 +1678,161 @@ function renderSeriesModal() {
 
 /* ================= MANGA READER ================= */
 const READER_WIDTHS = [560, 760, 1000, 1280];
+const AUTO_SCROLL_SPEED_KEY = 'manga2pdf.autoScrollSpeed';
+const AUTO_SCROLL_PX_BASE = 72; // px/sec at 1x speed
 let readerState = null;
 let readerZoom = 1;
 let readerDoc = null;
 let readerObserver = null;
+
+const autoScroll = {
+  enabled: false,
+  speed: (() => {
+    try {
+      const v = parseFloat(localStorage.getItem(AUTO_SCROLL_SPEED_KEY) || '1');
+      return [0.5, 1, 1.5, 2, 3].includes(v) ? v : 1;
+    } catch (e) { return 1; }
+  })(),
+  hoverPaused: false,
+  clickPaused: false,
+  touchPaused: false,
+  wheelPauseUntil: 0,
+  ended: false,
+  carry: 0,
+  raf: 0,
+  lastTs: 0,
+  guideTimer: null,
+};
+
+function isAutoPaused() {
+  return !!(
+    autoScroll.hoverPaused ||
+    autoScroll.clickPaused ||
+    autoScroll.touchPaused ||
+    autoScroll.ended ||
+    performance.now() < autoScroll.wheelPauseUntil
+  );
+}
+
+function updateAutoScrollUI() {
+  const btn = $('readerAutoBtn');
+  const toggle = $('readerAutoToggle');
+  const zone = $('readerHoldZone');
+  const pill = $('readerHoldPill');
+  const paused = autoScroll.enabled && isAutoPaused();
+
+  if (btn) {
+    btn.classList.toggle('active', autoScroll.enabled && !paused);
+    btn.classList.toggle('paused', autoScroll.enabled && paused);
+    if (!autoScroll.enabled) {
+      btn.textContent = '▶ AUTO ▾';
+    } else if (autoScroll.ended) {
+      btn.textContent = '✓ END ▾';
+    } else if (paused) {
+      btn.textContent = `⏸ ${autoScroll.speed}× ▾`;
+    } else {
+      btn.textContent = `▶ ${autoScroll.speed}× ▾`;
+    }
+  }
+  if (toggle) {
+    toggle.classList.toggle('on', autoScroll.enabled);
+    toggle.textContent = autoScroll.enabled ? 'ON' : 'OFF';
+    toggle.setAttribute('aria-pressed', autoScroll.enabled ? 'true' : 'false');
+  }
+  document.querySelectorAll('#readerAutoSpeeds .auto-speed-chip').forEach(ch => {
+    ch.classList.toggle('active', parseFloat(ch.dataset.speed) === autoScroll.speed);
+  });
+  if (zone) {
+    zone.classList.toggle('hidden', !autoScroll.enabled);
+    zone.classList.toggle('is-paused', paused && !autoScroll.ended);
+  }
+  if (pill) {
+    const showPill = autoScroll.enabled && (autoScroll.hoverPaused || autoScroll.clickPaused || autoScroll.touchPaused);
+    pill.classList.toggle('hidden', !showPill);
+    if (showPill) {
+      if (autoScroll.touchPaused) pill.textContent = '⏸ HOLDING TO PAUSE';
+      else if (autoScroll.clickPaused) pill.textContent = '⏸ PAUSED · CLICK BOTTOM TO RESUME';
+      else pill.textContent = '⏸ PAUSED · MOVE UP TO RESUME';
+    }
+  }
+}
+
+function stopAutoScrollLoop() {
+  if (autoScroll.raf) {
+    cancelAnimationFrame(autoScroll.raf);
+    autoScroll.raf = 0;
+  }
+  autoScroll.lastTs = 0;
+  autoScroll.carry = 0;
+}
+
+function resetAutoScrollHolds() {
+  autoScroll.hoverPaused = false;
+  autoScroll.clickPaused = false;
+  autoScroll.touchPaused = false;
+  autoScroll.wheelPauseUntil = 0;
+  autoScroll.ended = false;
+  autoScroll.carry = 0;
+}
+
+function tickAutoScroll(ts) {
+  autoScroll.raf = 0;
+  if (!autoScroll.enabled || !readerState || $('reader').classList.contains('hidden')) {
+    stopAutoScrollLoop();
+    return;
+  }
+  if (!autoScroll.lastTs) autoScroll.lastTs = ts;
+  const dt = Math.min(0.1, Math.max(0, (ts - autoScroll.lastTs) / 1000));
+  autoScroll.lastTs = ts;
+
+  const scroll = $('readerScroll');
+  if (scroll && !isAutoPaused() && readerState.pages) {
+    const maxTop = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
+    if (scroll.scrollTop >= maxTop - 2 && maxTop > 0) {
+      autoScroll.ended = true;
+      updateAutoScrollUI();
+    } else if (maxTop > 0) {
+      const dist = AUTO_SCROLL_PX_BASE * autoScroll.speed * dt + autoScroll.carry;
+      const step = Math.floor(dist);
+      autoScroll.carry = dist - step;
+      if (step >= 1) scroll.scrollTop = Math.min(maxTop, scroll.scrollTop + step);
+    }
+  }
+  autoScroll.raf = requestAnimationFrame(tickAutoScroll);
+}
+
+function setAutoScrollEnabled(on) {
+  autoScroll.enabled = !!on;
+  resetAutoScrollHolds();
+  if (autoScroll.enabled) {
+    const zone = $('readerHoldZone');
+    if (zone) {
+      clearTimeout(autoScroll.guideTimer);
+      zone.classList.remove('hidden');
+      zone.classList.add('flash-guide');
+      autoScroll.guideTimer = setTimeout(() => zone.classList.remove('flash-guide'), 1400);
+    }
+    if (!autoScroll.raf) autoScroll.raf = requestAnimationFrame(tickAutoScroll);
+  } else {
+    stopAutoScrollLoop();
+  }
+  updateAutoScrollUI();
+}
+
+function setAutoScrollSpeed(val) {
+  const sp = parseFloat(val);
+  if (!Number.isFinite(sp) || sp <= 0) return;
+  autoScroll.speed = sp;
+  try { localStorage.setItem(AUTO_SCROLL_SPEED_KEY, String(sp)); } catch (e) {}
+  updateAutoScrollUI();
+}
+
+function closeAutoMenu() {
+  const menu = $('readerAutoMenu');
+  const btn = $('readerAutoBtn');
+  if (menu) menu.classList.add('hidden');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
 
 function destroyReaderDoc() {
   if (readerObserver) { readerObserver.disconnect(); readerObserver = null; }
@@ -2176,6 +2327,7 @@ function readerStep(dir) {
   if (idx < 0 || idx >= readerState.series.chapters.length) return;
   const series = readerState.series;
   const isStream = readerState.mode === 'stream';
+  resetAutoScrollHolds();
   saveReaderProgress();
   if (isStream) openStreamReader(series, idx);
   else openReader(series, idx);
@@ -2185,6 +2337,8 @@ function closeReader() {
   if (!readerState) return;
   saveReaderProgress();
   if (readerState.saveTimer) clearTimeout(readerState.saveTimer);
+  setAutoScrollEnabled(false);
+  closeAutoMenu();
   const returnModal = readerState.returnModal;
   const returnPreview = readerState.returnPreview;
   destroyReaderDoc();
@@ -3031,6 +3185,109 @@ $('readerPrev').addEventListener('click', () => readerStep(-1));
 $('readerNext').addEventListener('click', () => readerStep(1));
 $('readerZoomOut').addEventListener('click', () => zoomReader(-1));
 $('readerZoomIn').addEventListener('click', () => zoomReader(1));
+
+const rAutoBtn = $('readerAutoBtn');
+const rAutoMenu = $('readerAutoMenu');
+const rAutoToggle = $('readerAutoToggle');
+if (rAutoBtn && rAutoMenu) {
+  rAutoBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const opening = rAutoMenu.classList.contains('hidden');
+    rAutoMenu.classList.toggle('hidden', !opening);
+    rAutoBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    updateAutoScrollUI();
+  });
+  rAutoMenu.addEventListener('click', e => e.stopPropagation());
+}
+if (rAutoToggle) {
+  rAutoToggle.addEventListener('click', () => setAutoScrollEnabled(!autoScroll.enabled));
+}
+document.querySelectorAll('#readerAutoSpeeds .auto-speed-chip').forEach(chip => {
+  chip.addEventListener('click', () => setAutoScrollSpeed(chip.dataset.speed));
+});
+document.addEventListener('pointerdown', e => {
+  const wrap = $('readerAutoWrap');
+  if (wrap && !wrap.contains(e.target)) closeAutoMenu();
+});
+updateAutoScrollUI();
+
+(() => {
+  const scroll = $('readerScroll');
+  if (!scroll) return;
+  const inBottomHalf = (clientY) => clientY >= window.innerHeight * 0.5;
+  let touchStart = null;
+  let lastTouchEnd = 0;
+
+  scroll.addEventListener('mousemove', e => {
+    if (!autoScroll.enabled) return;
+    const nextHover = inBottomHalf(e.clientY);
+    if (nextHover !== autoScroll.hoverPaused) {
+      autoScroll.hoverPaused = nextHover;
+      updateAutoScrollUI();
+    }
+  }, { passive: true });
+
+  scroll.addEventListener('mouseleave', () => {
+    if (autoScroll.hoverPaused) {
+      autoScroll.hoverPaused = false;
+      updateAutoScrollUI();
+    }
+  });
+
+  scroll.addEventListener('click', e => {
+    if (!autoScroll.enabled) return;
+    if (performance.now() - lastTouchEnd < 450) return;
+    if (e.target.closest('button, a, input, select')) return;
+    if (inBottomHalf(e.clientY)) {
+      autoScroll.clickPaused = !autoScroll.clickPaused;
+      updateAutoScrollUI();
+    }
+  });
+
+  scroll.addEventListener('touchstart', e => {
+    if (!autoScroll.enabled) return;
+    const t = e.touches && e.touches[0];
+    touchStart = t ? { x: t.clientX, y: t.clientY, time: performance.now() } : null;
+    autoScroll.touchPaused = true;
+    updateAutoScrollUI();
+  }, { passive: true });
+
+  scroll.addEventListener('touchend', e => {
+    if (!autoScroll.enabled) { touchStart = null; return; }
+    lastTouchEnd = performance.now();
+    autoScroll.touchPaused = false;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (touchStart && t) {
+      const dt = lastTouchEnd - touchStart.time;
+      const dist = Math.hypot(t.clientX - touchStart.x, t.clientY - touchStart.y);
+      if (dt < 260 && dist < 12 && inBottomHalf(t.clientY) && !e.target.closest('button, a')) {
+        autoScroll.clickPaused = !autoScroll.clickPaused;
+      }
+    }
+    touchStart = null;
+    updateAutoScrollUI();
+  }, { passive: true });
+
+  scroll.addEventListener('touchcancel', () => {
+    touchStart = null;
+    if (autoScroll.touchPaused) {
+      autoScroll.touchPaused = false;
+      updateAutoScrollUI();
+    }
+  }, { passive: true });
+
+  scroll.addEventListener('wheel', () => {
+    if (!autoScroll.enabled) return;
+    autoScroll.wheelPauseUntil = performance.now() + 700;
+    autoScroll.ended = false;
+    updateAutoScrollUI();
+    clearTimeout(autoScroll._wheelUiTimer);
+    autoScroll._wheelUiTimer = setTimeout(() => {
+      if (autoScroll.enabled) updateAutoScrollUI();
+    }, 720);
+  }, { passive: true });
+})();
+
 $('readerScroll').addEventListener('scroll', () => {
   if (!readerState || !readerState.pages || readerState.scrollRaf) return;
   readerState.scrollRaf = requestAnimationFrame(() => {
