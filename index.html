@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=32">
+  <link rel="stylesheet" href="/style.css?v=33">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -528,12 +528,18 @@
             <input id="librarySearch" class="mini-input" placeholder="Search series" autocomplete="off">
             <button id="importComicBtn" class="btn-small accent-import" type="button" title="Import local .cbz or .pdf chapters into your library">⬆ IMPORT CBZ/PDF</button>
             <input id="importComicFile" type="file" multiple accept=".cbz,.pdf" class="hidden">
+            <button id="scanFolderBtn" class="btn-small" type="button" title="Scan manga_downloads (or MANGA_WATCH) for loose CBZ/PDF files and ComicInfo.xml">↻ SCAN FOLDER</button>
             <button id="checkUpdatesBtn" class="btn-small" type="button" title="Check wishlisted &amp; downloaded series for new chapters">↻ CHECK UPDATES</button>
             <button id="exportLibraryJson" class="btn-small" type="button" title="Save library history &amp; wishlist as JSON">⬇ SAVE JSON</button>
             <button id="importLibraryJson" class="btn-small" type="button" title="Load library backup JSON from another device">⬆ LOAD JSON</button>
             <input id="importLibraryFile" type="file" accept=".json,application/json" class="hidden">
             <button id="refresh" class="btn-small" type="button">↻ REFRESH</button>
           </div>
+        </div>
+
+        <div id="libStatsBar" class="lib-stats-bar">
+          <span id="libStatsText" class="lib-stats-text">0 chapters read · 0 completed · 0 bookmarks</span>
+          <a class="lib-opds-link" href="/opds" target="_blank" rel="noopener" title="OPDS 1.2 feed for Mihon, KOReader, Panels, and Chunky">📡 OPDS FEED</a>
         </div>
 
         <div class="library-section-head">
@@ -761,6 +767,10 @@
               <span class="auto-menu-label">NIGHT WARM</span>
               <button id="prefWarmTint" class="auto-toggle-pill small" type="button" aria-pressed="false">OFF</button>
             </div>
+            <div class="auto-menu-row">
+              <span class="auto-menu-label">FIT HEIGHT</span>
+              <button id="prefFitHeight" class="auto-toggle-pill small" type="button" aria-pressed="false">OFF</button>
+            </div>
             <div class="auto-menu-col">
               <div class="auto-menu-row">
                 <span class="auto-menu-label">BRIGHTNESS</span>
@@ -799,6 +809,6 @@
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=28"></script>
+  <script src="/app.js?v=29"></script>
 </body>
 </html>

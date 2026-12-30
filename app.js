@@ -1266,6 +1266,7 @@ function resolveSeriesCover(series) {
 }
 
 function renderLibrary() {
+  updateLibraryStatsBar();
   const viewed = getViewedList();
   const wishlist = getWishlist();
   const viewedByUrl = new Map(viewed.map(v => [v.url, v]));
@@ -2050,8 +2051,14 @@ function applyReaderPrefsUI() {
   setPill('prefAutoNext', readerPrefs.autoNext);
   setPill('prefTrimGaps', readerPrefs.trimGaps);
   setPill('prefWarmTint', readerPrefs.warmTint);
+  const fitKey = readerState && readerState.series ? (readerState.series.key || readerState.series.url || readerState.series.title) : '';
+  const fitOn = getSeriesFitHeight(fitKey);
+  setPill('prefFitHeight', fitOn);
   const pagesEl = $('readerPages');
-  if (pagesEl) pagesEl.classList.toggle('trim-gaps', readerPrefs.trimGaps);
+  if (pagesEl) {
+    pagesEl.classList.toggle('trim-gaps', readerPrefs.trimGaps);
+    pagesEl.classList.toggle('fit-height', fitOn);
+  }
   const scroll = $('readerScroll');
   if (scroll) scroll.style.filter = readerPrefs.brightness < 100 ? `brightness(${readerPrefs.brightness}%)` : '';
   const slider = $('prefBrightness');
@@ -2122,6 +2129,41 @@ function addCurrentPageBookmark() {
   setReaderBookmarks(list);
   renderReaderBookmarks();
   showReaderToast(`★ Bookmarked page ${page}`);
+}
+
+function updateLibraryStatsBar() {
+  const el = $('libStatsText');
+  if (!el) return;
+  let chRead = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(PROGRESS_PREFIX)) continue;
+      const obj = JSON.parse(localStorage.getItem(k) || '{}');
+      if (obj && obj.read) chRead++;
+    }
+  } catch (e) {}
+  const completed = getViewedList().filter(x => x.completed).length;
+  const bms = (typeof getReaderBookmarks === 'function' ? getReaderBookmarks() : []).length;
+  el.textContent = `${chRead} chapter${chRead === 1 ? '' : 's'} read · ${completed} completed · ${bms} bookmark${bms === 1 ? '' : 's'}`;
+}
+
+const FIT_MODE_KEY = 'm2p:fitMode';
+function getSeriesFitHeight(key) {
+  if (!key) return false;
+  try {
+    const map = JSON.parse(localStorage.getItem(FIT_MODE_KEY) || '{}');
+    return !!map[key];
+  } catch (e) { return false; }
+}
+function setSeriesFitHeight(key, on) {
+  if (!key) return;
+  try {
+    const map = JSON.parse(localStorage.getItem(FIT_MODE_KEY) || '{}');
+    if (on) map[key] = 1;
+    else delete map[key];
+    localStorage.setItem(FIT_MODE_KEY, JSON.stringify(map));
+  } catch (e) {}
 }
 
 function setReaderBarHidden(hide) {
@@ -2260,6 +2302,7 @@ async function openReader(series, chapterIndex) {
   $('readerSeries').textContent = series.title;
   $('readerChapter').textContent = prettyChapter(chapter.title);
   populateReaderJump(series.chapters, chapterIndex, idx => openReader(series, idx));
+  applyReaderPrefsUI();
   $('readerPage').textContent = '… / …';
   $('readerBar').style.width = Math.min(100, prev.percent || 0) + '%';
   $('readerPrev').disabled = chapterIndex <= 0;
@@ -2631,6 +2674,7 @@ async function openStreamReader(series, chapterIndex) {
   $('readerSeries').textContent = series.title;
   $('readerChapter').textContent = chLabel;
   populateReaderJump(series.chapters, chapterIndex, idx => openStreamReader(series, idx));
+  applyReaderPrefsUI();
   $('readerPage').textContent = '… / …';
   $('readerBar').style.width = Math.min(100, prev.percent || 0) + '%';
   $('readerPrev').disabled = chapterIndex <= 0;
@@ -3185,6 +3229,27 @@ if (libPanel) {
   libPanel.addEventListener('drop', async e => {
     const files = e.dataTransfer && e.dataTransfer.files;
     if (files && files.length) await uploadLocalFiles(files, '');
+  });
+}
+
+const scanFolderBtn = $('scanFolderBtn');
+if (scanFolderBtn) {
+  scanFolderBtn.addEventListener('click', async () => {
+    const orig = scanFolderBtn.textContent;
+    scanFolderBtn.disabled = true;
+    scanFolderBtn.textContent = '↻ SCANNING…';
+    try {
+      const res = await fetch('/api/scan_library', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+      await loadLibrary();
+      scanFolderBtn.textContent = `✓ ${data.organized || 0} NEW · ${data.enriched || 0} META`;
+      setTimeout(() => { scanFolderBtn.textContent = orig; scanFolderBtn.disabled = false; }, 2600);
+    } catch (e) {
+      alert('Scan failed: ' + (e.message || e));
+      scanFolderBtn.textContent = orig;
+      scanFolderBtn.disabled = false;
+    }
   });
 }
 
@@ -3794,6 +3859,14 @@ const prefWarmTintEl = $('prefWarmTint');
 if (prefWarmTintEl) prefWarmTintEl.addEventListener('click', () => {
   readerPrefs.warmTint = !readerPrefs.warmTint;
   saveReaderPrefs(); applyReaderPrefsUI();
+});
+const prefFitHeightEl = $('prefFitHeight');
+if (prefFitHeightEl) prefFitHeightEl.addEventListener('click', () => {
+  if (!readerState || !readerState.series) return;
+  const fk = readerState.series.key || readerState.series.url || readerState.series.title;
+  setSeriesFitHeight(fk, !getSeriesFitHeight(fk));
+  applyReaderPrefsUI();
+  showReaderToast(getSeriesFitHeight(fk) ? 'Fit Height ON' : 'Fit Width ON');
 });
 const prefBrightnessEl = $('prefBrightness');
 if (prefBrightnessEl) prefBrightnessEl.addEventListener('input', e => {

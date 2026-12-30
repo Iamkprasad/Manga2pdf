@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-import hashlib, io, json, logging, mimetypes, os, re, socket, threading, time, zipfile
+import hashlib, io, json, logging, mimetypes, os, re, shutil, socket, threading, time, zipfile
+import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape as xml_esc
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from html import unescape
@@ -650,6 +652,9 @@ def build_library():
             'chapters': chapters,
             'size': total,
             'mtime': newest,
+            'summary': meta.get('summary') if isinstance(meta.get('summary'), str) else '',
+            'writer': meta.get('writer') if isinstance(meta.get('writer'), str) else '',
+            'genre': meta.get('genre') if isinstance(meta.get('genre'), str) else '',
         })
     items.sort(key=lambda x: x['mtime'], reverse=True)
     return items
@@ -775,7 +780,29 @@ def _extract_cbz_cover(cbz_path, series_dir):
     except Exception:
         return ''
 
-def _update_series_meta(series_dir, title, cover_fn=''):
+def _parse_comic_info(cbz_path):
+    """Extract standard ComicInfo.xml metadata from a CBZ archive, if present."""
+    info = {}
+    try:
+        with zipfile.ZipFile(cbz_path, 'r') as zf:
+            xml_name = next((n for n in zf.namelist() if os.path.basename(n).lower() == 'comicinfo.xml'), None)
+            if not xml_name:
+                return info
+            root = ET.fromstring(zf.read(xml_name))
+        tag_map = {}
+        for child in root:
+            tag = child.tag.split('}')[-1].lower()
+            if child.text and child.text.strip():
+                tag_map[tag] = child.text.strip()
+        for src, dst in (('series', 'series'), ('title', 'title'), ('number', 'number'),
+                         ('summary', 'summary'), ('writer', 'writer'), ('genre', 'genre')):
+            if src in tag_map:
+                info[dst] = tag_map[src][:600 if dst == 'summary' else 180]
+    except Exception:
+        pass
+    return info
+
+def _update_series_meta(series_dir, title, cover_fn='', extra=None):
     meta_path = os.path.join(series_dir, '_meta.json')
     meta = {}
     try:
@@ -787,11 +814,154 @@ def _update_series_meta(series_dir, title, cover_fn=''):
         meta['title'] = title
     if cover_fn and not meta.get('cover'):
         meta['cover'] = cover_fn
+    if isinstance(extra, dict):
+        for k in ('summary', 'writer', 'genre'):
+            if extra.get(k) and not meta.get(k):
+                meta[k] = extra[k]
     try:
         with open(meta_path, 'w', encoding='utf-8') as f:
             json.dump(meta, f)
     except OSError:
         pass
+
+def scan_local_library():
+    """Organize loose CBZ/PDF files in OUT (or MANGA_WATCH) and enrich covers + ComicInfo.xml."""
+    os.makedirs(OUT, exist_ok=True)
+    moved = 0
+    enriched = 0
+    skipped = 0
+    watch_dir = os.environ.get('MANGA_WATCH', '').strip()
+
+    def organize_file(src_path, move_file=True):
+        nonlocal moved, enriched, skipped
+        base = os.path.basename(src_path)
+        ext = os.path.splitext(base)[1].lower()
+        if ext not in ('.pdf', '.cbz'):
+            return
+        if ext == '.cbz' and not zipfile.is_zipfile(src_path):
+            skipped += 1
+            return
+        cinfo = _parse_comic_info(src_path) if ext == '.cbz' else {}
+        series_title = cinfo.get('series') or _derive_series_from_filename(base)
+        slug = _safe_series_slug(series_title)
+        sdir = os.path.join(OUT, slug)
+        os.makedirs(sdir, exist_ok=True)
+        dest = os.path.join(sdir, base)
+        if os.path.abspath(src_path) != os.path.abspath(dest):
+            if os.path.exists(dest) and os.path.getsize(dest) == os.path.getsize(src_path):
+                skipped += 1
+                return
+            if move_file:
+                os.replace(src_path, dest)
+            else:
+                shutil.copy2(src_path, dest)
+            moved += 1
+        cover_fn = _extract_cbz_cover(dest, sdir) if ext == '.cbz' else ''
+        _update_series_meta(sdir, series_title, cover_fn, extra=cinfo)
+        if cover_fn or cinfo:
+            enriched += 1
+
+    # 1. Loose files placed directly inside OUT
+    for entry in sorted(os.listdir(OUT)):
+        full = os.path.join(OUT, entry)
+        if os.path.isfile(full) and entry.lower().endswith(('.pdf', '.cbz')):
+            organize_file(full, move_file=True)
+
+    # 2. Optional external watch folder (copy new files only, never delete user originals)
+    if watch_dir and os.path.isdir(watch_dir) and os.path.abspath(watch_dir) != os.path.abspath(OUT):
+        for entry in sorted(os.listdir(watch_dir)):
+            full = os.path.join(watch_dir, entry)
+            if os.path.isfile(full) and entry.lower().endswith(('.pdf', '.cbz')):
+                organize_file(full, move_file=False)
+
+    # 3. Enrich existing series folders missing cover or ComicInfo metadata
+    for d in sorted(os.listdir(OUT)):
+        sdir = os.path.join(OUT, d)
+        if d.startswith('.') or not os.path.isdir(sdir) or d in ('logs', 'cover_cache'):
+            continue
+        has_cover = any(_is_valid_image_file(os.path.join(sdir, '_cover' + ext)) for ext in ('.jpg', '.webp', '.png', '.gif'))
+        meta_path = os.path.join(sdir, '_meta.json')
+        meta = {}
+        try:
+            with open(meta_path, encoding='utf-8') as f:
+                meta = json.load(f)
+        except (OSError, ValueError):
+            pass
+        need_meta = not meta.get('summary') or not meta.get('genre')
+        if has_cover and not need_meta:
+            continue
+        for fn in sorted(os.listdir(sdir)):
+            if not fn.lower().endswith('.cbz'):
+                continue
+            fp = os.path.join(sdir, fn)
+            cinfo = _parse_comic_info(fp) if need_meta else {}
+            cover_fn = _extract_cbz_cover(fp, sdir) if not has_cover else ''
+            if cover_fn or cinfo:
+                _update_series_meta(sdir, cinfo.get('series') or meta.get('title') or d.replace('-', ' '), cover_fn, extra=cinfo)
+                enriched += 1
+                if cover_fn:
+                    has_cover = True
+                if cinfo:
+                    need_meta = False
+            if has_cover and not need_meta:
+                break
+    return {'ok': True, 'organized': moved, 'enriched': enriched, 'skipped': skipped}
+
+def _opds_root_xml():
+    items = build_library()
+    now = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    entries = []
+    for s in items:
+        key = s['key']
+        title = xml_esc(s['title'])
+        summary = xml_esc(f"{len(s['chapters'])} chapter(s)")
+        href = f"/opds/series/{quote(key, safe='')}"
+        cover_link = ''
+        if s.get('cover'):
+            chref = f"/files/{quote(key, safe='')}/{quote(os.path.basename(s['cover']), safe='')}"
+            cover_link = f'<link rel="http://opds-spec.org/image/thumbnail" href="{xml_esc(chref)}" type="image/jpeg"/>'
+        entries.append(
+            f'<entry><title>{title}</title><id>urn:manga2pdf:series:{xml_esc(key)}</id>'
+            f'<updated>{now}</updated><summary>{summary}</summary>'
+            f'<link rel="subsection" href="{xml_esc(href)}" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>'
+            f'{cover_link}</entry>'
+        )
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<feed xmlns="http://www.w3.org/2005/Atom">'
+        '<id>urn:manga2pdf:opds:root</id><title>Manga2PDF Library</title>'
+        f'<updated>{now}</updated>'
+        '<link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>'
+        + ''.join(entries) + '</feed>'
+    )
+
+def _opds_series_xml(series_key):
+    items = build_library()
+    s = next((x for x in items if x['key'] == series_key), None)
+    if not s:
+        return None
+    now = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    entries = []
+    for ch in s['chapters']:
+        fn = ch['name']
+        fmt = ch.get('format') or ('cbz' if fn.lower().endswith('.cbz') else 'pdf')
+        mime = 'application/vnd.comicbook+zip' if fmt == 'cbz' else 'application/pdf'
+        href = f"/opds/file/{quote(series_key, safe='')}/{quote(fn, safe='')}"
+        entries.append(
+            f'<entry><title>{xml_esc(ch["title"])}</title>'
+            f'<id>urn:manga2pdf:ch:{xml_esc(series_key)}:{xml_esc(fn)}</id>'
+            f'<updated>{now}</updated>'
+            f'<link rel="http://opds-spec.org/acquisition" href="{xml_esc(href)}" type="{mime}" length="{int(ch.get("size") or 0)}"/>'
+            '</entry>'
+        )
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<feed xmlns="http://www.w3.org/2005/Atom">'
+        f'<id>urn:manga2pdf:series:{xml_esc(series_key)}</id>'
+        f'<title>{xml_esc(s["title"])}</title><updated>{now}</updated>'
+        f'<link rel="self" href="/opds/series/{quote(series_key, safe="")}" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>'
+        + ''.join(entries) + '</feed>'
+    )
 
 def download_pdf(url, out_path, session, page_from=None, page_to=None, quality='balanced', progress=None):
     img_urls = chapter_images(url, session)
@@ -1208,6 +1378,28 @@ class Handler(BaseHTTPRequestHandler):
                 except OSError:
                     pass
             return self._send(200, json.dumps({}))
+        if p.path == '/opds':
+            return self._send(200, _opds_root_xml(), 'application/atom+xml; charset=utf-8')
+        if p.path.startswith('/opds/series/'):
+            sk = unquote(p.path[len('/opds/series/'):]).strip('/')
+            xml = _opds_series_xml(sk)
+            if xml is None:
+                return self._send(404, 'not found', 'text/plain')
+            return self._send(200, xml, 'application/atom+xml; charset=utf-8')
+        if p.path.startswith('/opds/file/'):
+            rest = p.path[len('/opds/file/'):]
+            parts = rest.split('/', 1)
+            if len(parts) != 2:
+                return self._send(404, 'not found', 'text/plain')
+            series, chapter = unquote(parts[0]), unquote(parts[1])
+            root = os.path.normpath(OUT) + os.sep
+            full = os.path.normpath(os.path.join(OUT, series, chapter))
+            if (os.path.basename(series) != series or os.path.basename(chapter) != chapter
+                    or not chapter.lower().endswith(('.pdf', '.cbz'))
+                    or not full.startswith(root) or not os.path.isfile(full)):
+                return self._send(404, 'not found', 'text/plain')
+            mime = 'application/vnd.comicbook+zip' if chapter.lower().endswith('.cbz') else 'application/pdf'
+            return self._send(200, open(full, 'rb').read(), mime)
         if p.path == '/api/cbz_pages':
             qs = parse_qs(p.query)
             series = (qs.get('series') or [''])[0].strip()
@@ -1460,6 +1652,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, json.dumps({'ok': True}))
             except OSError as e:
                 return self._send(500, json.dumps({'error': str(e)}))
+        if p.path == '/api/scan_library':
+            try:
+                res = scan_local_library()
+                log_event('info', 'library scanned', organized=res['organized'], enriched=res['enriched'], skipped=res['skipped'])
+                return self._send(200, json.dumps(res))
+            except Exception as e:
+                return self._send(500, json.dumps({'error': str(e)}))
         if p.path == '/api/import':
             qs = parse_qs(p.query)
             raw_name = (qs.get('filename') or [''])[0].strip()
@@ -1493,10 +1692,11 @@ class Handler(BaseHTTPRequestHandler):
                     os.remove(tmp)
                     return self._send(400, json.dumps({'error': 'invalid CBZ archive'}))
                 os.replace(tmp, dest)
+                cinfo = _parse_comic_info(dest) if ext == '.cbz' else {}
                 cover_fn = _extract_cbz_cover(dest, sdir) if ext == '.cbz' else ''
-                _update_series_meta(sdir, series_title, cover_fn)
-                log_event('info', 'local file imported', series=slug, file=os.path.basename(dest), bytes=n)
-                return self._send(200, json.dumps({'ok': True, 'series': slug, 'title': series_title, 'file': os.path.basename(dest), 'format': ext[1:]}))
+                _update_series_meta(sdir, cinfo.get('series') or series_title, cover_fn, extra=cinfo)
+                log_event('info', 'local file imported', series=slug, file=os.path.basename(dest), bytes=n, comicinfo=bool(cinfo))
+                return self._send(200, json.dumps({'ok': True, 'series': slug, 'title': cinfo.get('series') or series_title, 'file': os.path.basename(dest), 'format': ext[1:], 'comicInfo': cinfo}))
             except Exception as e:
                 try:
                     if os.path.exists(tmp): os.remove(tmp)
@@ -1585,6 +1785,10 @@ if __name__ == '__main__':
     server = ThreadingHTTPServer((host, port), Handler)
     print(f'Manga downloader running at http://127.0.0.1:{port}', flush=True)
     if lan:
-        print(f'LAN mode active — open on phone/tablet: http://{_detect_lan_ip()}:{port}', flush=True)
+        ip = _detect_lan_ip()
+        print(f'LAN mode active — open on phone/tablet: http://{ip}:{port}', flush=True)
+        print(f'OPDS feed for Mihon/KOReader/Panels: http://{ip}:{port}/opds', flush=True)
+    else:
+        print(f'OPDS feed: http://127.0.0.1:{port}/opds', flush=True)
     print(f'PDFs/CBZs saved to: {OUT}', flush=True)
     server.serve_forever()
