@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=31">
+  <link rel="stylesheet" href="/style.css?v=32">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -725,14 +725,21 @@
         <span id="readerPage" class="reader-pageno">0 / 0</span>
         <button id="readerNext" class="reader-icon" type="button" aria-label="Next chapter">›</button>
         <div id="readerAutoWrap" class="reader-auto-wrap">
-          <button id="readerAutoBtn" class="reader-auto-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Auto-scroll settings">▶ AUTO ▾</button>
-          <div id="readerAutoMenu" class="reader-auto-menu hidden" role="menu" aria-label="Auto-scroll controls">
+          <button id="readerAutoBtn" class="reader-auto-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Reader &amp; auto-scroll controls">▶ AUTO ▾</button>
+          <div id="readerAutoMenu" class="reader-auto-menu hidden" role="menu" aria-label="Reader controls">
             <div class="auto-menu-row">
               <span class="auto-menu-label">AUTO-SCROLL</span>
               <button id="readerAutoToggle" class="auto-toggle-pill" type="button" aria-pressed="false">OFF</button>
             </div>
             <div class="auto-menu-col">
-              <span class="auto-menu-label">SPEED</span>
+              <div class="auto-menu-row">
+                <span class="auto-menu-label">SPEED</span>
+                <div class="auto-speed-stepper">
+                  <button id="speedStepDown" class="step-btn" type="button" aria-label="Decrease speed">−</button>
+                  <span id="speedReadout" class="step-val">1×</span>
+                  <button id="speedStepUp" class="step-btn" type="button" aria-label="Increase speed">+</button>
+                </div>
+              </div>
               <div id="readerAutoSpeeds" class="auto-speed-grid" role="group" aria-label="Auto-scroll speed">
                 <button type="button" class="auto-speed-chip" data-speed="0.5">0.5×</button>
                 <button type="button" class="auto-speed-chip" data-speed="1">1×</button>
@@ -741,7 +748,30 @@
                 <button type="button" class="auto-speed-chip" data-speed="3">3×</button>
               </div>
             </div>
-            <p class="auto-menu-hint">Top ⅓: scroll up · Middle ⅓: scroll down · Bottom ⅓: pause (hover, tap, or hold).</p>
+            <div class="auto-menu-divider"></div>
+            <div class="auto-menu-row">
+              <span class="auto-menu-label">AUTO NEXT</span>
+              <button id="prefAutoNext" class="auto-toggle-pill small" type="button" aria-pressed="false">OFF</button>
+            </div>
+            <div class="auto-menu-row">
+              <span class="auto-menu-label">TRIM GAPS</span>
+              <button id="prefTrimGaps" class="auto-toggle-pill small" type="button" aria-pressed="false">OFF</button>
+            </div>
+            <div class="auto-menu-row">
+              <span class="auto-menu-label">NIGHT WARM</span>
+              <button id="prefWarmTint" class="auto-toggle-pill small" type="button" aria-pressed="false">OFF</button>
+            </div>
+            <div class="auto-menu-col">
+              <div class="auto-menu-row">
+                <span class="auto-menu-label">BRIGHTNESS</span>
+                <span id="brightnessVal" class="step-val">100%</span>
+              </div>
+              <input id="prefBrightness" class="auto-slider" type="range" min="55" max="100" step="5" value="100" aria-label="Reader brightness">
+            </div>
+            <div class="auto-menu-divider"></div>
+            <button id="readerBookmarkBtn" class="auto-bookmark-btn" type="button">★ BOOKMARK PAGE</button>
+            <div id="readerBookmarksList" class="reader-bookmarks-list hidden"></div>
+            <p class="auto-menu-hint">Top ⅓: up · Mid ⅓: down · Bot ⅓: pause<br>Keys: Space · R · ↑↓ · B · ←→</p>
           </div>
         </div>
         <button id="readerZoomOut" class="reader-icon" type="button" aria-label="Zoom out">−</button>
@@ -759,10 +789,16 @@
     <div id="readerHoldZone" class="reader-hold-zone hidden" aria-hidden="true">
       <span id="readerHoldPill" class="reader-hold-pill hidden">⏸ AUTO-SCROLL PAUSED</span>
     </div>
+    <div id="readerWarmOverlay" class="reader-warm-overlay hidden" aria-hidden="true"></div>
+    <div id="readerChainPill" class="reader-chain-pill hidden" role="status">
+      <span id="readerChainText">Next chapter in 3s…</span>
+      <button id="readerChainCancel" type="button">CANCEL</button>
+    </div>
+    <div id="readerToast" class="reader-toast hidden" role="status"></div>
     <div class="reader-progress"><div id="readerBar" class="reader-progress-fill"></div></div>
   </div>
 
   <script src="/vendor/pdfjs/pdf.min.js"></script>
-  <script src="/app.js?v=27"></script>
+  <script src="/app.js?v=28"></script>
 </body>
 </html>
