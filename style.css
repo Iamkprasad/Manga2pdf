@@ -360,7 +360,7 @@ body.no-scroll{overflow:hidden}
 }
 @media (max-width:560px){
   .library-head{flex-direction:column;align-items:stretch;gap:8px}
-  .library-search-input{width:100%;max-width:none;margin-left:0}
+  .library-search-input{flex:0 0 auto;width:100%;max-width:none;height:38px;min-height:38px;margin-left:0}
   .library-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .library-section-head{
