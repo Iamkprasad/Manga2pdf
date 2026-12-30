@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=36">
+  <link rel="stylesheet" href="/style.css?v=37">
 </head>
 <body>
   <div class="bg-lines" aria-hidden="true"></div>
@@ -487,31 +487,35 @@
           <span id="browseResultNote" class="panel-note">Showing 0 of 1153 titles</span>
         </div>
         <div class="browse-controls">
-          <input id="browseSearch" class="mini-input browse-search" placeholder="Search catalog or all online sources…" autocomplete="off">
-          <button id="browseLiveBtn" class="btn-small browse-live-btn hidden" type="button">🌐 SEARCH ONLINE</button>
-          <select id="browseSource" class="mini-input browse-select" aria-label="Filter by source">
-            <option value="">All Sources</option>
-          </select>
-          <select id="browseType" class="mini-input browse-select" aria-label="Filter by type">
-            <option value="">All Types</option>
-            <option value="manga">Manga</option>
-            <option value="manhwa">Manhwa</option>
-            <option value="manhua">Manhua (Donghua)</option>
-            <option value="webtoon">Webtoon</option>
-            <option value="comic">Comic</option>
-            <option value="full-color">Full Color</option>
-            <option value="oneshot">One-Shot</option>
-            <option value="4-koma">4-Koma</option>
-          </select>
-          <select id="browseGenre" class="mini-input browse-select" aria-label="Filter by genre">
-            <option value="">All Genres</option>
-          </select>
-          <select id="browseSort" class="mini-input browse-select" aria-label="Sort titles">
-            <option value="trending">Sort: Trending</option>
-            <option value="latest">Sort: Latest</option>
-            <option value="az">Sort: A–Z</option>
-            <option value="za">Sort: Z–A</option>
-          </select>
+          <div class="browse-search-row">
+            <input id="browseSearch" class="mini-input browse-search" placeholder="Search catalog or all online sources…" autocomplete="off">
+            <button id="browseLiveBtn" class="btn-small browse-live-btn hidden" type="button">🌐 SEARCH ONLINE</button>
+          </div>
+          <div class="browse-filters-grid">
+            <select id="browseSource" class="mini-input browse-select" aria-label="Filter by source">
+              <option value="">All Sources</option>
+            </select>
+            <select id="browseType" class="mini-input browse-select" aria-label="Filter by type">
+              <option value="">All Types</option>
+              <option value="manga">Manga</option>
+              <option value="manhwa">Manhwa</option>
+              <option value="manhua">Manhua (Donghua)</option>
+              <option value="webtoon">Webtoon</option>
+              <option value="comic">Comic</option>
+              <option value="full-color">Full Color</option>
+              <option value="oneshot">One-Shot</option>
+              <option value="4-koma">4-Koma</option>
+            </select>
+            <select id="browseGenre" class="mini-input browse-select" aria-label="Filter by genre">
+              <option value="">All Genres</option>
+            </select>
+            <select id="browseSort" class="mini-input browse-select" aria-label="Sort titles">
+              <option value="trending">Sort: Trending</option>
+              <option value="latest">Sort: Latest</option>
+              <option value="az">Sort: A–Z</option>
+              <option value="za">Sort: Z–A</option>
+            </select>
+          </div>
         </div>
         <div id="browseAlpha" class="browse-alpha" aria-label="Filter alphabetically"></div>
         <div id="browseShelfBar" class="browse-shelf-bar hidden"></div>
